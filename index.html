@@ -528,9 +528,12 @@
     .qr-ring::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: linear-gradient(145deg, var(--g1, #6366f1), var(--g2, #a855f7)); }
     .qr-ring::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 60%); }
     .qr-ring b { position: relative; z-index: 1; font-size: 42px; font-weight: 700; letter-spacing: -1px; color: #fff; background: none; -webkit-text-fill-color: #fff; }
-    .qr-head { position: relative; margin: 0; font-size: 24px; font-weight: 700; color: #fff; }
-    .qr-score { position: relative; margin: 4px 0 0; font-size: 15px; font-weight: 500; opacity: .9; }
-    .qr-score b { font-size: 19px; }
+    .qr-head { position: relative; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.3px; color: #fff; }
+    .qr-score { position: relative; display: inline-flex; align-items: baseline; gap: 6px; margin-top: 14px; padding: 10px 22px; border-radius: 18px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 20px -14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+    .qr-score b { font-size: 26px; font-weight: 700; line-height: 1; }
+    .qr-score i { font-style: normal; font-size: 17px; font-weight: 500; opacity: .85; }
+    .qr-score span { margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.4); font-size: 14px; font-weight: 500; opacity: .95; }
 
     .qr-side { display: grid; gap: 14px; align-content: start; }
     .qr-card { padding: 16px; border-radius: 22px; border: 1px solid rgba(99,102,241,.14); background: linear-gradient(135deg, rgba(99,102,241,.06), rgba(192,132,252,.04)), var(--card-bg); box-shadow: 0 14px 26px -22px rgba(79,70,229,.6); }
@@ -2905,16 +2908,15 @@
       const wrongCount = new Set(wrongQuestions.map(q => q.id)).size;
       const total = selectedQuestions.length || 1;
       const pct = Math.round(score / total * 100);
-      const tier = pct === 100 ? ["#f59e0b", "#ef4444", "🏆", "जबरदस्त! सब सही"] : pct >= 70 ? ["#10b981", "#0ea5e9", "🎉", "बहुत बढ़िया प्रदर्शन!"] : pct >= 40 ? ["#6366f1", "#a855f7", "👍", "अच्छा प्रयास, और अभ्यास करें"] : ["#f97316", "#ec4899", "💪", "हिम्मत रखें, फिर कोशिश करें"];
+      const tier = pct === 100 ? ["#f59e0b", "#ef4444", "🏆", "Perfect!"] : pct >= 70 ? ["#10b981", "#0ea5e9", "🎉", "Great job!"] : pct >= 55 ? ["#6366f1", "#a855f7", "👍", "Good effort!"] : ["#f97316", "#ec4899", "💪", "Needs improvement"];
       { const ht = document.getElementById("headerTitle"); ht.dataset.m = currentMode; ht.innerHTML = '<span class="hb-ic">' + tier[2] + '</span><span class="hb-tx">Result</span>'; ht.style.display = "inline-flex"; }
       const skipped = Math.max(0, total - score - wrongCount);
       let resultHTML = `<div class="qr">
         <div class="qr-hero" style="--g1:${tier[0]};--g2:${tier[1]}">
           <span class="qr-conf">✨</span><span class="qr-conf">⭐</span><span class="qr-conf">✨</span><span class="qr-conf">🎊</span>
-          <span class="qr-kicker">आपका रिजल्ट</span>
           <div class="qr-ring" style="--p:${pct}"><b>${pct}%</b></div>
-          <h3 class="qr-head">${tier[2]} ${tier[3]}</h3>
-          <p class="qr-score"><b>${score}</b> / ${selectedQuestions.length} सवाल सही</p>
+          <h3 class="qr-head">${tier[3]}</h3>
+          <div class="qr-score"><b>${score}</b><i>/ ${selectedQuestions.length}</i><span>सवाल सही</span></div>
         </div>
         <div class="qr-side">
           <div class="qr-card">
