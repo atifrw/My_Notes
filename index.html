@@ -1228,6 +1228,19 @@
     .cs-ct em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; color: #ea580c; background: rgba(249,115,22,.15); }
     .cs-ch { position: relative; font-size: 11px; opacity: .55; margin-bottom: 8px; }
     .cp-sub .cp-meter { position: relative; }
+
+    /* 4-per-row premium subject tiles */
+    .cp-subs { grid-template-columns: repeat(4, 1fr) !important; gap: 8px; margin: 2px 0 16px; }
+    .cp-sub { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 11px 3px 9px; border-radius: 18px; min-width: 0; box-sizing: border-box; }
+    .cp-sub::before { right: -22px; top: -26px; width: 74px; height: 74px; }
+    .cp-sub::after { content: ""; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; border-radius: 0 0 6px 6px; background: rgb(var(--ac)); opacity: .0; transition: .2s; }
+    .cp-sub.on::after { opacity: 1; }
+    .cp-sub .cs-ic { width: 38px; height: 38px; border-radius: 13px; font-size: 19px; box-shadow: inset 0 0 0 1px rgba(var(--ac), .18); }
+    .cp-sub .cs-nm { width: 100%; box-sizing: border-box; padding: 0 2px; margin: 7px 0 4px; min-height: 27px; font-size: 10.5px; line-height: 1.28; font-weight: 600; -webkit-line-clamp: 2; word-break: break-word; }
+    .cp-sub .cs-ct { font-size: 9.5px; line-height: 1; } .cp-sub .cs-ct b { font-size: 16px; }
+    .cp-sub .cs-ct em, .cp-sub .cs-ch { display: none; }
+    .cp-sub .cp-meter { width: 70%; height: 4px; margin-top: 7px; }
+    .cp-sub.on .cs-nm { color: rgb(var(--ac)); }
   </style>
 </head>
 <body>
