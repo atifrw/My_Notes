@@ -1214,6 +1214,20 @@
     .cp-go.wk { background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 12px 22px -12px rgba(239,68,68,.95); }
     .cp-go.sec { flex: .8; background: linear-gradient(135deg, #f97316, #ef4444); }
     .cp-go:disabled { opacity: .45; box-shadow: none; }
+  
+    .cp-subs { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 2px 0 14px; }
+    @media (min-width: 640px) { .cp-subs { grid-template-columns: repeat(3, 1fr); } }
+    .cp-sub { position: relative; overflow: hidden; padding: 14px; border-radius: 22px; cursor: pointer; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 12px 24px -18px rgba(var(--ac), .9); transition: .2s; }
+    .cp-sub::before { content: ""; position: absolute; right: -28px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--ac), .28), rgba(var(--ac), 0) 70%); }
+    .cp-sub:active { transform: scale(.98); }
+    .cp-sub.on { border-color: rgb(var(--ac)); background: linear-gradient(145deg, rgba(var(--ac), .16), rgba(var(--ac), .05)); box-shadow: 0 14px 26px -14px rgba(var(--ac), .95); }
+    .cs-ic { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 15px; font-size: 22px; background: rgba(var(--ac), .14); }
+    .cp-sub.on .cs-ic { background: rgb(var(--ac)); }
+    .cs-nm { position: relative; margin: 10px 0 2px; font-size: 14.5px; font-weight: 600; line-height: 1.3; min-height: 38px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .cs-ct { position: relative; font-size: 12.5px; opacity: .85; } .cs-ct b { font-size: 18px; color: rgb(var(--ac)); }
+    .cs-ct em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; color: #ea580c; background: rgba(249,115,22,.15); }
+    .cs-ch { position: relative; font-size: 11px; opacity: .55; margin-bottom: 8px; }
+    .cp-sub .cp-meter { position: relative; }
   </style>
 </head>
 <body>
@@ -1390,9 +1404,8 @@
             <div class="cp-ttl"><b>My Collections</b><small id="cpSub"></small></div>
           </div>
           <div class="cp-scroll">
-            <div class="cp-hero" id="cpHero"></div>
             <div class="cp-seg" id="cpSeg"></div>
-            <div class="cp-chips" id="cpChips"></div>
+            <div class="cp-subs" id="cpChips"></div>
             <div class="cp-lh" id="cpLh"></div>
             <div class="cp-list" id="cpList"></div>
           </div>
@@ -2835,22 +2848,7 @@
       const totalW = all.reduce((n, r) => n + r.wk.length, 0);
       const subsCount = new Set(all.map(r => r.sub)).size;
       const strongPct = totalQ ? Math.round(((totalQ - totalW) / totalQ) * 100) : 0;
-      document.getElementById("cpSub").textContent = totalQ + " saved questions";
-
-      const C = 2 * Math.PI * 38;
-      document.getElementById("cpHero").innerHTML = `
-        <div class="cp-hr">
-          <div class="cp-ring">
-            <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - strongPct / 100)}"/></svg>
-            <b>${strongPct}%</b><em>STRONG</em>
-          </div>
-          <div class="cp-big"><small>Total Collection</small><b>${totalQ}</b><span>questions</span></div>
-        </div>
-        <div class="cp-stats">
-          <div class="cp-stat"><b>${subsCount}</b><small>Subjects</small></div>
-          <div class="cp-stat"><b>${all.length}</b><small>Chapters</small></div>
-          <div class="cp-stat"><b>${totalW}</b><small>Weak 🎯</small></div>
-        </div>`;
+      document.getElementById("cpSub").textContent = totalQ + " saved · " + totalW + " weak · " + subsCount + " subjects · " + all.length + " chapters";
 
       document.getElementById("cpSeg").innerHTML = `
         <button class="${collTab === "all" ? "on" : ""}" onclick="collSetTab('all')">📚 Collection (${totalQ})</button>
@@ -2867,11 +2865,23 @@
       const keys = new Set(collRows.map(r => r.key));
       collSel = new Set([...collSel].filter(k => keys.has(k)));
 
-      let chips = `<div class="cp-chip ${collSelectedSub === "all" ? "on" : ""}" onclick="selectCollSubject('all')">🗂️ सभी <i>${baseTotal}</i></div>`;
-      Object.keys(subMap).forEach((sub, i) => {
-        chips += `<div class="cp-chip ${collSelectedSub === sub ? "on" : ""}" data-i="${i}" onclick="selectCollSubject(Object.keys(collSubMapCache)[${i}])">${getSubjectIcon(sub)} ${collEsc(sub)} <i>${subMap[sub]}</i></div>`;
-      });
+      const pal = ["99,102,241","249,115,22","16,185,129","236,72,153","14,165,233","168,85,247","234,179,8","239,68,68"];
+      const subKeys = Object.keys(subMap);
       window.collSubMapCache = subMap;
+      let chips = `<div class="cp-sub ${collSelectedSub === "all" ? "on" : ""}" style="--ac:79,70,229" onclick="selectCollSubject('all')">
+          <div class="cs-ic">🗂️</div><div class="cs-nm">सभी विषय</div>
+          <div class="cs-ct"><b>${baseTotal}</b> ${weakTab ? "weak" : "Qs"}</div>
+          <div class="cs-ch">${base.length} अध्याय</div></div>`;
+      subKeys.forEach((sub, i) => {
+        const rs = base.filter(r => r.sub === sub);
+        const tot = rs.reduce((n, r) => n + r.ids.length, 0), wk = rs.reduce((n, r) => n + r.wk.length, 0);
+        const pct = tot ? Math.round(wk / tot * 100) : 0;
+        chips += `<div class="cp-sub ${collSelectedSub === sub ? "on" : ""}" style="--ac:${pal[i % pal.length]}" onclick="selectCollSubject(Object.keys(collSubMapCache)[${i}])">
+          <div class="cs-ic">${getSubjectIcon(sub)}</div><div class="cs-nm">${collEsc(sub)}</div>
+          <div class="cs-ct"><b>${subMap[sub]}</b> ${weakTab ? "weak" : "Qs"}${!weakTab && wk ? ` <em>🎯${wk}</em>` : ""}</div>
+          <div class="cs-ch">${rs.length} अध्याय</div>
+          <div class="cp-meter"><span style="width:${pct}%"></span></div></div>`;
+      });
       document.getElementById("cpChips").innerHTML = chips;
 
       const allSel = collRows.length && collSel.size === collRows.length;
