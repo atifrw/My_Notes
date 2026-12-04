@@ -1659,10 +1659,11 @@
           // A quiz that was started from My Collections returns to My Collections, not to the main screen.
           if (sessScope === "coll" && navStack[navStack.length - 1] === "collection") {
             const ca = document.getElementById("collectionArea");
-            ca.style.animation = "none";           // no slide-in: it would let the main screen show through for a moment
+            // No slide-in animation here (and it must stay "none" while visible: resetting it to "" would
+            // restart the cpIn animation and let the main screen show through). toggleCollection() resets it.
+            ca.style.animation = "none";
             ca.style.display = "flex";
             renderCollectionPage();
-            setTimeout(() => { ca.style.animation = ""; }, 60);
           }
           break;
         case "setup":
@@ -2864,6 +2865,7 @@
       const area = document.getElementById("collectionArea");
       if (area.style.display === "flex") { closeTopScreen(); return; }
       collSelectedSub = "all"; collTab = "all"; collSel = new Set();
+      area.style.animation = "";   // normal slide-in when opened from the main screen
       area.style.display = "flex";
       renderCollectionPage();
       const sc = area.querySelector(".cp-scroll"); if (sc) sc.scrollTop = 0;
