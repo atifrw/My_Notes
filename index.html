@@ -1656,6 +1656,13 @@
           break;
         case "quiz":
           performGoToHomeCleanup();
+          // A quiz that was started from My Collections returns to My Collections, not to the main screen.
+          if (sessScope === "coll") {
+            const ca = document.getElementById("collectionArea");
+            ca.style.display = "flex";
+            renderCollectionPage();
+            pushScreen("collection");
+          }
           break;
         case "setup":
           currentMode = null;
