@@ -1299,6 +1299,37 @@
     [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go.wk, [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go.sec { color: #fda4af; }
     [data-theme="dark"] #savedArea .cp-chip i { color: #5eead4; }
     @media (min-width: 540px) { #savedArea .cp-bar.has-resume .g-i { background: rgba(20,184,166,.16); } #savedArea .cp-bar.has-resume .cp-go.wk .g-i, #savedArea .cp-bar.has-resume .cp-go.sec .g-i { background: rgba(244,63,94,.14); } #savedArea .cp-bar.has-resume .cp-rs .g-i { background: rgba(255,255,255,.26); } }
+
+    /* ===== WEAK AREAS page — same layout as My Collections, fiery orange/rose palette ===== */
+    #weakArea::before { background: radial-gradient(80% 32% at 50% 0%, rgba(251,146,60,.28), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(244,63,94,.18), transparent 70%); }
+    #weakArea .cp-logo { background: linear-gradient(135deg, #fb923c, #f43f5e 70%, #be123c); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.4); }
+    #weakArea .cp-back { background: linear-gradient(135deg, #fb923c, #f43f5e); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9); }
+    #weakArea .cp-ttl b { background: linear-gradient(90deg, #ea580c, #be123c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    #weakArea .cp-hero { background: linear-gradient(135deg, #c2410c 0%, #ea580c 38%, #f43f5e 78%, #be185d 100%); box-shadow: 0 22px 40px -22px rgba(244,63,94,.95); }
+    #weakArea .cp-hero .wk-flame { position: absolute; right: 14px; bottom: -6px; font-size: 74px; opacity: .16; transform: rotate(-12deg); pointer-events: none; }
+    #weakArea .cp-seg { background: rgba(249,115,22,.14); }
+    #weakArea .cp-seg button.on { background: linear-gradient(135deg, #fb923c, #f43f5e); box-shadow: 0 8px 16px -8px rgba(244,63,94,.95); }
+    #weakArea .cp-chip i { background: rgba(249,115,22,.16); color: #c2410c; }
+    #weakArea .cp-chip.on { background: linear-gradient(135deg, #fb923c, #f43f5e); box-shadow: 0 8px 16px -9px rgba(244,63,94,.95); }
+    #weakArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
+    #weakArea .cp-lh button { color: #c2410c; }
+    #weakArea .cp-card { box-shadow: 0 10px 22px -16px rgba(244,63,94,.55); }
+    #weakArea .cp-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, #fb923c, #f43f5e); }
+    #weakArea .cp-card.on { border-color: #f97316; background: linear-gradient(135deg, rgba(251,146,60,.14), rgba(244,63,94,.1)); box-shadow: 0 12px 24px -14px rgba(244,63,94,.9); }
+    #weakArea .cp-ic { background: rgba(249,115,22,.14); }
+    #weakArea .cp-card.on .cp-ic { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+    #weakArea .cp-tick { background: #10b981; }
+    #weakArea .cp-meter { background: rgba(16,185,129,.3); }
+    #weakArea .cp-meta b { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+    #weakArea .cp-meta em { color: #be123c; background: rgba(244,63,94,.12); }
+    #weakArea .cp-bar { box-shadow: 0 -10px 30px -12px rgba(244,63,94,.35); }
+    #weakArea .cp-bar .cp-go { background: linear-gradient(135deg, #fb923c, #f43f5e); box-shadow: 0 16px 24px -14px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.35); }
+    #weakArea .cp-bar .cp-go:disabled { opacity: .45; box-shadow: none; }
+    #weakArea .cp-bar.has-resume .cp-go { color: #be123c; background: rgba(244,63,94,.08); border: 1.5px solid rgba(244,63,94,.24); box-shadow: none; }
+    #weakArea .cp-bar.has-resume .cp-rs { background: linear-gradient(135deg, #c2410c, #f43f5e 60%, #be185d); box-shadow: 0 0 0 3px rgba(249,115,22,.2), 0 18px 28px -10px rgba(244,63,94,.95), inset 0 1px 0 rgba(255,255,255,.45); }
+    [data-theme="dark"] #weakArea .cp-bar.has-resume .cp-go { color: #fda4af; }
+    [data-theme="dark"] #weakArea .cp-chip i { color: #fdba74; }
+    @media (min-width: 540px) { #weakArea .cp-bar.has-resume .g-i { background: rgba(244,63,94,.14); } #weakArea .cp-bar.has-resume .cp-rs .g-i { background: rgba(255,255,255,.26); } }
   </style>
 </head>
 <body>
@@ -1418,7 +1449,7 @@
         <button id="resumeBtn" class="main-btn cta-btn resume-quiz-btn" style="display: none;" onclick="resumeQuiz()">🕒 Resume Quiz</button>
 
         <div class="button-grid">
-            <button id="weakAreasBtn" class="grid-card orange-card" onclick="startWeakAreasQuiz()">
+            <button id="weakAreasBtn" class="grid-card orange-card" onclick="toggleWeakPage()">
                 <div class="card-icon">🎯</div>
                 <div class="card-content">
                     <div class="card-title">Weak Areas (<span id="weakCount">0</span>)</div>
@@ -1482,6 +1513,20 @@
             <div class="cp-list" id="cpList"></div>
           </div>
           <div class="cp-bar" id="cpBar"></div>
+        </div>
+
+        <div id="weakArea" class="coll-page">
+          <div class="cp-top">
+            <div class="cp-logo" aria-hidden="true">🎯</div>
+            <div class="cp-ttl"><b>Weak Areas</b><small id="wkSub"></small></div>
+          </div>
+          <div class="cp-scroll">
+            <div class="cp-hero" id="wkHero"></div>
+            <div class="cp-chips" id="wkChips"></div>
+            <div class="cp-lh" id="wkLh"></div>
+            <div class="cp-list" id="wkList"></div>
+          </div>
+          <div class="cp-bar" id="wkBar"></div>
         </div>
 
         <div id="savedArea" class="coll-page">
@@ -1696,6 +1741,9 @@
         case "saved":
           document.getElementById("savedArea").style.display = "none";
           break;
+        case "weak":
+          document.getElementById("weakArea").style.display = "none";
+          break;
         case "savedList":
           document.getElementById("savedListModal").style.display = "none";
           break;
@@ -1733,6 +1781,13 @@
             sa.style.animation = "none";
             sa.style.display = "flex";
             renderSavedPage();
+          }
+          // Same for a quiz started from Weak Areas.
+          if (sessScope === "weak" && navStack[navStack.length - 1] === "weak") {
+            const wa = document.getElementById("weakArea");
+            wa.style.animation = "none";
+            wa.style.display = "flex";
+            renderWeakPage();
           }
           break;
         case "setup":
@@ -2154,7 +2209,7 @@
 
     // Two independent saved sessions per mode: "main" (normal practice) and "coll" (My Collections).
     let sessScope = "main";
-    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : scope === "saved" ? "saved_session" : "session"); }
+    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : scope === "saved" ? "saved_session" : scope === "weak" ? "weak_session" : "session"); }
     function readSession(scope) { try { return JSON.parse(localStorage.getItem(sessKey(scope))); } catch (e) { return null; } }
 
     function checkResumeStatus() {
@@ -2171,6 +2226,7 @@
     function updateCollResume() {
       if (document.getElementById("collectionArea") && document.getElementById("collectionArea").style.display !== "none" && typeof renderCollectionPage === "function") { try { renderCollectionPage(); } catch (e) {} }
       if (document.getElementById("savedArea") && document.getElementById("savedArea").style.display !== "none" && typeof renderSavedPage === "function") { try { renderSavedPage(); } catch (e) {} }
+      if (document.getElementById("weakArea") && document.getElementById("weakArea").style.display !== "none" && typeof renderWeakPage === "function") { try { renderWeakPage(); } catch (e) {} }
     }
 
     function saveCurrentSession() {
@@ -2185,12 +2241,12 @@
     function clearSession(scope) {
       scope = scope || sessScope;
       localStorage.removeItem(sessKey(scope));
-      if (scope === "coll" || scope === "saved") updateCollResume();
+      if (scope === "coll" || scope === "saved" || scope === "weak") updateCollResume();
       else document.getElementById("resumeBtn").style.display = "none";
     }
 
     function resumeQuiz(scope) {
-      sessScope = (scope === "coll" || scope === "saved") ? scope : "main";
+      sessScope = (scope === "coll" || scope === "saved" || scope === "weak") ? scope : "main";
       const session = readSession(sessScope);
       if (session) {
         if (session.idList) {
@@ -2683,7 +2739,8 @@
         pushScreen("quiz");
       }
       const savedWasOpen = document.getElementById("savedArea").style.display === "flex";
-      if (collWasOpen || savedWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") { document.getElementById("collectionArea").style.display = "none"; document.getElementById("savedArea").style.display = "none"; } }, 150);
+      const weakWasOpen = document.getElementById("weakArea").style.display === "flex";
+      if (collWasOpen || savedWasOpen || weakWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") { document.getElementById("collectionArea").style.display = "none"; document.getElementById("savedArea").style.display = "none"; document.getElementById("weakArea").style.display = "none"; } }, 150);
     }
 
     function renderLayout() {
@@ -3229,6 +3286,134 @@
       initQuizUI();
     }
 
+    // ===== WEAK AREAS page (same layout as My Collections, subject -> chapter) =====
+    let wkSelectedSub = "all", wkSel = new Set(), wkRows = [], wkSort = "subject";
+
+    function toggleWeakPage() {
+      const area = document.getElementById("weakArea");
+      if (area.style.display === "flex") { closeTopScreen(); return; }
+      wkSelectedSub = "all"; wkSel = new Set(); wkSort = "subject";
+      area.style.animation = "";
+      area.style.display = "flex";
+      renderWeakPage();
+      const sc = area.querySelector(".cp-scroll"); if (sc) sc.scrollTop = 0;
+      pushScreen("weak");
+    }
+
+    function wkBuildRows() {
+      const map = {};
+      resolveQuestionsByIds(Array.from(new Set(weakList))).forEach(q => {
+        const sub = q.sub || "Other", ch = q.ch || "—", key = sub + "\u0001" + ch;
+        const r = map[key] || (map[key] = { sub, ch, key, ids: [], wk: [] });
+        r.ids.push(q.id); r.wk.push(q.id);
+      });
+      const subOrder = Object.keys(quizData);
+      const rank = (a, list) => { const i = list.indexOf(a); return i < 0 ? 9999 : i; };
+      return Object.values(map).sort((a, b) =>
+        (rank(a.sub, subOrder) - rank(b.sub, subOrder)) ||
+        (rank(a.ch, quizData[a.sub] ? Object.keys(quizData[a.sub]) : []) - rank(b.ch, quizData[b.sub] ? Object.keys(quizData[b.sub]) : [])));
+    }
+
+    function renderWeakPage() {
+      const all = wkBuildRows();
+      const totalW = all.reduce((n, r) => n + r.ids.length, 0);
+      const subsCount = new Set(all.map(r => r.sub)).size;
+      const attempted = Object.keys(questionResults || {}).length;
+      const masteryPct = attempted > totalW ? Math.round(((attempted - totalW) / attempted) * 100) : 0;
+      const topCh = all.slice().sort((a, b) => b.ids.length - a.ids.length)[0];
+      document.getElementById("wkSub").textContent = totalW + " questions need practice";
+
+      const C = 2 * Math.PI * 38;
+      document.getElementById("wkHero").innerHTML = `
+        <span class="wk-flame">🔥</span>
+        <div class="cp-hr">
+          <div class="cp-ring">
+            <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - masteryPct / 100)}"/></svg>
+            <b>${masteryPct}%</b><em>MASTERY</em>
+          </div>
+          <div class="cp-big"><small>Total Weak Areas</small><b>${totalW}</b><span>questions</span></div>
+        </div>
+        <div class="cp-stats">
+          <div class="cp-stat"><b>${subsCount}</b><small>Subjects</small></div>
+          <div class="cp-stat"><b>${all.length}</b><small>Chapters</small></div>
+          <div class="cp-stat"><b>${topCh ? topCh.ids.length : 0}</b><small>Top chapter 🔥</small></div>
+        </div>`;
+
+      const subMap = {};
+      all.forEach(r => { subMap[r.sub] = (subMap[r.sub] || 0) + r.ids.length; });
+      if (wkSelectedSub !== "all" && !subMap[wkSelectedSub]) wkSelectedSub = "all";
+
+      wkRows = wkSelectedSub === "all" ? all.slice() : all.filter(r => r.sub === wkSelectedSub);
+      if (wkSort === "most") wkRows.sort((a, b) => b.ids.length - a.ids.length);
+      const keys = new Set(wkRows.map(r => r.key));
+      wkSel = new Set([...wkSel].filter(k => keys.has(k)));
+
+      let chips = `<div class="cp-chip ${wkSelectedSub === "all" ? "on" : ""}" onclick="selectWeakSubject('all')"><span class="ce">🗂️</span><span class="ct">सभी</span> <i>${totalW}</i></div>`;
+      Object.keys(subMap).forEach((sub, i) => {
+        chips += `<div class="cp-chip ${wkSelectedSub === sub ? "on" : ""}" onclick="selectWeakSubject(Object.keys(wkSubMapCache)[${i}])"><span class="ce">${getSubjectIcon(sub)}</span><span class="ct">${collEsc(sub)}</span> <i>${subMap[sub]}</i></div>`;
+      });
+      window.wkSubMapCache = subMap;
+      document.getElementById("wkChips").innerHTML = chips;
+
+      const allSel = wkRows.length && wkSel.size === wkRows.length;
+      document.getElementById("wkLh").innerHTML = wkRows.length
+        ? `<span>${wkRows.length} अध्याय · tap to select</span><span><button onclick="wkToggleSort()">${wkSort === "most" ? "↕ Most weak" : "↕ Subject order"}</button><button onclick="toggleAllWeakChapters()">${allSel ? "Clear all" : "Select all"}</button></span>` : "";
+
+      let list = "";
+      wkRows.forEach((r, i) => {
+        const chData = quizData[r.sub] && quizData[r.sub][r.ch];
+        const total = Array.isArray(chData) ? chData.length : r.ids.length;
+        const pct = total ? Math.min(100, Math.round((r.ids.length / total) * 100)) : 100;
+        const on = wkSel.has(r.key);
+        list += `
+          <div class="cp-card ${on ? "on" : ""}" onclick="wkToggleCh(${i})">
+            <div class="cp-ic">${getSubjectIcon(r.sub)}<span class="cp-tick">✓</span></div>
+            <div class="cp-mid">
+              <div class="cp-nm">${collEsc(r.ch)}</div>
+              <div class="cp-sb">${collEsc(r.sub)} · ${pct}% of chapter weak</div>
+              <div class="cp-meter" title="${pct}% weak"><span style="width:${pct}%"></span></div>
+            </div>
+            <div class="cp-meta"><b>${r.ids.length}</b><br><em>🎯 weak</em></div>
+          </div>`;
+      });
+      if (!list) list = `<div class="cp-empty"><div>🎉</div><p>Koi weak question nahi hai. Great job! Quiz mein galat jawab wale questions yahan apne aap aa jayenge.</p></div>`;
+      document.getElementById("wkList").innerHTML = list;
+
+      const sel = wkRows.filter(r => wkSel.has(r.key));
+      const target = sel.length ? sel : wkRows;
+      const tq = target.reduce((n, r) => n + r.ids.length, 0);
+      const label = sel.length ? "Selected" : "All";
+      const rs = readSession("weak"), bar = document.getElementById("wkBar");
+      const rsHTML = rs ? `<button class="cp-rs" onclick="resumeQuiz('weak')"><i class="g-i">▶</i><span class="g-t"><b>Resume Quiz</b><small>Q. ${rs.currentIdx + 1}${(rs.idList || []).length ? " / " + rs.idList.length : ""}</small></span></button>` : "";
+      const go = `<button class="cp-go" ${tq ? "" : "disabled"} onclick="startWeakPractice()"><i class="g-i">🎯</i><span class="g-t"><b data-n="${rs ? tq : ""}">${rs ? label : "Practice " + label + " Weak"}</b><small>${tq} questions</small></span></button>`;
+      bar.classList.toggle("has-resume", !!rs);
+      bar.innerHTML = go + rsHTML;
+    }
+
+    function selectWeakSubject(sub) { wkSelectedSub = sub; wkSel = new Set(); renderWeakPage(); }
+    function wkToggleSort() { wkSort = wkSort === "most" ? "subject" : "most"; renderWeakPage(); }
+    function wkToggleCh(i) {
+      const r = wkRows[i]; if (!r) return;
+      wkSel.has(r.key) ? wkSel.delete(r.key) : wkSel.add(r.key);
+      renderWeakPage();
+    }
+    function toggleAllWeakChapters() {
+      if (wkSel.size === wkRows.length) wkSel = new Set(); else wkSel = new Set(wkRows.map(r => r.key));
+      renderWeakPage();
+    }
+    function startWeakPractice() {
+      const sel = wkRows.filter(r => wkSel.has(r.key));
+      const target = sel.length ? sel : wkRows;
+      let ids = [];
+      target.forEach(r => { ids = ids.concat(r.ids); });
+      ids = Array.from(new Set(ids));
+      const qs = resolveQuestionsByIds(ids);
+      if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
+      sessScope = "weak"; clearSession(); isWeakMode = true;
+      selectedQuestions = orderQuestions(qs);
+      initQuizUI();
+    }
+
     function updateWeakBtn() {
       document.getElementById("weakAreasBtn").style.display = "flex";
       if(document.getElementById("weakCount")) document.getElementById("weakCount").innerText = weakList.length;
@@ -3262,7 +3447,7 @@
       document.getElementById("trackerArea").style.display = "none";
       document.getElementById("collectionArea").style.display = "none";
       document.getElementById("savedArea").style.display = "none";
-      document.getElementById("savedArea").style.display = "none";
+      document.getElementById("weakArea").style.display = "none";
       document.getElementById("expEditorOverlay").style.display = "none";
 
       updateWeakBtn(); checkResumeStatus();
@@ -3400,7 +3585,7 @@
       clearExpFormatting, saveCustomExplanationFromEditor,
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
-      startWeakAreasQuiz, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
+      startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
       openReview, closeReview, openSavedListModal, closeSavedList, openFullImg
     });
 
