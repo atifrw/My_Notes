@@ -577,6 +577,12 @@
       .qr-act { padding: 14px 20px 14px 14px; } .qr-act .at b { font-size: 17px; }
     }
 
+    .cp-resume { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0; padding: 12px 18px 12px 12px; border: 0; border-radius: 22px; color: #fff; text-align: left; cursor: pointer; font-family: inherit;
+      background: linear-gradient(135deg, #a855f7, #7c3aed 55%, #6366f1); box-shadow: 0 18px 28px -16px rgba(124,58,237,.95), inset 0 1px 0 rgba(255,255,255,.38); }
+    .cp-resume .cr-i { flex: 0 0 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 22px; background: rgba(255,255,255,.22); }
+    .cp-resume .cr-t { flex: 1; min-width: 0; } .cp-resume .cr-t b { display: block; font-size: 16px; font-weight: 600; } .cp-resume .cr-t small { display: block; margin-top: 2px; font-size: 12.5px; opacity: .85; }
+    .cp-resume .cr-c { font-size: 26px; opacity: .75; line-height: 1; }
+
     /* --- RICH TEXT EXPLANATION EDITOR --- */
     .exp-editor-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -1337,7 +1343,7 @@
         </div>
 
         <button class="main-btn cta-btn start-quiz-btn" onclick="startQuiz()">🚀 Start Quiz</button>
-        <button id="resumeBtn" class="main-btn cta-btn resume-quiz-btn" style="display: none;" onclick="resumeQuiz()">🕒 पिछला सेशन जारी रखें</button>
+        <button id="resumeBtn" class="main-btn cta-btn resume-quiz-btn" style="display: none;" onclick="resumeQuiz()">🕒 Resume Quiz</button>
 
         <div class="button-grid">
             <button id="weakAreasBtn" class="grid-card orange-card" onclick="startWeakAreasQuiz()">
@@ -1398,6 +1404,7 @@
           </div>
           <div class="cp-scroll">
             <div class="cp-hero" id="cpHero"></div>
+            <div id="cpResume"></div>
             <div class="cp-seg" id="cpSeg"></div>
             <div class="cp-chips" id="cpChips"></div>
             <div class="cp-lh" id="cpLh"></div>
@@ -2040,31 +2047,50 @@
       return ids.map(id => allQuestionsFlat.find(q => q.id === id)).filter(Boolean);
     }
 
+    // Two independent saved sessions per mode: "main" (normal practice) and "coll" (My Collections).
+    let sessScope = "main";
+    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : "session"); }
+    function readSession(scope) { try { return JSON.parse(localStorage.getItem(sessKey(scope))); } catch (e) { return null; } }
+
     function checkResumeStatus() {
-      const session = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "session"));
+      const session = readSession("main");
       const btn = document.getElementById("resumeBtn");
       if (session) {
-        btn.innerText = `🕒 पिछला सेशन जारी रखें (Q. ${session.currentIdx + 1})`;
+        btn.innerText = `🕒 Resume Quiz (Q. ${session.currentIdx + 1})`;
         btn.style.display = "block";
       } else btn.style.display = "none";
+      updateCollResume();
+    }
+
+    // Resume card shown inside My Collections only
+    function updateCollResume() {
+      const box = document.getElementById("cpResume");
+      if (!box) return;
+      const ss = readSession("coll");
+      if (!ss) { box.innerHTML = ""; return; }
+      const total = (ss.idList || []).length;
+      box.innerHTML = `<button class="cp-resume" onclick="resumeQuiz('coll')"><span class="cr-i">🕒</span><span class="cr-t"><b>Resume Quiz</b><small>Q. ${ss.currentIdx + 1}${total ? " / " + total : ""} · ${ss.isWeakMode ? "Weak practice" : "Collection practice"}</small></span><span class="cr-c">›</span></button>`;
     }
 
     function saveCurrentSession() {
       const idList = selectedQuestions.map(q => q.id);
-      localStorage.setItem(STORAGE_PREFIX + "session", JSON.stringify({
+      localStorage.setItem(sessKey(sessScope), JSON.stringify({
         idList, currentIdx, score, questionsAttempted, currentSub, currentCh, isWeakMode, stopwatchSeconds,
         attemptedIds: Array.from(attemptedThisSession),
         wrongIds: wrongQuestions.map(q => q.id)
       }));
     }
 
-    function clearSession() {
-      localStorage.removeItem(STORAGE_PREFIX + "session");
-      document.getElementById("resumeBtn").style.display = "none";
+    function clearSession(scope) {
+      scope = scope || sessScope;
+      localStorage.removeItem(sessKey(scope));
+      if (scope === "coll") updateCollResume();
+      else document.getElementById("resumeBtn").style.display = "none";
     }
 
-    function resumeQuiz() {
-      const session = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "session"));
+    function resumeQuiz(scope) {
+      sessScope = scope === "coll" ? "coll" : "main";
+      const session = readSession(sessScope);
       if (session) {
         if (session.idList) {
           selectedQuestions = resolveQuestionsByIds(session.idList);
@@ -2488,7 +2514,7 @@
     }
 
     function startQuiz() {
-      clearSession(); isWeakMode = false;
+      sessScope = "main"; clearSession(); isWeakMode = false;
       currentSub = selectedSubject;
 
       let allTempQ = [];
@@ -2913,6 +2939,7 @@
         ? `<button class="cp-go wk" ${tw ? "" : "disabled"} onclick="startCollectionPractice(true)">🎯 Practice Weak ${label} · ${tw}</button>`
         : `<button class="cp-go" ${tq ? "" : "disabled"} onclick="startCollectionPractice(false)">🚀 Practice ${label} · ${tq}</button>` +
           (tw ? `<button class="cp-go sec" onclick="startCollectionPractice(true)">🎯 Weak · ${tw}</button>` : "");
+      updateCollResume();
     }
 
     function collSetTab(t) { collTab = t; collSel = new Set(); renderCollectionPage(); }
@@ -2935,7 +2962,7 @@
       ids = Array.from(new Set(ids));
       const qs = resolveQuestionsByIds(ids);
       if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
-      clearSession(); isWeakMode = !!weakOnly;
+      sessScope = "coll"; clearSession(); isWeakMode = !!weakOnly;
       selectedQuestions = orderQuestions(qs);
       initQuizUI();
     }
@@ -2951,7 +2978,7 @@
     function checkSavedBtn() { document.getElementById("savedPracticeBtn").style.display = "flex"; }
 
     function startSavedPractice() {
-      clearSession(); isWeakMode = false;
+      sessScope = "main"; clearSession(); isWeakMode = false;
       selectedQuestions = orderQuestions(resolveQuestionsByIds(savedList));
       if(selectedQuestions.length === 0) return alert("कोई सवाल नहीं मिला!");
       initQuizUI();
@@ -2963,7 +2990,7 @@
     }
 
     function startWeakAreasQuiz() {
-      clearSession(); isWeakMode = true;
+      sessScope = "main"; clearSession(); isWeakMode = true;
       selectedQuestions = orderQuestions(resolveQuestionsByIds(weakList));
       if(selectedQuestions.length === 0) return alert("कोई सवाल नहीं मिला!");
       initQuizUI();
