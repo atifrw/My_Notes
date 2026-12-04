@@ -1217,7 +1217,7 @@
     .cp-stat { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 9px 6px; text-align: center; backdrop-filter: blur(8px); }
     .cp-stat b { display: block; font-size: 18px; font-weight: 700; color: #fff; -webkit-text-fill-color: #fff; }
     .cp-stat small { font-size: 11px; opacity: .85; }
-    .cp-seg { position: relative; display: flex; gap: 4px; margin: 16px 0 12px; padding: 4px; border-radius: 999px; background: rgba(99,102,241,.14); border: 1px solid rgba(99,102,241,.28); }
+    .cp-seg { position: relative; display: flex; gap: 4px; margin: 16px 0 12px; padding: 4px; border-radius: 999px; background: rgba(99,102,241,.14); border: 1.5px solid rgba(99,102,241,.45); box-shadow: 0 8px 18px -12px rgba(99,102,241,.7), inset 0 1px 0 rgba(255,255,255,.7); }
     .cp-seg button { flex: 1; border: 0; padding: 11px 6px; border-radius: 999px; font: 600 13.5px 'Rubik', sans-serif; color: var(--text-color); background: transparent; cursor: pointer; transition: .2s; }
     .cp-seg button.on { color: #fff; background: linear-gradient(135deg, #6366f1, #7c3aed); box-shadow: 0 8px 16px -8px rgba(99,102,241,.95); }
     .cp-seg button.on.wk { background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 8px 16px -8px rgba(239,68,68,.95); }
@@ -1633,6 +1633,7 @@
           break;
         case "collection":
           document.getElementById("collectionArea").style.display = "none";
+          document.getElementById("setupArea").style.display = "block";
           break;
         case "savedList":
           document.getElementById("savedListModal").style.display = "none";
@@ -3030,8 +3031,15 @@
       clearInterval(timerInterval);
       if(autoNextTimer) clearTimeout(autoNextTimer);
       window.speechSynthesis.cancel();
+      const backToColl = navStack[navStack.length - 1] === "collection";
+      if (backToColl) {
+        // Show My Collections first and keep the main page hidden, so it never flashes.
+        document.getElementById("collectionArea").style.display = "flex";
+        document.getElementById("setupArea").style.display = "none";
+      } else {
+        document.getElementById("setupArea").style.display = "block";
+      }
       document.getElementById("quizArea").style.display = "none";
-      document.getElementById("setupArea").style.display = "block";
       document.getElementById("pCont").style.display = "none";
       document.getElementById("quitBtn").style.display = "none";
       document.getElementById("bookmarkActionBtn").style.display = "none";
@@ -3042,9 +3050,8 @@
       document.getElementById("headerTitle").style.display = "inline";
 
       document.getElementById("trackerArea").style.display = "none";
-      if (navStack[navStack.length - 1] === "collection") {
+      if (backToColl) {
         // Came from a My Collections quiz: go back to that page, not the main page.
-        document.getElementById("collectionArea").style.display = "flex";
         renderCollectionPage();
       } else {
         document.getElementById("collectionArea").style.display = "none";
