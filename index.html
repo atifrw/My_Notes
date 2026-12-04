@@ -2603,14 +2603,15 @@
       }
       // Collections stays in navStack underneath the quiz (just hidden), so history and navStack
       // stay 1:1 and back from the quiz lands on My Collections again.
-      if (document.getElementById("collectionArea").style.display === "flex") {
-        document.getElementById("collectionArea").style.display = "none";
-      }
+      // Keep My Collections visible while the history entry for the quiz is created (Chrome snapshots the page
+      // it is leaving for its back animation); hide it right after.
+      const collWasOpen = document.getElementById("collectionArea").style.display === "flex";
       // Don't push a second 'quiz' entry if we're already at quiz level
       // (e.g. "Retry Wrong" or starting again from the result screen).
       if (navStack[navStack.length - 1] !== "quiz") {
         pushScreen("quiz");
       }
+      if (collWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") document.getElementById("collectionArea").style.display = "none"; }, 150);
     }
 
     function renderLayout() {
