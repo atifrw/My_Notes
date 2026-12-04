@@ -1299,6 +1299,38 @@
     [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go.wk, [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go.sec { color: #fda4af; }
     [data-theme="dark"] #savedArea .cp-chip i { color: #5eead4; }
     @media (min-width: 540px) { #savedArea .cp-bar.has-resume .g-i { background: rgba(20,184,166,.16); } #savedArea .cp-bar.has-resume .cp-go.wk .g-i, #savedArea .cp-bar.has-resume .cp-go.sec .g-i { background: rgba(244,63,94,.14); } #savedArea .cp-bar.has-resume .cp-rs .g-i { background: rgba(255,255,255,.26); } }
+
+    /* ===== PREMIUM WEAK AREAS view (My Collections + Saved Questions) ===== */
+    :is(#collectionArea,#savedArea).wk-on::before { background: radial-gradient(80% 34% at 50% 0%, rgba(251,113,133,.28), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(251,146,60,.2), transparent 70%); }
+    :is(#collectionArea,#savedArea).wk-on .cp-logo { background: linear-gradient(135deg, #fb923c, #f43f5e 60%, #be123c); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.4); }
+    :is(#collectionArea,#savedArea).wk-on .cp-ttl b { background: linear-gradient(90deg, #ea580c, #be123c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    :is(#collectionArea,#savedArea).wk-on .cp-hero { background: linear-gradient(135deg, #f97316 0%, #ef4444 52%, #be123c 100%); box-shadow: 0 22px 40px -22px rgba(239,68,68,.95); }
+    .wk-tip { position: relative; z-index: 1; margin-top: 12px; padding: 9px 12px; border-radius: 14px; font-size: 12px; line-height: 1.4; background: rgba(0,0,0,.16); border: 1px solid rgba(255,255,255,.2); }
+    :is(#collectionArea,#savedArea).wk-on .cp-seg { background: rgba(249,115,22,.14); }
+    :is(#collectionArea,#savedArea).wk-on .cp-chip i { background: rgba(249,115,22,.16); color: #c2410c; }
+    :is(#collectionArea,#savedArea).wk-on .cp-chip.on { background: linear-gradient(135deg, #fb923c, #f43f5e); box-shadow: 0 8px 16px -9px rgba(244,63,94,.95); color: #fff; }
+    :is(#collectionArea,#savedArea).wk-on .cp-chip.on i { background: rgba(255,255,255,.26); color: #fff; }
+    :is(#collectionArea,#savedArea).wk-on .cp-lh button { color: #c2410c; }
+    :is(#collectionArea,#savedArea).wk-on .cp-bar { box-shadow: 0 -10px 30px -12px rgba(239,68,68,.38); }
+    [data-theme="dark"] :is(#collectionArea,#savedArea).wk-on .cp-chip i { color: #fdba74; }
+    [data-theme="dark"] :is(#collectionArea,#savedArea).wk-on .cp-lh button { color: #fdba74; }
+    .wk-card { --sevc: linear-gradient(90deg,#f97316,#ef4444); padding-left: 18px; }
+    .wk-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--sevc); opacity: .95; }
+    .wk-card.sev-crit { --sevc: linear-gradient(90deg,#ef4444,#be123c); --sevt: #dc2626; --sevb: rgba(239,68,68,.14); }
+    .wk-card.sev-mid  { --sevc: linear-gradient(90deg,#fb923c,#f97316); --sevt: #ea580c; --sevb: rgba(249,115,22,.15); }
+    .wk-card.sev-low  { --sevc: linear-gradient(90deg,#fbbf24,#f59e0b); --sevt: #b45309; --sevb: rgba(245,158,11,.17); }
+    :is(#collectionArea,#savedArea).wk-on .wk-card { box-shadow: 0 12px 24px -16px rgba(239,68,68,.55); border-color: rgba(244,63,94,.18); }
+    :is(#collectionArea,#savedArea).wk-on .wk-card .cp-ic { background: rgba(249,115,22,.13); }
+    :is(#collectionArea,#savedArea).wk-on .wk-card.on { border-color: #f43f5e; background: linear-gradient(135deg, rgba(251,146,60,.13), rgba(244,63,94,.12)); box-shadow: 0 14px 26px -14px rgba(244,63,94,.9); }
+    :is(#collectionArea,#savedArea).wk-on .wk-card.on .cp-ic { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+    :is(#collectionArea,#savedArea).wk-on .wk-card .cp-tick { background: #10b981; }
+    .wk-meter { height: 7px; border-radius: 99px; overflow: hidden; background: rgba(148,163,184,.28); }
+    .wk-meter span { display: block; height: 100%; border-radius: 99px; background: var(--sevc); }
+    .wk-line { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 11px; flex-wrap: wrap; }
+    .wk-pill { font-weight: 700; padding: 2px 8px; border-radius: 99px; color: var(--sevt); background: var(--sevb); white-space: nowrap; }
+    .wk-of { opacity: .65; white-space: nowrap; }
+    :is(#collectionArea,#savedArea).wk-on .wk-card .cp-meta b { background: var(--sevc); box-shadow: 0 8px 14px -8px rgba(239,68,68,.8); }
+    .wk-card .cp-meta em { display: block; margin-top: 4px; padding: 0; background: none; color: var(--sevt); font-size: 10.5px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -2965,6 +2997,45 @@
       return rows;
     }
 
+    // ===== Premium Weak Areas helpers (shared by My Collections + Saved Questions) =====
+    function wkSev(r) { const p = r.ids.length ? (r.wk.length / r.ids.length) * 100 : 0; return p >= 50 ? { c: "crit", t: "🔥 Critical" } : p >= 25 ? { c: "mid", t: "⚠️ Medium" } : { c: "low", t: "🌱 Low" }; }
+    function wkSort(a, b) { const pa = a.wk.length / a.ids.length, pb = b.wk.length / b.ids.length; return (pb - pa) || (b.wk.length - a.wk.length); }
+    function wkHeroHTML(all, totalQ, totalW) {
+      const rows = all.filter(r => r.wk.length);
+      const subs = new Set(rows.map(r => r.sub)).size;
+      const crit = rows.filter(r => r.wk.length / r.ids.length >= 0.5).length;
+      const pct = totalQ ? Math.round((totalW / totalQ) * 100) : 0;
+      const C = 2 * Math.PI * 38;
+      return `
+        <div class="cp-hr">
+          <div class="cp-ring">
+            <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
+            <b>${pct}%</b><em>WEAK</em>
+          </div>
+          <div class="cp-big"><small>Weak Questions</small><b>${totalW}</b><span>of ${totalQ}</span></div>
+        </div>
+        <div class="cp-stats">
+          <div class="cp-stat"><b>${rows.length}</b><small>Chapters</small></div>
+          <div class="cp-stat"><b>${subs}</b><small>Subjects</small></div>
+          <div class="cp-stat"><b>${crit}</b><small>Critical 🔥</small></div>
+        </div>
+        <div class="wk-tip">💡 Sabse kamzor chapter sabse upar hain — inhe pehle practice karke strong banao.</div>`;
+    }
+    function wkCardHTML(r, i, on, fn) {
+      const n = r.wk.length, t = r.ids.length, pct = t ? Math.round((n / t) * 100) : 0, sv = wkSev(r);
+      return `
+        <div class="cp-card wk-card sev-${sv.c} ${on ? "on" : ""}" onclick="${fn}(${i})">
+          <div class="cp-ic">${getSubjectIcon(r.sub)}<span class="cp-tick">✓</span></div>
+          <div class="cp-mid">
+            <div class="cp-nm">${collEsc(r.ch)}</div>
+            <div class="cp-sb">#${i + 1} · ${collEsc(r.sub)}</div>
+            <div class="wk-meter" title="${pct}% weak"><span style="width:${Math.max(pct, 6)}%"></span></div>
+            <div class="wk-line"><span class="wk-pill">${sv.t}</span><span class="wk-of">${pct}% weak · ${n}/${t}</span></div>
+          </div>
+          <div class="cp-meta"><b>${n}</b><em>weak</em></div>
+        </div>`;
+    }
+
     function collEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m])); }
 
     function renderCollectionPage() {
@@ -2976,7 +3047,7 @@
       document.getElementById("cpSub").textContent = totalQ + " saved questions";
 
       const C = 2 * Math.PI * 38;
-      document.getElementById("cpHero").innerHTML = `
+      document.getElementById("cpHero").innerHTML = collTab === "weak" ? wkHeroHTML(all, totalQ, totalW) : `
         <div class="cp-hr">
           <div class="cp-ring">
             <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - strongPct / 100)}"/></svg>
@@ -2995,7 +3066,7 @@
         <button class="wk ${collTab === "weak" ? "on" : ""}" onclick="collSetTab('weak')">🎯 Weak Areas (${totalW})</button>`;
 
       const weakTab = collTab === "weak";
-      const base = weakTab ? all.filter(r => r.wk.length) : all;
+      const base = weakTab ? all.filter(r => r.wk.length).sort(wkSort) : all;
       const subMap = {};
       base.forEach(r => { subMap[r.sub] = (subMap[r.sub] || 0) + (weakTab ? r.wk.length : r.ids.length); });
       if (collSelectedSub !== "all" && !subMap[collSelectedSub]) collSelectedSub = "all";
@@ -3014,13 +3085,14 @@
 
       const allSel = collRows.length && collSel.size === collRows.length;
       document.getElementById("cpLh").innerHTML = collRows.length
-        ? `<span>${collRows.length} अध्याय · tap to select</span><button onclick="toggleAllCollChapters()">${allSel ? "Clear all" : "Select all"}</button>` : "";
+        ? `<span>${collRows.length} ${weakTab ? "kamzor " : ""}अध्याय · tap to select</span><button onclick="toggleAllCollChapters()">${allSel ? "Clear all" : "Select all"}</button>` : "";
 
       let list = "";
       collRows.forEach((r, i) => {
         const n = weakTab ? r.wk.length : r.ids.length;
         const pct = r.ids.length ? Math.round((r.wk.length / r.ids.length) * 100) : 0;
         const on = collSel.has(r.key);
+        if (weakTab) { list += wkCardHTML(r, i, on, "collToggleCh"); return; }
         list += `
           <div class="cp-card ${on ? "on" : ""}" onclick="collToggleCh(${i})">
             <div class="cp-ic">${getSubjectIcon(r.sub)}<span class="cp-tick">✓</span></div>
@@ -3034,6 +3106,7 @@
       });
       if (!list) list = `<div class="cp-empty"><div>${weakTab ? "🎉" : "💔"}</div><p>${weakTab ? "Collection mein koi weak question nahi hai. Great!" : "Abhi collection khali hai. Quiz ke time ❤️ dabakar questions save karein."}</p></div>`;
       document.getElementById("cpList").innerHTML = list;
+      document.getElementById("collectionArea").classList.toggle("wk-on", weakTab);
 
       const sel = collRows.filter(r => collSel.has(r.key));
       const target = sel.length ? sel : collRows;
@@ -3124,7 +3197,7 @@
       document.getElementById("svSub").textContent = totalQ + " saved questions";
 
       const C = 2 * Math.PI * 38;
-      document.getElementById("svHero").innerHTML = `
+      document.getElementById("svHero").innerHTML = svTab === "weak" ? wkHeroHTML(all, totalQ, totalW) : `
         <div class="cp-hr">
           <div class="cp-ring">
             <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - strongPct / 100)}"/></svg>
@@ -3143,7 +3216,7 @@
         <button class="wk ${svTab === "weak" ? "on" : ""}" onclick="svSetTab('weak')">🎯 Weak Areas (${totalW})</button>`;
 
       const weakTab = svTab === "weak";
-      const base = weakTab ? all.filter(r => r.wk.length) : all;
+      const base = weakTab ? all.filter(r => r.wk.length).sort(wkSort) : all;
       const subMap = {};
       base.forEach(r => { subMap[r.sub] = (subMap[r.sub] || 0) + (weakTab ? r.wk.length : r.ids.length); });
       if (svSelectedSub !== "all" && !subMap[svSelectedSub]) svSelectedSub = "all";
@@ -3162,13 +3235,14 @@
 
       const allSel = svRows.length && svSel.size === svRows.length;
       document.getElementById("svLh").innerHTML = svRows.length
-        ? `<span>${svRows.length} अध्याय · tap to select</span><button onclick="toggleAllSavedChapters()">${allSel ? "Clear all" : "Select all"}</button>` : "";
+        ? `<span>${svRows.length} ${weakTab ? "kamzor " : ""}अध्याय · tap to select</span><button onclick="toggleAllSavedChapters()">${allSel ? "Clear all" : "Select all"}</button>` : "";
 
       let list = "";
       svRows.forEach((r, i) => {
         const n = weakTab ? r.wk.length : r.ids.length;
         const pct = r.ids.length ? Math.round((r.wk.length / r.ids.length) * 100) : 0;
         const on = svSel.has(r.key);
+        if (weakTab) { list += wkCardHTML(r, i, on, "svToggleCh"); return; }
         list += `
           <div class="cp-card ${on ? "on" : ""}" onclick="svToggleCh(${i})">
             <div class="cp-ic">${getSubjectIcon(r.sub)}<span class="cp-tick">✓</span></div>
@@ -3182,6 +3256,7 @@
       });
       if (!list) list = `<div class="cp-empty"><div>${weakTab ? "🎉" : "⭐"}</div><p>${weakTab ? "Saved questions mein koi weak question nahi hai. Great!" : "Abhi koi saved question nahi hai. Quiz ke time 🔖 dabakar questions save karein."}</p></div>`;
       document.getElementById("svList").innerHTML = list;
+      document.getElementById("savedArea").classList.toggle("wk-on", weakTab);
 
       const sel = svRows.filter(r => svSel.has(r.key));
       const target = sel.length ? sel : svRows;
