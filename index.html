@@ -1269,6 +1269,36 @@
     .cp-go.wk { background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 12px 22px -12px rgba(239,68,68,.95); }
     .cp-go.sec { flex: 1 1 0; background: linear-gradient(135deg, #f97316, #ef4444); }
     .cp-go:disabled { opacity: .45; box-shadow: none; }
+
+    /* ===== SAVED QUESTIONS page — same layout as My Collections, teal/cyan palette ===== */
+    #savedArea::before { background: radial-gradient(80% 32% at 50% 0%, rgba(45,212,191,.25), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(56,189,248,.18), transparent 70%); }
+    #savedArea .cp-logo { background: linear-gradient(135deg, #14b8a6, #0891b2 60%, #2563eb); box-shadow: 0 8px 16px -8px rgba(13,148,136,.9), inset 0 1px 0 rgba(255,255,255,.4); }
+    #savedArea .cp-ttl b { background: linear-gradient(90deg, #0f766e, #2563eb); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    #savedArea .cp-hero { background: linear-gradient(135deg, #0f766e 0%, #0891b2 55%, #2563eb 100%); box-shadow: 0 22px 40px -22px rgba(8,145,178,.95); }
+    #savedArea .cp-seg { background: rgba(20,184,166,.15); }
+    #savedArea .cp-seg button.on { background: linear-gradient(135deg, #14b8a6, #0891b2); box-shadow: 0 8px 16px -8px rgba(13,148,136,.95); }
+    #savedArea .cp-seg button.on.wk { background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 8px 16px -8px rgba(239,68,68,.95); }
+    #savedArea .cp-chip i { background: rgba(20,184,166,.16); color: #0f766e; }
+    #savedArea .cp-chip.on { background: linear-gradient(135deg, #14b8a6, #0891b2); box-shadow: 0 8px 16px -9px rgba(13,148,136,.95); }
+    #savedArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
+    #savedArea .cp-lh button { color: #0f766e; }
+    #savedArea .cp-card { box-shadow: 0 10px 22px -16px rgba(8,145,178,.55); }
+    #savedArea .cp-card.on { border-color: #14b8a6; background: linear-gradient(135deg, rgba(20,184,166,.13), rgba(56,189,248,.12)); box-shadow: 0 12px 24px -14px rgba(13,148,136,.9); }
+    #savedArea .cp-ic { background: rgba(20,184,166,.14); }
+    #savedArea .cp-card.on .cp-ic { background: linear-gradient(135deg, #14b8a6, #0891b2); }
+    #savedArea .cp-tick { background: #f59e0b; }
+    #savedArea .cp-meta b { background: linear-gradient(135deg, #14b8a6, #0891b2); }
+    #savedArea .cp-bar { box-shadow: 0 -10px 30px -12px rgba(8,145,178,.35); }
+    #savedArea .cp-bar .cp-go { background: linear-gradient(135deg, #14b8a6, #0891b2); box-shadow: 0 16px 24px -14px rgba(13,148,136,.95), inset 0 1px 0 rgba(255,255,255,.35); }
+    #savedArea .cp-bar .cp-go.wk, #savedArea .cp-bar .cp-go.sec { background: linear-gradient(135deg, #fb923c, #f43f5e); box-shadow: 0 16px 24px -14px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.35); }
+    #savedArea .cp-bar .cp-go:disabled { opacity: .45; box-shadow: none; }
+    #savedArea .cp-bar.has-resume .cp-go { color: #0f766e; background: rgba(20,184,166,.1); border: 1.5px solid rgba(20,184,166,.25); box-shadow: none; }
+    #savedArea .cp-bar.has-resume .cp-go.wk, #savedArea .cp-bar.has-resume .cp-go.sec { color: #be123c; background: rgba(244,63,94,.08); border-color: rgba(244,63,94,.24); }
+    #savedArea .cp-bar.has-resume .cp-rs { background: linear-gradient(135deg, #0f766e, #0891b2 55%, #2563eb); box-shadow: 0 0 0 3px rgba(20,184,166,.2), 0 18px 28px -10px rgba(8,145,178,.95), inset 0 1px 0 rgba(255,255,255,.45); }
+    [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go { color: #99f6e4; }
+    [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go.wk, [data-theme="dark"] #savedArea .cp-bar.has-resume .cp-go.sec { color: #fda4af; }
+    [data-theme="dark"] #savedArea .cp-chip i { color: #5eead4; }
+    @media (min-width: 540px) { #savedArea .cp-bar.has-resume .g-i { background: rgba(20,184,166,.16); } #savedArea .cp-bar.has-resume .cp-go.wk .g-i, #savedArea .cp-bar.has-resume .cp-go.sec .g-i { background: rgba(244,63,94,.14); } #savedArea .cp-bar.has-resume .cp-rs .g-i { background: rgba(255,255,255,.26); } }
   </style>
 </head>
 <body>
@@ -1409,7 +1439,7 @@
                     <div class="card-sub">Monitor your scores and track progress.</div>
                 </div>
             </button>
-            <button id="savedPracticeBtn" class="grid-card yellow-card" onclick="startSavedPractice()">
+            <button id="savedPracticeBtn" class="grid-card yellow-card" onclick="toggleSavedPage()">
                 <div class="card-icon">⭐</div>
                 <div class="card-content">
                     <div class="card-title">Save Question</div>
@@ -1452,6 +1482,21 @@
             <div class="cp-list" id="cpList"></div>
           </div>
           <div class="cp-bar" id="cpBar"></div>
+        </div>
+
+        <div id="savedArea" class="coll-page">
+          <div class="cp-top">
+            <div class="cp-logo" aria-hidden="true">⭐</div>
+            <div class="cp-ttl"><b>Saved Questions</b><small id="svSub"></small></div>
+          </div>
+          <div class="cp-scroll">
+            <div class="cp-hero" id="svHero"></div>
+            <div class="cp-seg" id="svSeg"></div>
+            <div class="cp-chips" id="svChips"></div>
+            <div class="cp-lh" id="svLh"></div>
+            <div class="cp-list" id="svList"></div>
+          </div>
+          <div class="cp-bar" id="svBar"></div>
         </div>
     </div>
 
@@ -1648,6 +1693,9 @@
         case "collection":
           document.getElementById("collectionArea").style.display = "none";
           break;
+        case "saved":
+          document.getElementById("savedArea").style.display = "none";
+          break;
         case "savedList":
           document.getElementById("savedListModal").style.display = "none";
           break;
@@ -1678,6 +1726,13 @@
             ca.style.animation = "none";
             ca.style.display = "flex";
             renderCollectionPage();
+          }
+          // Same for a quiz started from Save Question.
+          if (sessScope === "saved" && navStack[navStack.length - 1] === "saved") {
+            const sa = document.getElementById("savedArea");
+            sa.style.animation = "none";
+            sa.style.display = "flex";
+            renderSavedPage();
           }
           break;
         case "setup":
@@ -2099,7 +2154,7 @@
 
     // Two independent saved sessions per mode: "main" (normal practice) and "coll" (My Collections).
     let sessScope = "main";
-    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : "session"); }
+    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : scope === "saved" ? "saved_session" : "session"); }
     function readSession(scope) { try { return JSON.parse(localStorage.getItem(sessKey(scope))); } catch (e) { return null; } }
 
     function checkResumeStatus() {
@@ -2115,6 +2170,7 @@
     // The My Collections resume button lives in the bottom bar and is built by renderCollectionPage().
     function updateCollResume() {
       if (document.getElementById("collectionArea") && document.getElementById("collectionArea").style.display !== "none" && typeof renderCollectionPage === "function") { try { renderCollectionPage(); } catch (e) {} }
+      if (document.getElementById("savedArea") && document.getElementById("savedArea").style.display !== "none" && typeof renderSavedPage === "function") { try { renderSavedPage(); } catch (e) {} }
     }
 
     function saveCurrentSession() {
@@ -2129,12 +2185,12 @@
     function clearSession(scope) {
       scope = scope || sessScope;
       localStorage.removeItem(sessKey(scope));
-      if (scope === "coll") updateCollResume();
+      if (scope === "coll" || scope === "saved") updateCollResume();
       else document.getElementById("resumeBtn").style.display = "none";
     }
 
     function resumeQuiz(scope) {
-      sessScope = scope === "coll" ? "coll" : "main";
+      sessScope = (scope === "coll" || scope === "saved") ? scope : "main";
       const session = readSession(sessScope);
       if (session) {
         if (session.idList) {
@@ -2626,7 +2682,8 @@
       if (navStack[navStack.length - 1] !== "quiz") {
         pushScreen("quiz");
       }
-      if (collWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") document.getElementById("collectionArea").style.display = "none"; }, 150);
+      const savedWasOpen = document.getElementById("savedArea").style.display === "flex";
+      if (collWasOpen || savedWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") { document.getElementById("collectionArea").style.display = "none"; document.getElementById("savedArea").style.display = "none"; } }, 150);
     }
 
     function renderLayout() {
@@ -3029,6 +3086,142 @@
 
     function checkSavedBtn() { document.getElementById("savedPracticeBtn").style.display = "flex"; }
 
+    // ===== SAVED QUESTIONS page (same layout as My Collections) =====
+    let svSelectedSub = "all", svTab = "all", svSel = new Set(), svRows = [];
+
+    function toggleSavedPage() {
+      const area = document.getElementById("savedArea");
+      if (area.style.display === "flex") { closeTopScreen(); return; }
+      svSelectedSub = "all"; svTab = "all"; svSel = new Set();
+      area.style.animation = "";
+      area.style.display = "flex";
+      renderSavedPage();
+      const sc = area.querySelector(".cp-scroll"); if (sc) sc.scrollTop = 0;
+      pushScreen("saved");
+    }
+
+    function svBuildRows() {
+      const weak = new Set(weakList), map = {};
+      resolveQuestionsByIds(Array.from(new Set(savedList))).forEach(q => {
+        const sub = q.sub || "Other", ch = q.ch || "—", key = sub + "\u0001" + ch;
+        const r = map[key] || (map[key] = { sub, ch, key, ids: [], wk: [] });
+        r.ids.push(q.id);
+        if (weak.has(q.id)) r.wk.push(q.id);
+      });
+      const subOrder = Object.keys(quizData);
+      const rank = (a, list) => { const i = list.indexOf(a); return i < 0 ? 9999 : i; };
+      return Object.values(map).sort((a, b) =>
+        (rank(a.sub, subOrder) - rank(b.sub, subOrder)) ||
+        (rank(a.ch, quizData[a.sub] ? Object.keys(quizData[a.sub]) : []) - rank(b.ch, quizData[b.sub] ? Object.keys(quizData[b.sub]) : [])));
+    }
+
+    function renderSavedPage() {
+      const all = svBuildRows();
+      const totalQ = all.reduce((n, r) => n + r.ids.length, 0);
+      const totalW = all.reduce((n, r) => n + r.wk.length, 0);
+      const subsCount = new Set(all.map(r => r.sub)).size;
+      const strongPct = totalQ ? Math.round(((totalQ - totalW) / totalQ) * 100) : 0;
+      document.getElementById("svSub").textContent = totalQ + " saved questions";
+
+      const C = 2 * Math.PI * 38;
+      document.getElementById("svHero").innerHTML = `
+        <div class="cp-hr">
+          <div class="cp-ring">
+            <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - strongPct / 100)}"/></svg>
+            <b>${strongPct}%</b><em>STRONG</em>
+          </div>
+          <div class="cp-big"><small>Total Saved</small><b>${totalQ}</b><span>questions</span></div>
+        </div>
+        <div class="cp-stats">
+          <div class="cp-stat"><b>${subsCount}</b><small>Subjects</small></div>
+          <div class="cp-stat"><b>${all.length}</b><small>Chapters</small></div>
+          <div class="cp-stat"><b>${totalW}</b><small>Weak 🎯</small></div>
+        </div>`;
+
+      document.getElementById("svSeg").innerHTML = `
+        <button class="${svTab === "all" ? "on" : ""}" onclick="svSetTab('all')">⭐ Saved (${totalQ})</button>
+        <button class="wk ${svTab === "weak" ? "on" : ""}" onclick="svSetTab('weak')">🎯 Weak Areas (${totalW})</button>`;
+
+      const weakTab = svTab === "weak";
+      const base = weakTab ? all.filter(r => r.wk.length) : all;
+      const subMap = {};
+      base.forEach(r => { subMap[r.sub] = (subMap[r.sub] || 0) + (weakTab ? r.wk.length : r.ids.length); });
+      if (svSelectedSub !== "all" && !subMap[svSelectedSub]) svSelectedSub = "all";
+      const baseTotal = base.reduce((n, r) => n + (weakTab ? r.wk.length : r.ids.length), 0);
+
+      svRows = svSelectedSub === "all" ? base : base.filter(r => r.sub === svSelectedSub);
+      const keys = new Set(svRows.map(r => r.key));
+      svSel = new Set([...svSel].filter(k => keys.has(k)));
+
+      let chips = `<div class="cp-chip ${svSelectedSub === "all" ? "on" : ""}" onclick="selectSavedSubject('all')"><span class="ce">🗂️</span><span class="ct">सभी</span> <i>${baseTotal}</i></div>`;
+      Object.keys(subMap).forEach((sub, i) => {
+        chips += `<div class="cp-chip ${svSelectedSub === sub ? "on" : ""}" onclick="selectSavedSubject(Object.keys(svSubMapCache)[${i}])"><span class="ce">${getSubjectIcon(sub)}</span><span class="ct">${collEsc(sub)}</span> <i>${subMap[sub]}</i></div>`;
+      });
+      window.svSubMapCache = subMap;
+      document.getElementById("svChips").innerHTML = chips;
+
+      const allSel = svRows.length && svSel.size === svRows.length;
+      document.getElementById("svLh").innerHTML = svRows.length
+        ? `<span>${svRows.length} अध्याय · tap to select</span><button onclick="toggleAllSavedChapters()">${allSel ? "Clear all" : "Select all"}</button>` : "";
+
+      let list = "";
+      svRows.forEach((r, i) => {
+        const n = weakTab ? r.wk.length : r.ids.length;
+        const pct = r.ids.length ? Math.round((r.wk.length / r.ids.length) * 100) : 0;
+        const on = svSel.has(r.key);
+        list += `
+          <div class="cp-card ${on ? "on" : ""}" onclick="svToggleCh(${i})">
+            <div class="cp-ic">${getSubjectIcon(r.sub)}<span class="cp-tick">✓</span></div>
+            <div class="cp-mid">
+              <div class="cp-nm">${collEsc(r.ch)}</div>
+              <div class="cp-sb">${collEsc(r.sub)}</div>
+              <div class="cp-meter" title="${pct}% weak"><span style="width:${pct}%"></span></div>
+            </div>
+            <div class="cp-meta"><b>${n}</b>${!weakTab && r.wk.length ? `<br><em>🎯 ${r.wk.length} weak</em>` : ""}</div>
+          </div>`;
+      });
+      if (!list) list = `<div class="cp-empty"><div>${weakTab ? "🎉" : "⭐"}</div><p>${weakTab ? "Saved questions mein koi weak question nahi hai. Great!" : "Abhi koi saved question nahi hai. Quiz ke time 🔖 dabakar questions save karein."}</p></div>`;
+      document.getElementById("svList").innerHTML = list;
+
+      const sel = svRows.filter(r => svSel.has(r.key));
+      const target = sel.length ? sel : svRows;
+      const tq = target.reduce((n, r) => n + r.ids.length, 0);
+      const tw = target.reduce((n, r) => n + r.wk.length, 0);
+      const label = sel.length ? "Selected" : "All";
+      const rs = readSession("saved"), bar = document.getElementById("svBar");
+      const rsHTML = rs ? `<button class="cp-rs" onclick="resumeQuiz('saved')"><i class="g-i">▶</i><span class="g-t"><b>Resume Quiz</b><small>Q. ${rs.currentIdx + 1}${(rs.idList || []).length ? " / " + rs.idList.length : ""}</small></span></button>` : "";
+      const btn = (cls, ic, t, n, fn, dis) => `<button class="cp-go ${cls}" ${dis ? "disabled" : ""} onclick="${fn}"><i class="g-i">${ic}</i><span class="g-t"><b data-n="${rs ? n : ""}">${t}</b><small>${n} questions</small></span></button>`;
+      const allBtn = btn("", "🚀", rs ? label : "Practice " + label, tq, "startSavedCollPractice(false)", !tq);
+      const wkBtn = weakTab ? btn("wk", "🎯", rs ? "Weak" : "Practice Weak " + label, tw, "startSavedCollPractice(true)", !tw)
+        : (tw ? btn("sec", "🎯", "Weak", tw, "startSavedCollPractice(true)", false) : "");
+      bar.classList.toggle("has-resume", !!rs);
+      bar.innerHTML = (weakTab ? "" : allBtn) + rsHTML + wkBtn;
+    }
+
+    function svSetTab(t) { svTab = t; svSel = new Set(); renderSavedPage(); }
+    function selectSavedSubject(sub) { svSelectedSub = sub; svSel = new Set(); renderSavedPage(); }
+    function svToggleCh(i) {
+      const r = svRows[i]; if (!r) return;
+      svSel.has(r.key) ? svSel.delete(r.key) : svSel.add(r.key);
+      renderSavedPage();
+    }
+    function toggleAllSavedChapters() {
+      if (svSel.size === svRows.length) svSel = new Set(); else svSel = new Set(svRows.map(r => r.key));
+      renderSavedPage();
+    }
+    function startSavedCollPractice(weakOnly) {
+      const sel = svRows.filter(r => svSel.has(r.key));
+      const target = sel.length ? sel : svRows;
+      let ids = [];
+      target.forEach(r => { ids = ids.concat(weakOnly ? r.wk : r.ids); });
+      ids = Array.from(new Set(ids));
+      const qs = resolveQuestionsByIds(ids);
+      if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
+      sessScope = "saved"; clearSession(); isWeakMode = !!weakOnly;
+      selectedQuestions = orderQuestions(qs);
+      initQuizUI();
+    }
+
     function startSavedPractice() {
       sessScope = "main"; clearSession(); isWeakMode = false;
       selectedQuestions = orderQuestions(resolveQuestionsByIds(savedList));
@@ -3068,6 +3261,8 @@
 
       document.getElementById("trackerArea").style.display = "none";
       document.getElementById("collectionArea").style.display = "none";
+      document.getElementById("savedArea").style.display = "none";
+      document.getElementById("savedArea").style.display = "none";
       document.getElementById("expEditorOverlay").style.display = "none";
 
       updateWeakBtn(); checkResumeStatus();
@@ -3204,7 +3399,7 @@
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
       clearExpFormatting, saveCustomExplanationFromEditor,
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
-      advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, handleSubjectiveResponse,
+      advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
       openReview, closeReview, openSavedListModal, closeSavedList, openFullImg
     });
