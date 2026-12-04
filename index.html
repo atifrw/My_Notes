@@ -1657,11 +1657,9 @@
         case "quiz":
           performGoToHomeCleanup();
           // A quiz that was started from My Collections returns to My Collections, not to the main screen.
-          if (sessScope === "coll") {
-            const ca = document.getElementById("collectionArea");
-            ca.style.display = "flex";
+          if (sessScope === "coll" && navStack[navStack.length - 1] === "collection") {
+            document.getElementById("collectionArea").style.display = "flex";
             renderCollectionPage();
-            pushScreen("collection");
           }
           break;
         case "setup":
@@ -2600,9 +2598,10 @@
         document.getElementById("trackerArea").style.display = "none";
         navStack.pop();
       }
+      // Collections stays in navStack underneath the quiz (just hidden), so history and navStack
+      // stay 1:1 and back from the quiz lands on My Collections again.
       if (document.getElementById("collectionArea").style.display === "flex") {
         document.getElementById("collectionArea").style.display = "none";
-        navStack.pop();
       }
       // Don't push a second 'quiz' entry if we're already at quiz level
       // (e.g. "Retry Wrong" or starting again from the result screen).
