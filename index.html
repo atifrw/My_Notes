@@ -577,16 +577,14 @@
       .qr-act { padding: 14px 20px 14px 14px; } .qr-act .at b { font-size: 17px; }
     }
 
-    /* bottom bar with Resume Quiz: left half = compact practice buttons, right half = Resume Quiz */
-    .cp-bar.has-resume { align-items: stretch; }
-    .cp-bar.has-resume .cp-l { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-    .cp-bar.has-resume .cp-go { flex: none; height: 44px; width: 100%; padding: 0 8px; border-radius: 15px; font-size: 13.5px; }
-    .cp-rs { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 20px; color: #fff; cursor: pointer; font-family: inherit;
-      background: linear-gradient(135deg, #a855f7, #7c3aed 55%, #6366f1); box-shadow: 0 18px 28px -14px rgba(124,58,237,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    /* bottom bar with Resume Quiz in the middle (bar height unchanged) */
+    .cp-bar.has-resume { gap: 10px; align-items: center; }
+    .cp-bar.has-resume .cp-go { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 13.5px; }
+    .cp-bar.has-resume .cp-rs { flex: 1.5 1 0; min-width: 0; height: 54px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; border: 0; border-radius: 18px; color: #fff; cursor: pointer; font-family: inherit;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #9333ea); box-shadow: 0 0 0 2.5px rgba(139,92,246,.28), 0 16px 26px -10px rgba(124,58,237,.95), inset 0 1px 0 rgba(255,255,255,.45); }
     .cp-rs::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-18deg); animation: cpRsShine 3.6s ease-in-out 1s infinite; pointer-events: none; }
     @keyframes cpRsShine { 0%, 55% { left: -60%; } 100% { left: 150%; } }
-    .cp-rs .rs-i { width: 36px; height: 36px; margin-bottom: 2px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: rgba(255,255,255,.22); }
-    .cp-rs b { font-size: 16px; font-weight: 700; } .cp-rs small { font-size: 12.5px; opacity: .88; }
+    .cp-rs b { font-size: 15px; font-weight: 700; } .cp-rs small { font-size: 11.5px; opacity: .88; }
     .cp-rs:active { transform: scale(.97); }
 
     /* --- RICH TEXT EXPLANATION EDITOR --- */
@@ -2935,16 +2933,15 @@
       const tq = target.reduce((n, r) => n + r.ids.length, 0);
       const tw = target.reduce((n, r) => n + r.wk.length, 0);
       const label = sel.length ? "Selected" : "All";
-      const goHTML = weakTab
-        ? `<button class="cp-go wk" ${tw ? "" : "disabled"} onclick="startCollectionPractice(true)">🎯 Practice Weak ${label} · ${tw}</button>`
-        : `<button class="cp-go" ${tq ? "" : "disabled"} onclick="startCollectionPractice(false)">🚀 Practice ${label} · ${tq}</button>` +
-          (tw ? `<button class="cp-go sec" onclick="startCollectionPractice(true)">🎯 Weak · ${tw}</button>` : "");
       const rs = readSession("coll"), bar = document.getElementById("cpBar");
-      if (rs) {
-        const tot = (rs.idList || []).length;
-        bar.classList.add("has-resume");
-        bar.innerHTML = `<div class="cp-l">${goHTML}</div><button class="cp-rs" onclick="resumeQuiz('coll')"><span class="rs-i">🕒</span><b>Resume Quiz</b><small>Q. ${rs.currentIdx + 1}${tot ? " / " + tot : ""}</small></button>`;
-      } else { bar.classList.remove("has-resume"); bar.innerHTML = goHTML; }
+      const rsHTML = rs ? `<button class="cp-rs" onclick="resumeQuiz('coll')"><b>▶ Resume Quiz</b><small>Q. ${rs.currentIdx + 1}${(rs.idList || []).length ? " / " + rs.idList.length : ""}</small></button>` : "";
+      const allBtn = `<button class="cp-go" ${tq ? "" : "disabled"} onclick="startCollectionPractice(false)">🚀 ${rs ? label : "Practice " + label} · ${tq}</button>`;
+      const wkBtn = weakTab
+        ? `<button class="cp-go wk" ${tw ? "" : "disabled"} onclick="startCollectionPractice(true)">🎯 ${rs ? "Weak" : "Practice Weak " + label} · ${tw}</button>`
+        : (tw ? `<button class="cp-go sec" onclick="startCollectionPractice(true)">🎯 Weak · ${tw}</button>` : "");
+      // normal: [Practice All] [Weak]   with Resume: [Practice All] [Resume Quiz] [Weak]
+      bar.classList.toggle("has-resume", !!rs);
+      bar.innerHTML = (weakTab ? "" : allBtn) + rsHTML + wkBtn;
     }
 
     function collSetTab(t) { collTab = t; collSel = new Set(); renderCollectionPage(); }
