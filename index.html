@@ -25,11 +25,18 @@
     }
     html { background: #eeeafd; min-height: 100%; }
     [data-theme="dark"] { color-scheme: dark; }
-    body { min-height: 100vh; min-height: 100dvh; background-color: #eeeafd;
-      background-image: radial-gradient(90% 40% at 50% 0%, rgba(129,140,248,.22), transparent 70%), radial-gradient(70% 40% at 100% 100%, rgba(192,132,252,.20), transparent 70%), linear-gradient(180deg, #f8f7ff 0%, #eeeafd 100%);
-      background-attachment: fixed; }
-    body[data-theme="dark"] { background-color: #0b1020;
-      background-image: radial-gradient(90% 40% at 50% 0%, rgba(99,102,241,.22), transparent 70%), radial-gradient(70% 40% at 100% 100%, rgba(168,85,247,.16), transparent 70%), linear-gradient(180deg, #111827 0%, #070b16 100%); }
+    /* page gradient lives on a fixed layer (cheap to composite). background-attachment:fixed makes mobile Chrome repaint on every scroll frame, which can swallow taps. */
+    body { min-height: 100vh; min-height: 100dvh; background: transparent; }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(90% 40% at 50% 0%, rgba(129,140,248,.22), transparent 70%), radial-gradient(70% 40% at 100% 100%, rgba(192,132,252,.20), transparent 70%), linear-gradient(180deg, #f8f7ff 0%, #eeeafd 100%); }
+    body[data-theme="dark"]::before { background: radial-gradient(90% 40% at 50% 0%, rgba(99,102,241,.22), transparent 70%), radial-gradient(70% 40% at 100% 100%, rgba(168,85,247,.16), transparent 70%), linear-gradient(180deg, #111827 0%, #070b16 100%); }
+    html:has(body[data-theme="dark"]) { background: #0b1020; }
+    /* every tap is a tap: no double-tap-zoom wait, no hover state "eating" the first touch */
+    html, body, button, a, input, select, textarea, label, [onclick], .mode-card, .grid-card, .subject-item, .chapter-item, .option-btn, .pl-task, .pl-d, .pl-ck, .plc-c { touch-action: manipulation; }
+    @media (hover: none) {
+      .cta-btn:hover, .grid-card:hover, .mode-card:hover, #setupArea .grid-card:hover, #setupArea .subject-item:hover, #setupArea .chapter-item:hover,
+      .mode-select-grid .mode-card:hover, .mode-select-grid .mode-card:hover::after, #nextBtn:hover, .exp-save-btn2:hover, .modal-close-btn:hover { transform: none !important; }
+    }
     body { font-family: 'Rubik', sans-serif; color: var(--text-color); margin: 0; padding: 4px; transition: 0.3s; }
 
     @media print {
@@ -569,6 +576,21 @@
       .qr-side { align-content: center; gap: 16px; }
       .qr-act { padding: 14px 20px 14px 14px; } .qr-act .at b { font-size: 17px; }
     }
+
+    /* collections: premium subject chips + bottom action bar */
+    .cp-chip { min-height: 56px; padding: 12px 22px; gap: 10px; font-size: 16.5px; font-weight: 600; border: 1.5px solid rgba(99,102,241,.16); background: var(--card-bg); box-shadow: 0 10px 20px -16px rgba(79,70,229,.7), inset 0 1px 0 rgba(255,255,255,.8); }
+    .cp-chip i { font-size: 14px; padding: 4px 11px; font-weight: 700; }
+    .cp-chip.on { border-color: transparent; background: linear-gradient(135deg, #6366f1, #8b5cf6 60%, #a855f7); box-shadow: 0 14px 22px -12px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    .cp-bar { gap: 14px; padding: 20px 18px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 34px 34px 0 0; background: var(--card-bg); box-shadow: 0 -14px 34px -14px rgba(79,70,229,.4); }
+    .cp-bar::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(99,102,241,.22); }
+    .cp-go { height: 58px; border-radius: 20px; font-size: 16px; letter-spacing: .01em; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 60%, #a855f7); box-shadow: 0 18px 28px -14px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    .cp-go::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.4), transparent); transform: skewX(-18deg); animation: cpShine 3.6s ease-in-out 1s infinite; pointer-events: none; }
+    @keyframes cpShine { 0%, 55% { left: -60%; } 100% { left: 150%; } }
+    .cp-go.wk, .cp-go.sec { background: linear-gradient(135deg, #f97316, #ef4444 70%, #ec4899); box-shadow: 0 18px 28px -14px rgba(239,68,68,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    .cp-go:disabled::after { display: none; }
+    .cp-go:active { transform: scale(.96); }
+    @media (min-width: 540px) { .cp-chip { min-height: 60px; font-size: 18px; } .cp-go { height: 62px; font-size: 17px; } }
 
     /* --- RICH TEXT EXPLANATION EDITOR --- */
     .exp-editor-overlay {
