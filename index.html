@@ -1217,7 +1217,7 @@
     .cp-stat { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 9px 6px; text-align: center; backdrop-filter: blur(8px); }
     .cp-stat b { display: block; font-size: 18px; font-weight: 700; color: #fff; -webkit-text-fill-color: #fff; }
     .cp-stat small { font-size: 11px; opacity: .85; }
-    .cp-seg { position: relative; display: flex; gap: 4px; margin: 16px 0 12px; padding: 4px; border-radius: 999px; background: rgba(99,102,241,.14); }
+    .cp-seg { position: relative; display: flex; gap: 4px; margin: 16px 0 12px; padding: 4px; border-radius: 999px; background: rgba(99,102,241,.14); border: 1px solid rgba(99,102,241,.28); }
     .cp-seg button { flex: 1; border: 0; padding: 11px 6px; border-radius: 999px; font: 600 13.5px 'Rubik', sans-serif; color: var(--text-color); background: transparent; cursor: pointer; transition: .2s; }
     .cp-seg button.on { color: #fff; background: linear-gradient(135deg, #6366f1, #7c3aed); box-shadow: 0 8px 16px -8px rgba(99,102,241,.95); }
     .cp-seg button.on.wk { background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 8px 16px -8px rgba(239,68,68,.95); }
@@ -2595,7 +2595,8 @@
       }
       if (document.getElementById("collectionArea").style.display === "flex") {
         document.getElementById("collectionArea").style.display = "none";
-        navStack.pop();
+        // Quiz started from My Collections: keep it in the stack so Back returns to it.
+        if (sessScope !== "coll") navStack.pop();
       }
       // Don't push a second 'quiz' entry if we're already at quiz level
       // (e.g. "Retry Wrong" or starting again from the result screen).
@@ -3041,7 +3042,13 @@
       document.getElementById("headerTitle").style.display = "inline";
 
       document.getElementById("trackerArea").style.display = "none";
-      document.getElementById("collectionArea").style.display = "none";
+      if (navStack[navStack.length - 1] === "collection") {
+        // Came from a My Collections quiz: go back to that page, not the main page.
+        document.getElementById("collectionArea").style.display = "flex";
+        renderCollectionPage();
+      } else {
+        document.getElementById("collectionArea").style.display = "none";
+      }
       document.getElementById("expEditorOverlay").style.display = "none";
 
       updateWeakBtn(); checkResumeStatus();
