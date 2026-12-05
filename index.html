@@ -1395,6 +1395,7 @@
     .tr-minis { display: inline-flex; gap: 8px; }
     .tr-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
     .tr-mini i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+    .tr-note { position: relative; z-index: 1; margin-top: 12px; font-size: 11px; line-height: 1.45; opacity: .85; text-align: center; }
 
   </style>
 </head>
@@ -1775,7 +1776,7 @@
     let questionsAttempted = 0, currentSub = "", currentCh = "", isWeakMode = false;
     let attemptedThisSession = new Set();
     let savedList = [], revisionDates = {}, weakList = [], collections = {};
-    let questionResults = {}, questionTimes = {};
+    let questionResults = {}, questionTimes = {}, chapterSnap = {};
     let selectedSubject = "all";
     let isGuest = false;
     let speakClickTimer = null;
@@ -2131,7 +2132,7 @@
 
       // Reset in-memory per-mode state before loading fresh data for this mode
       quizData = {}; allQuestionsFlat = [];
-      savedList = []; revisionDates = {}; weakList = []; collections = {}; questionResults = {}; questionTimes = {};
+      savedList = []; revisionDates = {}; weakList = []; collections = {}; questionResults = {}; questionTimes = {}; chapterSnap = {};
       selectedSubject = "all";
 
       fetchModeTexts(mode).catch(() => {}); // start downloading questions right now, in parallel with the user's saved data
@@ -2151,7 +2152,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {};
+          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {}; chapterSnap = data.chapterSnap || {};
         }
         initApp();
       } else {
@@ -2163,7 +2164,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {};
+          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {}; chapterSnap = data.chapterSnap || {};
           initApp();
         });
       }
@@ -2177,7 +2178,8 @@
                 weak: weakList,
                 collections: collections,
                 questionResults: questionResults,
-                questionTimes: questionTimes
+                questionTimes: questionTimes,
+                chapterSnap: chapterSnap
             };
 
             if(isGuest) {
@@ -2352,7 +2354,7 @@
     }
 
     function exportData() {
-      const data = { bookmarks: savedList, revision: revisionDates, weak: weakList, collections: collections, questionResults: questionResults, questionTimes: questionTimes };
+      const data = { bookmarks: savedList, revision: revisionDates, weak: weakList, collections: collections, questionResults: questionResults, questionTimes: questionTimes, chapterSnap: chapterSnap };
       const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -2371,7 +2373,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {};
+          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {}; chapterSnap = data.chapterSnap || {};
           migrateOldDataToIds();
           syncToFirebase();
           location.reload();
@@ -2628,8 +2630,10 @@
     // REVISION TRACKER — data rules + premium full page
     //  Accuracy (%) = Correct ÷ Attempted × 100
     //  Progress (%) = Attempted ÷ Total × 100
-    //  Revision date updates only when, within the last 15 days, ≥90% of the
-    //  chapter's questions were attempted (from ANY mode) with ≥60% accuracy.
+    //  Data is a SNAPSHOT that updates only inside a rolling 15-day window (any mode):
+    //    Progress + Last Activity + Revision date -> when ≥90% of chapter questions attempted in last 15 days
+    //    Accuracy -> when ≥60% of chapter questions attempted in last 15 days
+    //  Attempts older than 15 days stop counting, so counting starts again.
     //  Revision status: 0–15d green · 16–30d yellow · 30d+ red · never grey
     //  Chapter status (needs ≥90% attempted): Strong ≥80 · Average 60–79 · Weak <60 · else N/A
     // ============================================================
@@ -2664,7 +2668,7 @@
         if (t && now - t <= 15 * TRK_DAY) { recent++; if (ok) recentCorrect++; }
       });
       return {
-        total, attempted, correct, lastTs,
+        total, attempted, correct, lastTs, recent, recentCorrect,
         attemptedPct: total ? attempted / total * 100 : 0,
         accuracyPct: attempted ? correct / attempted * 100 : 0,
         recentPct: total ? recent / total * 100 : 0,
@@ -2674,32 +2678,51 @@
 
     function maybeUpdateRevisionForQuestion(q) {
       if (!q.sub || !q.ch || !quizData[q.sub] || !quizData[q.sub][q.ch]) return;
-      const st = getChapterStats(q.sub, q.ch);
-      if (st.recentPct >= 90 && st.recentAccuracy >= 60) {
-        revisionDates[`${q.sub}_${q.ch}`] = Date.now();
-      }
+      const st = getChapterStats(q.sub, q.ch), key = `${q.sub}_${q.ch}`, now = Date.now();
+      const snap = chapterSnap[key] || {};
+      if (st.recentPct >= 90) { snap.prog = { att: st.recent, ts: now }; revisionDates[key] = now; }
+      if (st.recentPct >= 60) { snap.acc = { att: st.recent, cor: st.recentCorrect, ts: now }; }
+      if (snap.prog || snap.acc) chapterSnap[key] = snap;
+    }
+
+    // One-time carry-over of older (pre-snapshot) data so existing progress is not lost
+    function trkSeedLegacy() {
+      let changed = false;
+      Object.keys(quizData).forEach(sub => Object.keys(quizData[sub]).forEach(ch => {
+        const key = `${sub}_${ch}`, snap = chapterSnap[key] || {};
+        if (snap.prog && snap.acc) return;
+        const st = getChapterStats(sub, ch), rev = revisionDates[key];
+        if (!snap.prog && rev && st.attemptedPct >= 90) { snap.prog = { att: st.attempted, ts: rev }; changed = true; chapterSnap[key] = snap; }
+        if (!snap.acc && st.attemptedPct >= 60) { snap.acc = { att: st.attempted, cor: st.correct, ts: st.lastTs || rev || Date.now() }; changed = true; chapterSnap[key] = snap; }
+      }));
+      if (changed) syncToFirebase();
     }
 
     function trkChapter(si, subject, chapter) {
       const st = getChapterStats(subject, chapter), now = Date.now();
-      const revTs = revisionDates[`${subject}_${chapter}`] || 0;
+      const key = `${subject}_${chapter}`, snap = chapterSnap[key] || {}, pg = snap.prog, ac = snap.acc;
+      const revTs = revisionDates[key] || 0;
       const revDays = revTs ? Math.max(0, Math.floor((now - revTs) / TRK_DAY)) : null;
       const rev = revDays === null ? "grey" : revDays <= 15 ? "green" : revDays <= 30 ? "yellow" : "red";
-      const acc = Math.round(st.accuracyPct);
-      const status = st.attemptedPct < 90 ? "na" : acc >= 80 ? "strong" : acc >= 60 ? "avg" : "weak";
-      return Object.assign(st, { si, subject, chapter, revTs, revDays, rev, status, acc,
-        prog: Math.round(st.attemptedPct), lastAct: st.lastTs || revTs || 0 });
+      const progAtt = pg ? Math.min(pg.att, st.total) : 0;
+      const accAtt = ac ? ac.att : 0, accCor = ac ? ac.cor : 0;
+      const acc = accAtt ? Math.round(accCor / accAtt * 100) : 0;
+      const status = !pg ? "na" : acc >= 80 ? "strong" : acc >= 60 ? "avg" : "weak";
+      return { si, subject, chapter, total: st.total, revTs, revDays, rev, status, acc,
+        attempted: progAtt, accAtt, correct: accCor,
+        prog: st.total ? Math.round(progAtt / st.total * 100) : 0,
+        lastAct: pg ? pg.ts : 0 };
     }
 
     function trkAggregate(rows) {
-      const a = { total: 0, attempted: 0, correct: 0, lastAct: 0, n: rows.length,
+      const a = { total: 0, attempted: 0, accAtt: 0, correct: 0, lastAct: 0, n: rows.length,
         status: { strong: 0, avg: 0, weak: 0, na: 0 }, rev: { green: 0, yellow: 0, red: 0, grey: 0 } };
       rows.forEach(r => {
-        a.total += r.total; a.attempted += r.attempted; a.correct += r.correct;
+        a.total += r.total; a.attempted += r.attempted; a.accAtt += r.accAtt; a.correct += r.correct;
         if (r.lastAct > a.lastAct) a.lastAct = r.lastAct;
         a.status[r.status]++; a.rev[r.rev]++;
       });
-      a.acc = a.attempted ? Math.round(a.correct / a.attempted * 100) : 0;
+      a.acc = a.accAtt ? Math.round(a.correct / a.accAtt * 100) : 0;
       a.prog = a.total ? Math.round(a.attempted / a.total * 100) : 0;
       return a;
     }
@@ -2718,14 +2741,14 @@
 
     function trkChapterCard(r) {
       const S = TRK_ST[r.status], R = TRK_RV[r.rev];
-      const accTxt = r.attempted ? r.acc + "%" : "—";
+      const accTxt = r.accAtt ? r.acc + "%" : "—";
       const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : `${r.revDays} दिन पहले`;
       return `<div class="tr-card" style="--sc:${S.color}">
         <div class="tr-h">
           <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.attempted}/${r.total} प्रश्न</small></div>
           <span class="tr-badge">${S.label}</span>
         </div>
-        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${accTxt}</b></div>${trkBar(r.attempted ? r.acc : 0, S.color)}</div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${accTxt}</b></div>${trkBar(r.accAtt ? r.acc : 0, S.color)}</div>
         <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${r.prog}%</b></div>${trkBar(r.prog, "linear-gradient(90deg,#6366f1,#c026d3)")}</div>
         <div class="tr-f">
           <span class="tr-fi">🕒 Last Activity<b>${trkAgo(r.lastAct)}</b></span>
@@ -2742,7 +2765,7 @@
           <div class="tr-nm">${trkEsc(name)}<small>${a.n} chapters · ${a.attempted}/${a.total} प्रश्न</small></div>
           <span class="tr-go">›</span>
         </div>
-        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.attempted ? a.acc + "%" : "—"}</b></div>${trkBar(a.attempted ? a.acc : 0, "#10b981")}</div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.accAtt ? a.acc + "%" : "—"}</b></div>${trkBar(a.accAtt ? a.acc : 0, "#10b981")}</div>
         <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${a.prog}%</b></div>${trkBar(a.prog, "linear-gradient(90deg,#6366f1,#c026d3)")}</div>
         <div class="tr-f tr-f2">
           <span class="tr-minis" title="Chapter status">${mini(TRK_ST, a.status)}</span>
@@ -2753,6 +2776,7 @@
     }
 
     function renderTracker() {
+      trkSeedLegacy();
       const subjects = Object.keys(quizData);
       const all = [];
       subjects.forEach((sub, si) => Object.keys(quizData[sub]).forEach(ch => all.push(trkChapter(si, sub, ch))));
@@ -2770,15 +2794,16 @@
           <div class="cp-ring">
             <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>
             <circle cx="46" cy="46" r="40" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - A.acc / 100)).toFixed(1)}"/></svg>
-            <b>${A.attempted ? A.acc + "%" : "—"}</b><em>ACCURACY</em>
+            <b>${A.accAtt ? A.acc + "%" : "—"}</b><em>ACCURACY</em>
           </div>
           <div class="cp-big"><small>${trkEsc(scopeName)} · Progress</small><b>${A.prog}%</b><span>${A.attempted} / ${A.total}</span></div>
         </div>
         <div class="cp-stats">
           <div class="cp-stat"><b>${A.correct}</b><small>✅ Correct</small></div>
-          <div class="cp-stat"><b>${A.attempted - A.correct}</b><small>❌ Wrong</small></div>
+          <div class="cp-stat"><b>${A.accAtt - A.correct}</b><small>❌ Wrong</small></div>
           <div class="cp-stat"><b style="font-size:13.5px;line-height:1.5">${trkAgo(A.lastAct)}</b><small>🕒 Last Activity</small></div>
-        </div>`;
+        </div>
+        <div class="tr-note">ℹ️ डेटा तभी अपडेट होता है जब 15 दिन के अंदर चैप्टर के 90% प्रश्न (Accuracy: 60%) हल हों।</div>`;
 
       // --- Tiles (also act as filters) ---
       const tiles = (map, counts, cur, fn, withDot) => Object.keys(map).map(k =>
