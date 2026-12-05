@@ -1344,6 +1344,58 @@
     [data-theme="dark"] #weakArea .cp-bar.has-resume .cp-go { color: #fda4af; }
     [data-theme="dark"] #weakArea .cp-chip i { color: #fdba74; }
     @media (min-width: 540px) { #weakArea .cp-bar.has-resume .g-i { background: rgba(244,63,94,.14); } #weakArea .cp-bar.has-resume .cp-rs .g-i { background: rgba(255,255,255,.26); } }
+
+    /* ===== REVISION TRACKER page — same layout as My Collections, rose/pink palette ===== */
+    #trackerArea::before { background: radial-gradient(80% 32% at 50% 0%, rgba(244,63,94,.24), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(192,132,252,.18), transparent 70%); }
+    #trackerArea .cp-top { gap: 10px; }
+    #trackerArea .cp-back { flex: none; background: linear-gradient(135deg, #f43f5e, #be185d); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9); }
+    #trackerArea .cp-logo { background: linear-gradient(135deg, #fb7185, #e11d48 65%, #9d174d); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.4); }
+    #trackerArea .cp-ttl b { background: linear-gradient(90deg, #e11d48, #a21caf); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    #trackerArea .cp-scroll { padding-bottom: 40px; }
+    #trackerArea .cp-hero { background: linear-gradient(135deg, #be185d 0%, #e11d48 45%, #f97316 100%); box-shadow: 0 22px 40px -22px rgba(225,29,72,.95); }
+    #trackerArea .cp-chips { margin-top: 16px; }
+    #trackerArea .cp-chip.on { background: linear-gradient(135deg, #f43f5e, #be185d); box-shadow: 0 8px 16px -9px rgba(225,29,72,.95); }
+    #trackerArea .cp-chip i { background: rgba(244,63,94,.14); color: #be123c; }
+    #trackerArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
+    [data-theme="dark"] #trackerArea .cp-chip i { color: #fda4af; }
+    .tr-sec { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 2px 8px; font-size: 13px; font-weight: 700; opacity: .9; }
+    .tr-legend { font-size: 10.5px; font-weight: 500; opacity: .7; }
+    .tr-tiles { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .tr-tile { font-family: inherit; color: var(--text-color); cursor: pointer; padding: 10px 4px 9px; border-radius: 16px; text-align: center; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 8px 18px -14px var(--c); transition: transform .15s, border-color .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+    .tr-tile:active { transform: scale(.95); }
+    .tr-tile b { display: block; font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--c); }
+    .tr-tile small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; opacity: .8; white-space: nowrap; }
+    .tr-tile.on { border-color: var(--c); background: linear-gradient(160deg, var(--card-bg), color-mix(in srgb, var(--c) 18%, transparent)); box-shadow: 0 10px 20px -12px var(--c); }
+    .tr-acts { display: inline-flex; align-items: center; gap: 8px; }
+    .tr-pill { height: 32px; padding: 0 13px !important; border-radius: 999px; font: 600 12.5px 'Rubik', 'Noto Sans Devanagari', sans-serif !important; white-space: nowrap; color: #be123c !important; background: var(--card-bg) !important; border: 1.5px solid rgba(244,63,94,.35) !important; box-shadow: 0 6px 14px -10px rgba(244,63,94,.6); }
+    .tr-pill.clr { background: rgba(244,63,94,.1) !important; }
+    .tr-pill:active { transform: scale(.95); }
+    [data-theme="dark"] .tr-pill { color: #fda4af !important; }
+    #trList { margin-top: 2px; }
+    .tr-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 10px 22px -16px var(--sc); overflow: hidden; }
+    .tr-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--sc); }
+    .tr-sub { cursor: pointer; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+    .tr-sub:active { transform: scale(.985); }
+    .tr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-left: 6px; }
+    .tr-nm { min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+    .tr-nm small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; opacity: .6; }
+    .tr-badge { flex: none; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--sc); box-shadow: 0 6px 12px -8px var(--sc); }
+    .tr-go { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; line-height: 1; color: #4338ca; background: rgba(99,102,241,.14); }
+    .tr-m { padding-left: 6px; }
+    .tr-ml { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 4px; }
+    .tr-ml span { opacity: .75; } .tr-ml b { font-size: 13px; font-weight: 700; }
+    .tr-bar { height: 7px; border-radius: 99px; overflow: hidden; background: rgba(148,163,184,.25); }
+    .tr-bar span { display: block; height: 100%; border-radius: 99px; transition: width .5s ease; }
+    .tr-f { display: flex; justify-content: space-between; gap: 8px; padding: 9px 6px 0 6px; border-top: 1px dashed var(--border-color); font-size: 11.5px; }
+    .tr-fi { display: flex; flex-direction: column; gap: 2px; opacity: .85; }
+    .tr-fi b { font-size: 12.5px; font-weight: 700; }
+    .tr-rv { text-align: right; align-items: flex-end; opacity: 1; }
+    .tr-rv b { color: var(--rc); }
+    .tr-f2 { align-items: center; }
+    .tr-minis { display: inline-flex; gap: 8px; }
+    .tr-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+    .tr-mini i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+
   </style>
 </head>
 <body>
@@ -1509,9 +1561,22 @@
 
         <input type="file" id="importFile" style="display:none" onchange="importData(event)">
 
-        <div id="trackerArea" class="tracker-card">
-          <h3 style="text-align:center;">📅 रिवीजन स्टेटस</h3>
-          <div id="trackerContent"></div>
+        <div id="trackerArea" class="coll-page">
+          <div class="cp-top">
+            <button class="cp-back" onclick="closeTopScreen()" aria-label="Back">‹</button>
+            <div class="cp-logo" aria-hidden="true">📊</div>
+            <div class="cp-ttl"><b>Revision Tracker</b><small id="trSub"></small></div>
+          </div>
+          <div class="cp-scroll">
+            <div class="cp-hero" id="trHero"></div>
+            <div class="tr-sec">Chapter Status</div>
+            <div class="tr-tiles" id="trStatusTiles"></div>
+            <div class="tr-sec">Revision Status <span class="tr-legend">🟢 0–15 · 🟡 16–30 · 🔴 30+ दिन</span></div>
+            <div class="tr-tiles" id="trRevTiles"></div>
+            <div class="cp-chips" id="trChips"></div>
+            <div class="cp-lh" id="trLh"></div>
+            <div class="cp-list" id="trList"></div>
+          </div>
         </div>
 
         <div id="collectionArea" class="coll-page">
@@ -1710,7 +1775,7 @@
     let questionsAttempted = 0, currentSub = "", currentCh = "", isWeakMode = false;
     let attemptedThisSession = new Set();
     let savedList = [], revisionDates = {}, weakList = [], collections = {};
-    let questionResults = {};
+    let questionResults = {}, questionTimes = {};
     let selectedSubject = "all";
     let isGuest = false;
     let speakClickTimer = null;
@@ -2066,7 +2131,7 @@
 
       // Reset in-memory per-mode state before loading fresh data for this mode
       quizData = {}; allQuestionsFlat = [];
-      savedList = []; revisionDates = {}; weakList = []; collections = {}; questionResults = {};
+      savedList = []; revisionDates = {}; weakList = []; collections = {}; questionResults = {}; questionTimes = {};
       selectedSubject = "all";
 
       fetchModeTexts(mode).catch(() => {}); // start downloading questions right now, in parallel with the user's saved data
@@ -2086,7 +2151,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {};
+          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {};
         }
         initApp();
       } else {
@@ -2098,7 +2163,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {};
+          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {};
           initApp();
         });
       }
@@ -2111,7 +2176,8 @@
                 revision: revisionDates,
                 weak: weakList,
                 collections: collections,
-                questionResults: questionResults
+                questionResults: questionResults,
+                questionTimes: questionTimes
             };
 
             if(isGuest) {
@@ -2286,7 +2352,7 @@
     }
 
     function exportData() {
-      const data = { bookmarks: savedList, revision: revisionDates, weak: weakList, collections: collections, questionResults: questionResults };
+      const data = { bookmarks: savedList, revision: revisionDates, weak: weakList, collections: collections, questionResults: questionResults, questionTimes: questionTimes };
       const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -2305,7 +2371,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {};
+          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {};
           migrateOldDataToIds();
           syncToFirebase();
           location.reload();
@@ -2393,12 +2459,13 @@
 
     function toggleTracker() {
       const area = document.getElementById("trackerArea");
-      const wasOpen = area.style.display === "block";
-      if (wasOpen) { closeTopScreen(); return; }
-      area.style.display = "block";
+      if (area.style.display === "flex") { closeTopScreen(); return; }
+      trkSub = -1; trkStatus = "all"; trkRev = "all"; trkSort = 0;
+      area.style.animation = "";
+      area.style.display = "flex";
       renderTracker();
+      const sc = area.querySelector(".cp-scroll"); if (sc) sc.scrollTop = 0;
       pushScreen("tracker");
-      setTimeout(() => area.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     }
 
     // --- RICH TEXT EXPLANATION EDITOR: open / close / format / save ---
@@ -2557,60 +2624,207 @@
       eBox.style.display = "block";
     }
 
-    // --- Chapter-level stats used by the Revision Tracker ---
+    // ============================================================
+    // REVISION TRACKER — data rules + premium full page
+    //  Accuracy (%) = Correct ÷ Attempted × 100
+    //  Progress (%) = Attempted ÷ Total × 100
+    //  Revision date updates only when, within the last 15 days, ≥90% of the
+    //  chapter's questions were attempted (from ANY mode) with ≥60% accuracy.
+    //  Revision status: 0–15d green · 16–30d yellow · 30d+ red · never grey
+    //  Chapter status (needs ≥90% attempted): Strong ≥80 · Average 60–79 · Weak <60 · else N/A
+    // ============================================================
+    const TRK_DAY = 86400000;
+    let trkSub = -1, trkStatus = "all", trkRev = "all", trkSort = 0;
+    const TRK_ST = {
+      strong: { label: "Strong",  color: "#10b981", rank: 2 },
+      avg:    { label: "Average", color: "#f59e0b", rank: 1 },
+      weak:   { label: "Weak",    color: "#ef4444", rank: 0 },
+      na:     { label: "N/A",     color: "#94a3b8", rank: 3 }
+    };
+    const TRK_RV = {
+      green:  { label: "Green",  color: "#22c55e", dot: "🟢" },
+      yellow: { label: "Yellow", color: "#eab308", dot: "🟡" },
+      red:    { label: "Red",    color: "#ef4444", dot: "🔴" },
+      grey:   { label: "Grey",   color: "#94a3b8", dot: "⚪" }
+    };
+    const TRK_SORTS = ["क्रम से", "Weak पहले", "पुराना रिवीजन पहले"];
+
     function getChapterStats(subject, chapter) {
-      const chapterQuestions = quizData[subject][chapter];
-      const total = chapterQuestions.length;
-      let attempted = 0, correct = 0;
-      chapterQuestions.forEach((q, idx) => {
+      const list = (quizData[subject] && quizData[subject][chapter]) || [];
+      const total = list.length, now = Date.now();
+      let attempted = 0, correct = 0, recent = 0, recentCorrect = 0, lastTs = 0;
+      list.forEach((q, idx) => {
         const id = `${subject}__${chapter}__${idx}`;
-        if (questionResults.hasOwnProperty(id)) {
-          attempted++;
-          if (questionResults[id] === true) correct++;
-        }
+        if (!questionResults.hasOwnProperty(id)) return;
+        attempted++;
+        const ok = questionResults[id] === true;
+        if (ok) correct++;
+        const t = questionTimes[id] || 0;
+        if (t > lastTs) lastTs = t;
+        if (t && now - t <= 15 * TRK_DAY) { recent++; if (ok) recentCorrect++; }
       });
-      const attemptedPct = total > 0 ? (attempted / total) * 100 : 0;
-      const accuracyPct = total > 0 ? Math.round((correct / total) * 100) : 0;
-      return { total, attempted, correct, attemptedPct, accuracyPct };
+      return {
+        total, attempted, correct, lastTs,
+        attemptedPct: total ? attempted / total * 100 : 0,
+        accuracyPct: attempted ? correct / attempted * 100 : 0,
+        recentPct: total ? recent / total * 100 : 0,
+        recentAccuracy: recent ? recentCorrect / recent * 100 : 0
+      };
     }
 
     function maybeUpdateRevisionForQuestion(q) {
       if (!q.sub || !q.ch || !quizData[q.sub] || !quizData[q.sub][q.ch]) return;
-      const stats = getChapterStats(q.sub, q.ch);
-      if (stats.attemptedPct >= 90) {
+      const st = getChapterStats(q.sub, q.ch);
+      if (st.recentPct >= 90 && st.recentAccuracy >= 60) {
         revisionDates[`${q.sub}_${q.ch}`] = Date.now();
       }
     }
 
-    function renderTracker() {
-      const content = document.getElementById("trackerContent"), now = Date.now();
-      content.innerHTML = "";
-      Object.keys(quizData).forEach(subject => {
-        let subHtml = `<div class="subject-group"><div class="subject-title">${subject}</div>`;
-        Object.keys(quizData[subject]).forEach(chapter => {
-          const lastDate = revisionDates[`${subject}_${chapter}`];
-          let statusClass = "status-red";
-          let diffDays = null;
-          if(lastDate) {
-            diffDays = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));
-            if(diffDays <= 15) statusClass = "status-green";
-            else if(diffDays <= 30) statusClass = "status-yellow";
-          }
-          const stats = getChapterStats(subject, chapter);
-          const daysLabel = lastDate ? (diffDays <= 0 ? "आज" : `${diffDays} दिन पहले`) : "कभी नहीं";
-          subHtml += `
-            <div class="chapter-row">
-              <div><span class="status-badge ${statusClass}"></span>${chapter}</div>
-              <div class="tracker-stat-box">
-                <span class="tracker-stat-item">🎯 ${stats.accuracyPct}%</span>
-                <span class="tracker-stat-divider">|</span>
-                <span class="tracker-stat-item">⏳ ${daysLabel}</span>
-              </div>
-            </div>`;
-        });
-        content.innerHTML += subHtml + `</div>`;
-      });
+    function trkChapter(si, subject, chapter) {
+      const st = getChapterStats(subject, chapter), now = Date.now();
+      const revTs = revisionDates[`${subject}_${chapter}`] || 0;
+      const revDays = revTs ? Math.max(0, Math.floor((now - revTs) / TRK_DAY)) : null;
+      const rev = revDays === null ? "grey" : revDays <= 15 ? "green" : revDays <= 30 ? "yellow" : "red";
+      const acc = Math.round(st.accuracyPct);
+      const status = st.attemptedPct < 90 ? "na" : acc >= 80 ? "strong" : acc >= 60 ? "avg" : "weak";
+      return Object.assign(st, { si, subject, chapter, revTs, revDays, rev, status, acc,
+        prog: Math.round(st.attemptedPct), lastAct: st.lastTs || revTs || 0 });
     }
+
+    function trkAggregate(rows) {
+      const a = { total: 0, attempted: 0, correct: 0, lastAct: 0, n: rows.length,
+        status: { strong: 0, avg: 0, weak: 0, na: 0 }, rev: { green: 0, yellow: 0, red: 0, grey: 0 } };
+      rows.forEach(r => {
+        a.total += r.total; a.attempted += r.attempted; a.correct += r.correct;
+        if (r.lastAct > a.lastAct) a.lastAct = r.lastAct;
+        a.status[r.status]++; a.rev[r.rev]++;
+      });
+      a.acc = a.attempted ? Math.round(a.correct / a.attempted * 100) : 0;
+      a.prog = a.total ? Math.round(a.attempted / a.total * 100) : 0;
+      return a;
+    }
+
+    function trkEsc(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+    function trkAgo(ts) {
+      if (!ts) return "—";
+      const d = Math.max(0, Math.floor((Date.now() - ts) / TRK_DAY));
+      return d === 0 ? "आज" : d === 1 ? "कल" : `${d} दिन पहले`;
+    }
+
+    function trkBar(pct, color) {
+      return `<div class="tr-bar"><span style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></span></div>`;
+    }
+
+    function trkChapterCard(r) {
+      const S = TRK_ST[r.status], R = TRK_RV[r.rev];
+      const accTxt = r.attempted ? r.acc + "%" : "—";
+      const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : `${r.revDays} दिन पहले`;
+      return `<div class="tr-card" style="--sc:${S.color}">
+        <div class="tr-h">
+          <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.attempted}/${r.total} प्रश्न</small></div>
+          <span class="tr-badge">${S.label}</span>
+        </div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${accTxt}</b></div>${trkBar(r.attempted ? r.acc : 0, S.color)}</div>
+        <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${r.prog}%</b></div>${trkBar(r.prog, "linear-gradient(90deg,#6366f1,#c026d3)")}</div>
+        <div class="tr-f">
+          <span class="tr-fi">🕒 Last Activity<b>${trkAgo(r.lastAct)}</b></span>
+          <span class="tr-fi tr-rv" style="--rc:${R.color}">${R.dot} Revision<b>${revTxt}</b></span>
+        </div>
+      </div>`;
+    }
+
+    function trkSubjectCard(si, name, rows) {
+      const a = trkAggregate(rows);
+      const mini = (map, obj) => Object.keys(map).map(k => `<span class="tr-mini" style="--c:${map[k].color}"><i></i>${obj[k]}</span>`).join("");
+      return `<div class="tr-card tr-sub" style="--sc:#6366f1" onclick="trkPickSub(${si})">
+        <div class="tr-h">
+          <div class="tr-nm">${trkEsc(name)}<small>${a.n} chapters · ${a.attempted}/${a.total} प्रश्न</small></div>
+          <span class="tr-go">›</span>
+        </div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.attempted ? a.acc + "%" : "—"}</b></div>${trkBar(a.attempted ? a.acc : 0, "#10b981")}</div>
+        <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${a.prog}%</b></div>${trkBar(a.prog, "linear-gradient(90deg,#6366f1,#c026d3)")}</div>
+        <div class="tr-f tr-f2">
+          <span class="tr-minis" title="Chapter status">${mini(TRK_ST, a.status)}</span>
+          <span class="tr-minis" title="Revision status">${mini(TRK_RV, a.rev)}</span>
+        </div>
+        <div class="tr-f"><span class="tr-fi">🕒 Last Activity<b>${trkAgo(a.lastAct)}</b></span></div>
+      </div>`;
+    }
+
+    function renderTracker() {
+      const subjects = Object.keys(quizData);
+      const all = [];
+      subjects.forEach((sub, si) => Object.keys(quizData[sub]).forEach(ch => all.push(trkChapter(si, sub, ch))));
+      if (trkSub >= subjects.length) trkSub = -1;
+      const scope = trkSub < 0 ? all : all.filter(r => r.si === trkSub);
+      const A = trkAggregate(scope);
+      const scopeName = trkSub < 0 ? "Overall" : subjects[trkSub];
+
+      document.getElementById("trSub").textContent = `${scopeName} · ${A.n} chapters`;
+
+      // --- Hero (Overall / Subject) ---
+      const C = 2 * Math.PI * 40;
+      document.getElementById("trHero").innerHTML = `
+        <div class="cp-hr">
+          <div class="cp-ring">
+            <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>
+            <circle cx="46" cy="46" r="40" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - A.acc / 100)).toFixed(1)}"/></svg>
+            <b>${A.attempted ? A.acc + "%" : "—"}</b><em>ACCURACY</em>
+          </div>
+          <div class="cp-big"><small>${trkEsc(scopeName)} · Progress</small><b>${A.prog}%</b><span>${A.attempted} / ${A.total}</span></div>
+        </div>
+        <div class="cp-stats">
+          <div class="cp-stat"><b>${A.correct}</b><small>✅ Correct</small></div>
+          <div class="cp-stat"><b>${A.attempted - A.correct}</b><small>❌ Wrong</small></div>
+          <div class="cp-stat"><b style="font-size:13.5px;line-height:1.5">${trkAgo(A.lastAct)}</b><small>🕒 Last Activity</small></div>
+        </div>`;
+
+      // --- Tiles (also act as filters) ---
+      const tiles = (map, counts, cur, fn, withDot) => Object.keys(map).map(k =>
+        `<button class="tr-tile${cur === k ? " on" : ""}" style="--c:${map[k].color}" onclick="${fn}('${k}')"><b>${counts[k]}</b><small>${withDot ? map[k].dot + " " : ""}${map[k].label}</small></button>`).join("");
+      document.getElementById("trStatusTiles").innerHTML = tiles(TRK_ST, A.status, trkStatus, "trkSetStatus", false);
+      document.getElementById("trRevTiles").innerHTML = tiles(TRK_RV, A.rev, trkRev, "trkSetRev", true);
+
+      // --- Subject chips ---
+      let chips = `<button class="cp-chip${trkSub < 0 ? " on" : ""}" onclick="trkPickSub(-1)"><span class="ct">सभी विषय</span><i>${all.length}</i></button>`;
+      subjects.forEach((sub, si) => {
+        const n = all.filter(r => r.si === si).length;
+        chips += `<button class="cp-chip${trkSub === si ? " on" : ""}" onclick="trkPickSub(${si})"><span class="ct">${trkEsc(sub)}</span><i>${n}</i></button>`;
+      });
+      document.getElementById("trChips").innerHTML = chips;
+
+      // --- List ---
+      const filtering = trkStatus !== "all" || trkRev !== "all";
+      const showSubjects = trkSub < 0 && !filtering;
+      const lh = document.getElementById("trLh"), list = document.getElementById("trList");
+
+      if (!subjects.length) {
+        lh.innerHTML = "";
+        list.innerHTML = `<div class="cp-empty"><div>📊</div><p>अभी कोई डेटा लोड नहीं हुआ है।</p></div>`;
+        return;
+      }
+
+      if (showSubjects) {
+        lh.innerHTML = `<span>Subject-wise · ${subjects.length} विषय</span>`;
+        list.innerHTML = subjects.map((sub, si) => trkSubjectCard(si, sub, all.filter(r => r.si === si))).join("");
+        return;
+      }
+
+      let rows = scope.filter(r => (trkStatus === "all" || r.status === trkStatus) && (trkRev === "all" || r.rev === trkRev));
+      if (trkSort === 1) rows.sort((x, y) => (TRK_ST[x.status].rank === 3 ? 9 : TRK_ST[x.status].rank) - (TRK_ST[y.status].rank === 3 ? 9 : TRK_ST[y.status].rank) || x.acc - y.acc);
+      else if (trkSort === 2) rows.sort((x, y) => (x.revDays === null ? 1e9 : x.revDays) === (y.revDays === null ? 1e9 : y.revDays) ? 0 : (y.revDays === null ? 1e9 : y.revDays) - (x.revDays === null ? 1e9 : x.revDays));
+      lh.innerHTML = `<span>Chapter-wise · ${rows.length} chapters</span>
+        <span class="tr-acts">${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
+      list.innerHTML = rows.length ? rows.map(trkChapterCard).join("")
+        : `<div class="cp-empty"><div>🔍</div><p>इस फ़िल्टर में कोई चैप्टर नहीं है।</p></div>`;
+    }
+
+    function trkPickSub(i) { trkSub = i; renderTracker(); }
+    function trkSetStatus(k) { trkStatus = trkStatus === k ? "all" : k; renderTracker(); }
+    function trkSetRev(k) { trkRev = trkRev === k ? "all" : k; renderTracker(); }
+    function trkClear() { trkStatus = "all"; trkRev = "all"; renderTracker(); }
+    function trkCycleSort() { trkSort = (trkSort + 1) % 3; renderTracker(); }
 
     function saveVoiceSpeed(val) { localStorage.setItem(STORAGE_PREFIX + "voice_speed", val); }
 
@@ -2852,12 +3066,12 @@
             if(opt === q.answer) {
               score++; rBox.innerHTML = "<span style='color:#10b981'>✅ सही जवाब!</span>";
               if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
-              questionResults[q.id] = true;
+              questionResults[q.id] = true; questionTimes[q.id] = Date.now();
             } else {
               rBox.innerHTML = `<span style='color:#e74c3c'>❌ गलत जवाब! सही उत्तर: ${q.answer}</span>`;
               wrongQuestions.push(q);
               if(!weakList.includes(q.id)) { weakList.push(q.id); }
-              questionResults[q.id] = false;
+              questionResults[q.id] = false; questionTimes[q.id] = Date.now();
             }
 
             if(!q.sub || !q.ch) findQuestionMeta(q);
@@ -2914,12 +3128,12 @@
               if(opt === q.answer) {
                 score++; rBox.innerHTML = "<span style='color:#10b981'>✅ सही जवाब!</span>";
                 if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
-                questionResults[q.id] = true;
+                questionResults[q.id] = true; questionTimes[q.id] = Date.now();
               } else {
                 rBox.innerHTML = `<span style='color:#e74c3c'>❌ गलत जवाब! सही उत्तर: ${q.answer}</span>`;
                 wrongQuestions.push(q);
                 if(!weakList.includes(q.id)) { weakList.push(q.id); }
-                questionResults[q.id] = false;
+                questionResults[q.id] = false; questionTimes[q.id] = Date.now();
               }
 
               if(!q.sub || !q.ch) findQuestionMeta(q);
@@ -2963,11 +3177,11 @@
       try {
         if(isCorrect) {
           if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
-          questionResults[q.id] = true;
+          questionResults[q.id] = true; questionTimes[q.id] = Date.now();
         } else {
           wrongQuestions.push(q);
           if(!weakList.includes(q.id)) { weakList.push(q.id); }
-          questionResults[q.id] = false;
+          questionResults[q.id] = false; questionTimes[q.id] = Date.now();
         }
         if(!q.sub || !q.ch) findQuestionMeta(q);
         maybeUpdateRevisionForQuestion(q);
@@ -3593,7 +3807,7 @@
     Object.assign(window, {
       toggleProfileMenu, logoutUser, changeDisplayName, loginWithGoogle, loginWithEmail,
       forgotPassword, continueAsGuest, openGuestLock, closeGuestLock, unlockGuest, lgToggleEye, clearGuestAndLogin, toggleTheme, selectSubject, renderChapterList,
-      toggleAllChapters, toggleTracker, startQuiz, resumeQuiz, selectMode, backToModeSelect,
+      toggleAllChapters, toggleTracker, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
       exportData, importData, menuBackup, menuRestore, saveVoiceSpeed, setOrderMode, readFullQuestion,
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
       clearExpFormatting, saveCustomExplanationFromEditor,
