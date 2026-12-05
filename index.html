@@ -3371,7 +3371,7 @@
 
       const allSel = wkRows.length && wkSel.size === wkRows.length;
       document.getElementById("wkLh").innerHTML = wkRows.length
-        ? `<span>${wkRows.length} अध्याय · tap to select</span><span class="wk-acts"><button class="wk-pill sel" onclick="wkToggleSort()">${wkSort === "most" ? "🔥 Most" : "↕ Order"}</button><button class="wk-pill sel ${allSel ? "clr" : ""}" onclick="toggleAllWeakChapters()">${allSel ? "✕ Clear all" : "✓ Select all"}</button></span>` : "";
+        ? `<span>${wkRows.length} अध्याय · tap to select</span><span class="wk-acts"><button class="wk-pill sort" onclick="wkToggleSort()"><i>${wkSort === "most" ? "🔥" : "↕"}</i>${wkSort === "most" ? "Most" : "Order"}</button><button class="wk-pill sel ${allSel ? "clr" : ""}" onclick="toggleAllWeakChapters()">${allSel ? "✕ Clear all" : "✓ Select all"}</button></span>` : "";
 
       let list = "";
       wkRows.forEach((r, i) => {
