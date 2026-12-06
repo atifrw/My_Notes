@@ -1329,16 +1329,19 @@
     [data-theme="dark"] #weakArea .cp-chip i { color: #fdba74; }
     @media (min-width: 540px) { #weakArea .cp-bar.has-resume .g-i { background: rgba(244,63,94,.14); } #weakArea .cp-bar.has-resume .cp-rs .g-i { background: rgba(255,255,255,.26); } }
 
-    /* ===== REVISION TRACKER page — same layout as My Collections, rose/pink palette ===== */
-    #trackerArea::before { background: radial-gradient(80% 32% at 50% 0%, rgba(244,63,94,.24), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(192,132,252,.18), transparent 70%); }
-    #trackerArea .cp-logo { background: linear-gradient(135deg, #fb7185, #e11d48 65%, #9d174d); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.4); }
-    #trackerArea .cp-ttl b { background: linear-gradient(90deg, #e11d48, #a21caf); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    /* ===== REVISION TRACKER page — premium pink / magenta / violet theme ===== */
+    #trackerArea::before { background: radial-gradient(80% 32% at 50% 0%, rgba(192,38,211,.22), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(109,40,217,.16), transparent 70%); }
+    #trackerArea .cp-top { background: linear-gradient(180deg, color-mix(in srgb, #c026d3 9%, var(--card-bg)), var(--card-bg)); box-shadow: 0 12px 26px -22px rgba(192,38,211,.8); }
+    #trackerArea .cp-logo { background: linear-gradient(135deg, #be185d, #c026d3 58%, #6d28d9); box-shadow: 0 8px 18px -8px rgba(192,38,211,.9), inset 0 1px 0 rgba(255,255,255,.4); }
+    #trackerArea .cp-ttl b { background: linear-gradient(90deg, #be185d, #7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     #trackerArea .cp-scroll { padding-bottom: 40px; }
-    #trackerArea .cp-chips { margin-top: 16px; }
-    #trackerArea .cp-chip.on { background: linear-gradient(135deg, #f43f5e, #be185d); box-shadow: 0 8px 16px -9px rgba(225,29,72,.95); }
-    #trackerArea .cp-chip i { background: rgba(244,63,94,.14); color: #be123c; }
+    #trackerArea .cp-chips { margin-top: 18px; }
+    #trackerArea .cp-chip { border-color: color-mix(in srgb, #c026d3 16%, var(--border-color)); }
+    #trackerArea .cp-chip.on { border-color: transparent; background: linear-gradient(135deg, #be185d, #c026d3 55%, #6d28d9); box-shadow: 0 10px 20px -10px rgba(192,38,211,.95); }
+    #trackerArea .cp-chip i { background: rgba(192,38,211,.13); color: #a21caf; }
     #trackerArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
-    [data-theme="dark"] #trackerArea .cp-chip i { color: #fda4af; }
+    [data-theme="dark"] #trackerArea .cp-chip i { color: #f0abfc; }
+    #trackerArea .cp-lh > span:first-child { font-weight: 600; opacity: .75; }
 
     /* hero: colourful card — big gauge on the left, data box on the right (per half) */
     #trackerArea .cp-hero { padding: 16px 16px 18px; background: linear-gradient(135deg, #be185d 0%, #c026d3 55%, #6d28d9 100%); box-shadow: 0 22px 40px -22px rgba(192,38,211,.95), inset 0 1px 0 rgba(255,255,255,.28); }
@@ -1375,38 +1378,48 @@
       .trh-ring { width: 118px; }
     }
 
-    /* filter tiles + sort */
-    .tr-sec { position: relative; margin: 18px 2px 8px; font-size: 13px; font-weight: 700; opacity: .9; }
-    .tr-tiles { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .tr-tile { font-family: inherit; color: var(--text-color); cursor: pointer; padding: 10px 4px 9px; border-radius: 16px; text-align: center; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 8px 18px -14px var(--c); transition: transform .15s, border-color .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+    /* section titles + filter tiles + sort */
+    .tr-sec { position: relative; display: flex; align-items: center; gap: 8px; margin: 20px 2px 10px; font-size: 13.5px; font-weight: 700; }
+    .tr-sec::before { content: ""; width: 4px; height: 15px; border-radius: 4px; background: linear-gradient(180deg, #c026d3, #6d28d9); }
+    .tr-tiles { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .tr-tile { position: relative; overflow: hidden; font-family: inherit; color: var(--text-color); cursor: pointer; padding: 13px 4px 10px; border-radius: 18px; text-align: center; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--border-color)); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 11%, var(--card-bg)), var(--card-bg)); box-shadow: 0 12px 22px -18px var(--c); transition: transform .15s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+    .tr-tile::after { content: ""; position: absolute; left: 24%; right: 24%; top: 0; height: 3px; border-radius: 0 0 4px 4px; background: var(--c); }
     .tr-tile:active { transform: scale(.95); }
-    .tr-tile b { display: block; font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--c); }
-    .tr-tile small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; opacity: .8; white-space: nowrap; }
-    .tr-tile.on { border-color: var(--c); background: linear-gradient(160deg, var(--card-bg), color-mix(in srgb, var(--c) 18%, transparent)); box-shadow: 0 10px 20px -12px var(--c); }
+    .tr-tile b { display: block; font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--c); }
+    .tr-tile small { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; opacity: .8; white-space: nowrap; }
+    .tr-tile.on { border-color: transparent; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 66%, #000)); box-shadow: 0 14px 24px -12px var(--c); }
+    .tr-tile.on b, .tr-tile.on small { color: #fff; opacity: 1; }
+    .tr-tile.on::after { background: rgba(255,255,255,.65); }
     .tr-acts { display: inline-flex; align-items: center; gap: 8px; }
-    .tr-pill { height: 32px; padding: 0 13px !important; border-radius: 999px; font: 600 12.5px 'Rubik', 'Noto Sans Devanagari', sans-serif !important; white-space: nowrap; color: #be123c !important; background: var(--card-bg) !important; border: 1.5px solid rgba(244,63,94,.35) !important; box-shadow: 0 6px 14px -10px rgba(244,63,94,.6); }
-    .tr-pill.clr { background: rgba(244,63,94,.1) !important; }
+    .tr-pill { height: 32px; padding: 0 14px !important; border-radius: 999px; font: 600 12.5px 'Rubik', 'Noto Sans Devanagari', sans-serif !important; white-space: nowrap; color: #a21caf !important; background: var(--card-bg) !important; border: 1.5px solid rgba(192,38,211,.35) !important; box-shadow: 0 8px 16px -12px rgba(192,38,211,.7); }
+    .tr-pill.clr { background: rgba(192,38,211,.1) !important; }
     .tr-pill:active { transform: scale(.95); }
-    [data-theme="dark"] .tr-pill { color: #fda4af !important; }
+    [data-theme="dark"] .tr-pill { color: #f0abfc !important; }
 
     /* subject + chapter cards */
     #trList { margin-top: 2px; }
-    .tr-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 10px 22px -16px var(--sc); overflow: hidden; }
-    .tr-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--sc); }
+    @keyframes trUp { from { opacity: 0; transform: translateY(12px); } }
+    .tr-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 15px; border-radius: 24px; overflow: hidden; background: linear-gradient(160deg, var(--card-bg) 55%, color-mix(in srgb, var(--sc) 9%, var(--card-bg))); border: 1px solid color-mix(in srgb, var(--sc) 26%, var(--border-color)); box-shadow: 0 16px 30px -22px var(--sc); animation: trUp .36s ease both; animation-delay: calc(var(--i, 0) * 45ms); }
+    .tr-card::after { content: ""; position: absolute; right: -36px; top: -44px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--sc) 24%, transparent), transparent 70%); pointer-events: none; }
     .tr-sub { cursor: pointer; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
     .tr-sub:active { transform: scale(.985); }
-    .tr-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-left: 6px; }
-    .tr-nm { min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+    .tr-h { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
+    .tr-ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; font-size: 22px; background: linear-gradient(135deg, rgba(190,24,93,.14), rgba(109,40,217,.16)); border: 1px solid rgba(192,38,211,.22); }
+    .tr-no { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--sc), color-mix(in srgb, var(--sc) 62%, #000)); box-shadow: 0 8px 14px -8px var(--sc); }
+    .tr-nm { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
     .tr-nm small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; opacity: .6; }
-    .tr-badge { flex: none; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--sc); box-shadow: 0 6px 12px -8px var(--sc); }
-    .tr-go { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; line-height: 1; color: #4338ca; background: rgba(99,102,241,.14); }
-    .tr-m { padding-left: 6px; }
-    .tr-ml { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 4px; }
-    .tr-ml span { opacity: .75; } .tr-ml b { font-size: 13px; font-weight: 700; }
-    .tr-bar { height: 7px; border-radius: 99px; overflow: hidden; background: rgba(148,163,184,.25); }
-    .tr-bar span { display: block; height: 100%; border-radius: 99px; transition: width .5s ease; }
-    .tr-f { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 9px 6px 0; border-top: 1px dashed var(--border-color); font-size: 11.5px; }
-    .tr-f > span { opacity: .85; } .tr-f > b { font-size: 12.5px; font-weight: 700; }
+    .tr-badge { flex: none; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--sc), color-mix(in srgb, var(--sc) 68%, #000)); box-shadow: 0 8px 14px -8px var(--sc); }
+    .tr-go { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; line-height: 1; color: #fff; background: linear-gradient(135deg, #c026d3, #6d28d9); box-shadow: 0 8px 14px -8px rgba(192,38,211,.9); }
+    .tr-m { position: relative; z-index: 1; }
+    .tr-ml { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; margin-bottom: 5px; }
+    .tr-ml span { opacity: .75; } .tr-ml b { font-size: 13.5px; font-weight: 700; }
+    .tr-bar { height: 8px; border-radius: 99px; overflow: hidden; background: rgba(148,163,184,.22); }
+    .tr-bar span { position: relative; display: block; height: 100%; border-radius: 99px; transition: width .5s ease; }
+    .tr-bar span::after { content: ""; position: absolute; inset: 0 0 50% 0; border-radius: 99px; background: linear-gradient(180deg, rgba(255,255,255,.4), transparent); }
+    .tr-f { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 11px; border-top: 1px solid color-mix(in srgb, var(--sc) 16%, var(--border-color)); font-size: 12px; }
+    .tr-f > span { opacity: .75; }
+    .tr-rvp { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--rc); background: color-mix(in srgb, var(--rc) 14%, transparent); }
+    .tr-rvp i { width: 7px; height: 7px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 8px var(--rc); }
 
   </style>
 </head>
@@ -2684,7 +2697,7 @@
       return a >= 80 ? "strong" : a >= 60 ? "avg" : "weak";
     }
 
-    function trkChapter(si, sub, ch) {
+    function trkChapter(si, sub, ch, ci) {
       const arr = quizData[sub][ch], total = arr.length;
       let attempted = 0, correct = 0;
       arr.forEach((_, i) => {
@@ -2695,7 +2708,7 @@
       const accRaw = attempted > 0 ? (correct / attempted) * 100 : null;
       const revTs = revisionDates[`${sub}_${ch}`];
       const revDays = revTs ? Math.max(0, Math.floor((Date.now() - revTs) / TRK_DAY)) : null;
-      return { si, subject: sub, chapter: ch, total, attempted, correct,
+      return { si, no: ci + 1, subject: sub, chapter: ch, total, attempted, correct,
         prog: Math.floor(progRaw), acc: accRaw == null ? 0 : Math.floor(accRaw),
         status: trkBucket(progRaw, accRaw), revDays,
         rev: revDays === null ? "grey" : revDays <= 15 ? "green" : revDays <= 30 ? "yellow" : "red" };
@@ -2727,28 +2740,31 @@
         </svg><div class="trh-c"><b>${num}</b><em>${label}</em></div></div>`;
     }
 
-    function trkChapterCard(r) {
+    function trkChapterCard(r, i) {
       const S = TRK_ST[r.status], R = TRK_RV[r.rev];
       const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : r.revDays === 1 ? "कल" : `${r.revDays} दिन पहले`;
-      return `<div class="tr-card" style="--sc:${S.color}">
+      return `<div class="tr-card" style="--sc:${S.color};--i:${Math.min(i, 8)}">
         <div class="tr-h">
+          <span class="tr-no">${r.no}</span>
           <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.attempted}/${r.total} प्रश्न</small></div>
           <span class="tr-badge">${S.label}</span>
         </div>
         <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${r.attempted ? r.acc + "%" : "—"}</b></div>${trkBar(r.acc, S.color)}</div>
         <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${r.prog}%</b></div>${trkBar(r.prog, TRK_PROG)}</div>
-        <div class="tr-f"><span>${R.dot} Revision</span><b style="color:${R.color}">${revTxt}</b></div>
+        <div class="tr-f"><span>Revision</span><b class="tr-rvp" style="--rc:${R.color}"><i></i>${revTxt}</b></div>
       </div>`;
     }
 
     function trkSubjectCard(si, name, rows) {
       const a = trkAggregate(rows);
-      return `<div class="tr-card tr-sub" style="--sc:#6366f1" onclick="trkPickSub(${si})">
+      const accColor = !a.attempted ? "#94a3b8" : a.acc >= 80 ? "#10b981" : a.acc >= 60 ? "#f59e0b" : "#ef4444";
+      return `<div class="tr-card tr-sub" style="--sc:#a21caf;--i:${Math.min(si, 8)}" onclick="trkPickSub(${si})">
         <div class="tr-h">
+          <span class="tr-ic">${getSubjectIcon(name)}</span>
           <div class="tr-nm">${trkEsc(name)}<small>${a.n} chapters · ${a.attempted}/${a.total} प्रश्न</small></div>
           <span class="tr-go">›</span>
         </div>
-        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.attempted ? a.acc + "%" : "—"}</b></div>${trkBar(a.acc, "#10b981")}</div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.attempted ? a.acc + "%" : "—"}</b></div>${trkBar(a.acc, accColor)}</div>
         <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${a.prog}%</b></div>${trkBar(a.prog, TRK_PROG)}</div>
       </div>`;
     }
@@ -2756,7 +2772,7 @@
     function renderTracker() {
       const subjects = Object.keys(quizData);
       const all = [];
-      subjects.forEach((sub, si) => Object.keys(quizData[sub]).forEach(ch => all.push(trkChapter(si, sub, ch))));
+      subjects.forEach((sub, si) => Object.keys(quizData[sub]).forEach((ch, ci) => all.push(trkChapter(si, sub, ch, ci))));
       if (trkSub >= subjects.length) trkSub = -1;
       const scope = trkSub < 0 ? all : all.filter(r => r.si === trkSub);
       const A = trkAggregate(scope);
@@ -2821,7 +2837,7 @@
       }
       lh.innerHTML = `<span>Chapter-wise · ${rows.length} chapters</span>
         <span class="tr-acts">${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
-      list.innerHTML = rows.length ? rows.map(trkChapterCard).join("")
+      list.innerHTML = rows.length ? rows.map((x, i) => trkChapterCard(x, i)).join("")
         : `<div class="cp-empty"><div>🔍</div><p>इस फ़िल्टर में कोई चैप्टर नहीं है।</p></div>`;
     }
 
