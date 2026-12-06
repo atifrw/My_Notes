@@ -3086,7 +3086,7 @@
           try {
             if(opt === q.answer) {
               score++; rBox.innerHTML = "<span style='color:#10b981'>✅ सही जवाब!</span>";
-              if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
+              weakList = weakList.filter(id => id !== q.id);
               questionResults[q.id] = true;
             } else {
               rBox.innerHTML = `<span style='color:#e74c3c'>❌ गलत जवाब! सही उत्तर: ${q.answer}</span>`;
@@ -3148,7 +3148,7 @@
             try {
               if(opt === q.answer) {
                 score++; rBox.innerHTML = "<span style='color:#10b981'>✅ सही जवाब!</span>";
-                if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
+                weakList = weakList.filter(id => id !== q.id);
                 questionResults[q.id] = true;
               } else {
                 rBox.innerHTML = `<span style='color:#e74c3c'>❌ गलत जवाब! सही उत्तर: ${q.answer}</span>`;
@@ -3197,7 +3197,7 @@
       attemptedThisSession.add(q.id);
       try {
         if(isCorrect) {
-          if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
+          weakList = weakList.filter(id => id !== q.id);
           questionResults[q.id] = true;
         } else {
           wrongQuestions.push(q);
