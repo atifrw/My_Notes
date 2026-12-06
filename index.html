@@ -1340,34 +1340,40 @@
     #trackerArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
     [data-theme="dark"] #trackerArea .cp-chip i { color: #fda4af; }
 
-    /* hero: midnight card with Accuracy + Progress gauges */
-    #trackerArea .cp-hero { padding: 16px 14px 18px; border-radius: 28px; border: 1px solid rgba(255,255,255,.1); background: radial-gradient(120% 90% at 0% 0%, rgba(244,63,94,.26), transparent 55%), radial-gradient(110% 90% at 100% 100%, rgba(56,189,248,.2), transparent 55%), linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%); box-shadow: 0 28px 48px -26px rgba(15,23,42,.95), inset 0 1px 0 rgba(255,255,255,.14); }
-    #trackerArea .cp-hero::before { right: -50px; top: -80px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(167,139,250,.3), transparent 70%); }
-    #trackerArea .cp-hero::after { left: -60px; bottom: -90px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(52,211,153,.17), transparent 70%); }
-    .trh-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 13px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    /* hero: colourful card — big gauge on the left, data box on the right (per half) */
+    #trackerArea .cp-hero { padding: 16px 16px 18px; background: linear-gradient(135deg, #be185d 0%, #c026d3 55%, #6d28d9 100%); box-shadow: 0 22px 40px -22px rgba(192,38,211,.95), inset 0 1px 0 rgba(255,255,255,.28); }
+    .trh-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 13px; border-bottom: 1px solid rgba(255,255,255,.22); }
     .trh-chip { min-width: 0; display: inline-flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: #fff; }
-    .trh-chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #fb7185, #a78bfa); box-shadow: 0 0 10px rgba(251,113,133,.8); }
-    .trh-meta { flex: none; font-size: 11px; color: rgba(255,255,255,.58); white-space: nowrap; }
-    .trh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1px 1fr; gap: 4px; margin-top: 18px; }
-    .trh-div { background: linear-gradient(transparent, rgba(255,255,255,.18), transparent); }
-    .trh-cell { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
-    .trh-ring { position: relative; width: min(100%, 124px); aspect-ratio: 1; display: grid; place-items: center; }
+    .trh-chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 10px rgba(253,230,138,.9); }
+    .trh-meta { flex: none; font-size: 11px; color: rgba(255,255,255,.75); white-space: nowrap; }
+    .trh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; margin-top: 16px; }
+    .trh-div { background: linear-gradient(transparent, rgba(255,255,255,.3), transparent); }
+    .trh-cell { display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 0; }
+    .trh-ring { position: relative; flex: none; width: clamp(104px, 44%, 156px); aspect-ratio: 1; display: grid; place-items: center; }
     .trh-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-    .trh-tick { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.6; stroke-dasharray: 1.4 4.7; }
-    .trh-tr { fill: none; stroke: rgba(255,255,255,.09); stroke-width: 7; }
+    .trh-tick { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1.6; stroke-dasharray: 1.4 4.7; }
+    .trh-tr { fill: none; stroke: rgba(255,255,255,.2); stroke-width: 7; }
     .trh-pg { fill: none; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--g)); animation: trhDraw 1s cubic-bezier(.3,.8,.3,1) both; }
-    .trh-pg.a { --g: rgba(52,211,153,.6); } .trh-pg.p { --g: rgba(129,140,248,.65); }
+    .trh-pg.a { --g: rgba(110,231,183,.75); } .trh-pg.p { --g: rgba(125,211,252,.75); }
     @keyframes trhDraw { from { stroke-dashoffset: var(--c); } }
     .trh-c { position: relative; display: flex; flex-direction: column; align-items: center; }
     .trh-c b { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -.5px; color: #fff; -webkit-text-fill-color: #fff; }
-    .trh-c b small { font-size: 13px; font-weight: 500; margin-left: 1px; color: rgba(255,255,255,.7); }
-    .trh-c em { margin-top: 5px; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: 1.8px; color: rgba(255,255,255,.55); }
-    .trh-st { display: flex; align-items: center; gap: 12px; }
-    .trh-st > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .trh-st b { font-size: 16px; font-weight: 600; line-height: 1; -webkit-text-fill-color: currentColor; }
-    .trh-st span { font-size: 10.5px; color: rgba(255,255,255,.58); }
-    .trh-st i { width: 1px; height: 24px; background: rgba(255,255,255,.16); }
-    .trh-st .g { color: #6ee7b7; } .trh-st .r { color: #fda4af; } .trh-st .c { color: #7dd3fc; } .trh-st .w { color: #fff; }
+    .trh-c b small { font-size: 13px; font-weight: 500; margin-left: 1px; color: rgba(255,255,255,.8); }
+    .trh-c em { margin-top: 5px; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: 1.8px; color: rgba(255,255,255,.75); }
+    .trh-box { flex: 1; min-width: 0; max-width: 200px; padding: 6px 12px; border-radius: 18px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.26); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .trh-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; font-size: 12.5px; color: rgba(255,255,255,.88); }
+    .trh-row + .trh-row { border-top: 1px solid rgba(255,255,255,.18); }
+    .trh-row span { display: inline-flex; align-items: center; gap: 7px; }
+    .trh-row i { width: 8px; height: 8px; border-radius: 50%; }
+    .trh-row i.g { background: #86efac; } .trh-row i.r { background: #fecaca; } .trh-row i.c { background: #7dd3fc; } .trh-row i.w { background: #fde68a; }
+    .trh-row b { font-size: 15px; font-weight: 700; color: #fff; -webkit-text-fill-color: #fff; }
+    .trh-row.tot { color: #fff; font-weight: 600; }
+    .trh-row.tot b { font-size: 16px; }
+    @media (max-width: 640px) {
+      .trh-grid { grid-template-columns: 1fr; gap: 14px; }
+      .trh-div { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent); }
+      .trh-ring { width: 118px; }
+    }
 
     /* filter tiles + sort */
     .tr-sec { position: relative; margin: 18px 2px 8px; font-size: 13px; font-weight: 700; opacity: .9; }
@@ -2759,17 +2765,18 @@
       document.getElementById("trSub").textContent = `${scopeName} · ${A.n} chapters`;
 
       // --- Hero: Accuracy ring + Progress ring ---
+      const row = (cls, label, val, tot) => `<div class="trh-row${tot ? " tot" : ""}"><span>${cls ? `<i class="${cls}"></i>` : ""}${label}</span><b>${val}</b></div>`;
       document.getElementById("trHero").innerHTML = `
         <div class="trh-top"><span class="trh-chip">${trkEsc(scopeName)}</span><span class="trh-meta">${A.n} chapters · ${A.total} प्रश्न</span></div>
         <div class="trh-grid">
           <div class="trh-cell">
-            ${trkRing("trhA", "a", A.attempted ? A.acc : 0, "#a7f3d0", "#10b981", A.attempted ? `${A.acc}<small>%</small>` : "—", "ACCURACY")}
-            <div class="trh-st"><div><b class="g">${A.correct}</b><span>Correct</span></div><i></i><div><b class="r">${A.attempted - A.correct}</b><span>Wrong</span></div></div>
+            ${trkRing("trhA", "a", A.attempted ? A.acc : 0, "#ecfdf5", "#34d399", A.attempted ? `${A.acc}<small>%</small>` : "—", "ACCURACY")}
+            <div class="trh-box">${row("g", "Correct", A.correct)}${row("r", "Wrong", A.attempted - A.correct)}${row("", "Total", A.attempted, true)}</div>
           </div>
           <i class="trh-div"></i>
           <div class="trh-cell">
-            ${trkRing("trhP", "p", A.prog, "#c4b5fd", "#38bdf8", `${A.prog}<small>%</small>`, "PROGRESS")}
-            <div class="trh-st"><div><b class="c">${A.attempted}</b><span>Attempted</span></div><i></i><div><b class="w">${A.total - A.attempted}</b><span>Left</span></div></div>
+            ${trkRing("trhP", "p", A.prog, "#e0f2fe", "#38bdf8", `${A.prog}<small>%</small>`, "PROGRESS")}
+            <div class="trh-box">${row("c", "Attempted", A.attempted)}${row("w", "Left", A.total - A.attempted)}${row("", "Total", A.total, true)}</div>
           </div>
         </div>`;
 
