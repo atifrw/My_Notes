@@ -1388,7 +1388,8 @@
     .tk-sub .tk-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     .tk-sub .tk-end u { text-decoration: none; font-size: 22px; line-height: 1; opacity: .45; }
     .tk-bartr { height: 7px; border-radius: 99px; overflow: hidden; background: rgba(100,116,139,.2); }
-    .tk-bartr span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ec4899, #8b5cf6); transition: width .5s; }
+    .tk-bartr span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ec4899, #8b5cf6); transition: width .5s; animation: tkGrow .7s ease-out; }
+    @keyframes tkGrow { from { width: 0; } }
     .tk-bartr span.acc.strong { background: linear-gradient(90deg, #34d399, #10b981); }
     .tk-bartr span.acc.avg { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
     .tk-bartr span.acc.weak { background: linear-gradient(90deg, #fb923c, #ef4444); }
@@ -2722,6 +2723,7 @@
       const label = d <= 0 ? "आज" : d === 1 ? "कल" : d + " दिन पहले";
       return d <= 15 ? { k: "g", cls: "g", label } : d <= 30 ? { k: "y", cls: "y", label } : { k: "r", cls: "r", label };
     }
+    function trkAccCls(a) { return a == null ? "na" : a >= 80 ? "strong" : a >= 60 ? "avg" : "weak"; }
     function trkAgo(ts) {
       if (!ts) return "—";
       const d = Math.floor((Date.now() - ts) / TRK_DAY);
@@ -2797,7 +2799,7 @@
                 <div class="cp-sb">${sm.chapters} अध्याय · Last: ${trkAgo(sm.last)}</div>
                 <div class="tk-bartr" title="Progress ${sm.progress}%"><span style="width:${sm.progress}%"></span></div>
                 <div class="tk-mini"><span>🎯 Accuracy <b>${sm.accuracy == null ? "—" : sm.accuracy + "%"}</b></span><span>📈 Progress <b>${sm.progress}%</b></span></div>
-                <div style="margin-top:8px">${trkRevBar(sm)}</div>
+                <div class="tk-bartr" style="margin-top:8px" title="Accuracy ${sm.accuracy == null ? 0 : sm.accuracy}%"><span class="acc ${trkAccCls(sm.accuracy)}" style="width:${sm.accuracy || 0}%"></span></div>
               </div>
               <div class="tk-end"><span class="tk-st ${sm.status}">${TRK_ST_LABEL[sm.status]}</span><u>›</u></div>
             </div>`;
@@ -2816,7 +2818,7 @@
             <div class="tk-ch ${c.status}">
               <div class="tk-ch-h"><span class="tk-no">${i + 1}</span><div class="cp-nm">${collEsc(c.ch)}</div><span class="tk-st ${c.status}">${TRK_ST_LABEL[c.status]}</span></div>
               <div class="tk-bars">
-                <div><div class="tk-bl"><span>Accuracy</span><b>${c.accuracy == null ? "—" : c.accuracy + "%"}</b></div><div class="tk-bartr"><span class="acc ${c.status}" style="width:${c.accuracy || 0}%"></span></div></div>
+                <div><div class="tk-bl"><span>Accuracy</span><b>${c.accuracy == null ? "—" : c.accuracy + "%"}</b></div><div class="tk-bartr"><span class="acc ${trkAccCls(c.accuracy)}" style="width:${c.accuracy || 0}%"></span></div></div>
                 <div><div class="tk-bl"><span>Progress</span><b>${c.progress}%</b></div><div class="tk-bartr"><span style="width:${c.progress}%"></span></div><div class="tk-bl"><small>${c.attempted}/${c.total} attempted</small></div></div>
               </div>
               <div class="tk-foot"><span class="tk-la">🕒 Last Activity: <b>${trkAgo(c.last)}</b></span><span class="tk-rev ${rv.cls}"><i class="tk-${rv.cls}"></i>Revision: ${rv.label}</span></div>
