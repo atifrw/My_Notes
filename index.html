@@ -688,7 +688,6 @@
     
     .backup-area { display: flex; gap: 10px; margin-top: 15px; border-top: 1px dashed var(--border-color); padding-top: 15px; }
     .backup-btn { flex: 1; padding: 10px; font-size: 12px; cursor: pointer; border-radius: 8px; border: 1px solid var(--border-color); background: var(--btn-bg); color: var(--text-color); font-weight: bold; }
-    .tracker-card { display: none; margin-top: 10px; border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; background: var(--card-bg); animation: fadeIn 0.35s ease-out; }
 
     .modal { display: none; position: fixed; z-index: 1500; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
     .modal-content { background: var(--card-bg); margin: 5% auto; padding: 20px; border-radius: 15px; width: 90%; max-width: 550px; max-height: 80vh; overflow-y: auto; position: relative; border: 1px solid var(--border-color); }
@@ -703,21 +702,6 @@
     .modal-close-btn:hover { background: var(--border-color); transform: rotate(90deg); }
     .modal-title { text-align: center; font-weight: 700; font-size: 18px; margin: 0 0 16px; color: var(--primary-color); display: flex; align-items: center; justify-content: center; gap: 8px; }
     .chapter-item.active { border-color: var(--primary-color); background: var(--card-bg); box-shadow: 0 2px 8px rgba(79,70,229,0.15); }
-    .subject-group { margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
-    .subject-title { background: var(--primary-color); color: white; padding: 10px; font-weight: bold; }
-    .chapter-row { display: flex; justify-content: space-between; padding: 10px; background: var(--card-bg); border-bottom: 1px solid var(--border-color); align-items: center; gap: 10px; flex-wrap: wrap; }
-    .status-badge { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
-    .tracker-stat-box {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--btn-bg); border: 1px solid var(--border-color);
-      border-radius: 10px; padding: 4px 10px; font-size: 11.5px; font-weight: 600;
-      color: var(--text-color); white-space: nowrap; flex-shrink: 0;
-    }
-    .tracker-stat-item { display: inline-flex; align-items: center; gap: 3px; }
-    .tracker-stat-divider { opacity: 0.35; }
-    .status-green { background: #2ecc71; }
-    .status-yellow { background: #f1c40f; }
-    .status-red { background: #e74c3c; }
 
     @media (max-width: 500px) { .button-grid { grid-template-columns: 1fr; } }
 
@@ -1347,19 +1331,40 @@
 
     /* ===== REVISION TRACKER page — same layout as My Collections, rose/pink palette ===== */
     #trackerArea::before { background: radial-gradient(80% 32% at 50% 0%, rgba(244,63,94,.24), transparent 70%), radial-gradient(60% 30% at 100% 100%, rgba(192,132,252,.18), transparent 70%); }
-    #trackerArea .cp-top { gap: 10px; }
-    #trackerArea .cp-back { flex: none; background: linear-gradient(135deg, #f43f5e, #be185d); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9); }
     #trackerArea .cp-logo { background: linear-gradient(135deg, #fb7185, #e11d48 65%, #9d174d); box-shadow: 0 8px 16px -8px rgba(244,63,94,.9), inset 0 1px 0 rgba(255,255,255,.4); }
     #trackerArea .cp-ttl b { background: linear-gradient(90deg, #e11d48, #a21caf); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     #trackerArea .cp-scroll { padding-bottom: 40px; }
-    #trackerArea .cp-hero { background: linear-gradient(135deg, #be185d 0%, #e11d48 45%, #f97316 100%); box-shadow: 0 22px 40px -22px rgba(225,29,72,.95); }
     #trackerArea .cp-chips { margin-top: 16px; }
     #trackerArea .cp-chip.on { background: linear-gradient(135deg, #f43f5e, #be185d); box-shadow: 0 8px 16px -9px rgba(225,29,72,.95); }
     #trackerArea .cp-chip i { background: rgba(244,63,94,.14); color: #be123c; }
     #trackerArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
     [data-theme="dark"] #trackerArea .cp-chip i { color: #fda4af; }
-    .tr-sec { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 2px 8px; font-size: 13px; font-weight: 700; opacity: .9; }
-    .tr-legend { font-size: 10.5px; font-weight: 500; opacity: .7; }
+
+    /* hero: Accuracy + Progress rings */
+    #trackerArea .cp-hero { padding: 16px 14px 14px; background: linear-gradient(135deg, #9d174d 0%, #e11d48 48%, #f97316 100%); box-shadow: 0 24px 44px -22px rgba(225,29,72,.95), inset 0 1px 0 rgba(255,255,255,.3); }
+    .trh-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .trh-chip { min-width: 0; max-width: 64%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .trh-meta { flex: none; font-size: 11.5px; color: #fff; opacity: .85; white-space: nowrap; }
+    .trh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .trh-box { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 8px 12px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,.24), rgba(255,255,255,.07)); border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 14px 26px -18px rgba(0,0,0,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .trh-ring { position: relative; width: min(100%, 118px); aspect-ratio: 1; display: grid; place-items: center; }
+    .trh-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+    .trh-tr, .trh-pg { fill: none; stroke-width: 9; }
+    .trh-tr { stroke: rgba(255,255,255,.2); }
+    .trh-pg { stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(255,255,255,.55)); animation: trhDraw .9s cubic-bezier(.3,.8,.3,1) both; }
+    @keyframes trhDraw { from { stroke-dashoffset: var(--c); } }
+    .trh-ring b { font-size: 28px; font-weight: 700; line-height: 1; color: #fff; -webkit-text-fill-color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+    .trh-ring b small { font-size: 14px; font-weight: 600; margin-left: 1px; opacity: .9; }
+    .trh-lbl { font-size: 13px; font-weight: 600; color: #fff; }
+    .trh-data { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .trh-data span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; color: #fff; background: rgba(0,0,0,.16); white-space: nowrap; }
+    .trh-data b { font-weight: 700; color: #fff; -webkit-text-fill-color: #fff; }
+    .trh-data i { width: 7px; height: 7px; border-radius: 50%; }
+    .trh-data i.g { background: #86efac; } .trh-data i.r { background: #fca5a5; }
+    .trh-data i.c { background: #67e8f9; } .trh-data i.w { background: rgba(255,255,255,.55); }
+
+    /* filter tiles + sort */
+    .tr-sec { position: relative; margin: 18px 2px 8px; font-size: 13px; font-weight: 700; opacity: .9; }
     .tr-tiles { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .tr-tile { font-family: inherit; color: var(--text-color); cursor: pointer; padding: 10px 4px 9px; border-radius: 16px; text-align: center; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 8px 18px -14px var(--c); transition: transform .15s, border-color .2s, background .2s; -webkit-tap-highlight-color: transparent; }
     .tr-tile:active { transform: scale(.95); }
@@ -1371,6 +1376,8 @@
     .tr-pill.clr { background: rgba(244,63,94,.1) !important; }
     .tr-pill:active { transform: scale(.95); }
     [data-theme="dark"] .tr-pill { color: #fda4af !important; }
+
+    /* subject + chapter cards */
     #trList { margin-top: 2px; }
     .tr-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 10px 22px -16px var(--sc); overflow: hidden; }
     .tr-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--sc); }
@@ -1386,18 +1393,8 @@
     .tr-ml span { opacity: .75; } .tr-ml b { font-size: 13px; font-weight: 700; }
     .tr-bar { height: 7px; border-radius: 99px; overflow: hidden; background: rgba(148,163,184,.25); }
     .tr-bar span { display: block; height: 100%; border-radius: 99px; transition: width .5s ease; }
-    .tr-f { display: flex; justify-content: space-between; gap: 8px; padding: 9px 6px 0 6px; border-top: 1px dashed var(--border-color); font-size: 11.5px; }
-    .tr-fi { display: flex; flex-direction: column; gap: 2px; opacity: .85; }
-    .tr-fi b { font-size: 12.5px; font-weight: 700; }
-    .tr-rv { text-align: right; align-items: flex-end; opacity: 1; }
-    .tr-rv b { color: var(--rc); }
-    .tr-f2 { align-items: center; }
-    .tr-minis { display: inline-flex; gap: 8px; }
-    .tr-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
-    .tr-mini i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-    .tr-note { position: relative; z-index: 1; margin-top: 12px; font-size: 11px; line-height: 1.45; opacity: .85; text-align: center; }
-    .tr-f { align-items: baseline; }
-    .tr-f > b { font-size: 12.5px; font-weight: 700; }
+    .tr-f { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 9px 6px 0; border-top: 1px dashed var(--border-color); font-size: 11.5px; }
+    .tr-f > span { opacity: .85; } .tr-f > b { font-size: 12.5px; font-weight: 700; }
 
   </style>
 </head>
@@ -1778,9 +1775,9 @@
     let attemptedThisSession = new Set();
     let savedList = [], revisionDates = {}, weakList = [], collections = {};
     let questionResults = {};
-    // Revision Tracker data: d = last attempt day of each question, a = last activity time per chapter, s = reserved
-    let trk = { d: {}, a: {}, s: {} };
-    function trkNorm(t) { t = t || {}; return { d: t.d || {}, a: t.a || {}, s: t.s || {} }; }
+    // Revision Tracker data: d = day number of the last attempt of each question
+    let trk = { d: {} };
+    function trkNorm(t) { return { d: (t && t.d) || {} }; }
     let selectedSubject = "all";
     let isGuest = false;
     let speakClickTimer = null;
@@ -2630,11 +2627,10 @@
     }
 
     // ============================================================
-    // REVISION TRACKER — logic (same as Code.html) + premium page
+    // REVISION TRACKER
     //  Accuracy (%)  = correct / attempted x 100  (latest result of every unique attempted question)
     //  Progress (%)  = attempted / total x 100
     //  Revision date : updated when >= 90% of a chapter's questions were attempted within 15 days (any mode)
-    //  Last Activity : time of the last answered question of the chapter
     //  Status        : Strong >= 80, Average 60-79, Weak < 60 ; N/A until 90% of the questions were attempted once
     //  Revision colour: 0-15 days green, 16-30 yellow, 30+ red, never grey
     // ============================================================
@@ -2654,23 +2650,20 @@
       grey:   { label: "Grey",   color: "#94a3b8", dot: "⚪" }
     };
     const TRK_SORTS = ["Default", "Weak First", "N/A First", "Oldest Revise"];
-
-    function trkKey(sub, ch) { return sub + "_" + ch; }
+    const TRK_PROG = "linear-gradient(90deg,#6366f1,#c026d3)";
 
     // Called after every answered question (all modes).
     function maybeUpdateRevisionForQuestion(q) {
       if (!q.sub || !q.ch || !quizData[q.sub] || !quizData[q.sub][q.ch]) return;
-      const sub = q.sub, ch = q.ch, key = trkKey(sub, ch), now = Date.now(), today = Math.floor(now / TRK_DAY);
+      const sub = q.sub, ch = q.ch, now = Date.now(), today = Math.floor(now / TRK_DAY);
       trk.d[q.id] = today;
-      trk.a[key] = now;
       const arr = quizData[sub][ch], total = arr.length;
       let recent = 0;
       arr.forEach((_, i) => {
         const d = trk.d[`${sub}__${ch}__${i}`];
         if (d != null && today - d <= TRK_WINDOW_DAYS) recent++;
       });
-      const recentPct = total > 0 ? (recent / total) * 100 : 0;
-      if (recentPct >= TRK_REV_PCT) revisionDates[key] = now;
+      if (total > 0 && (recent / total) * 100 >= TRK_REV_PCT) revisionDates[`${sub}_${ch}`] = now;
     }
 
     function trkBucket(progressRaw, accRaw) {
@@ -2680,7 +2673,7 @@
     }
 
     function trkChapter(si, sub, ch) {
-      const arr = quizData[sub][ch], total = arr.length, key = trkKey(sub, ch);
+      const arr = quizData[sub][ch], total = arr.length;
       let attempted = 0, correct = 0;
       arr.forEach((_, i) => {
         const id = `${sub}__${ch}__${i}`;
@@ -2688,52 +2681,48 @@
       });
       const progRaw = total > 0 ? (attempted / total) * 100 : 0;
       const accRaw = attempted > 0 ? (correct / attempted) * 100 : null;
-      const revTs = revisionDates[key] || 0;
+      const revTs = revisionDates[`${sub}_${ch}`];
       const revDays = revTs ? Math.max(0, Math.floor((Date.now() - revTs) / TRK_DAY)) : null;
-      const rev = revDays === null ? "grey" : revDays <= 15 ? "green" : revDays <= 30 ? "yellow" : "red";
-      return { si, subject: sub, chapter: ch, total, attempted, accAtt: attempted, correct,
+      return { si, subject: sub, chapter: ch, total, attempted, correct,
         prog: Math.floor(progRaw), acc: accRaw == null ? 0 : Math.floor(accRaw),
-        status: trkBucket(progRaw, accRaw), revTs, revDays, rev,
-        lastAct: trk.a[key] || revTs || 0 };
+        status: trkBucket(progRaw, accRaw), revDays,
+        rev: revDays === null ? "grey" : revDays <= 15 ? "green" : revDays <= 30 ? "yellow" : "red" };
     }
 
     // Same formulas for a chapter, a subject and the overall level.
     function trkAggregate(rows) {
-      const a = { total: 0, attempted: 0, accAtt: 0, correct: 0, lastAct: 0, n: rows.length,
+      const a = { total: 0, attempted: 0, correct: 0, n: rows.length,
         status: { strong: 0, avg: 0, weak: 0, na: 0 }, rev: { green: 0, yellow: 0, red: 0, grey: 0 } };
-      rows.forEach(r => {
-        a.total += r.total; a.attempted += r.attempted; a.accAtt += r.accAtt; a.correct += r.correct;
-        if (r.lastAct > a.lastAct) a.lastAct = r.lastAct;
-        a.status[r.status]++; a.rev[r.rev]++;
-      });
+      rows.forEach(r => { a.total += r.total; a.attempted += r.attempted; a.correct += r.correct; a.status[r.status]++; a.rev[r.rev]++; });
       a.prog = a.total > 0 ? Math.floor((a.attempted / a.total) * 100) : 0;
-      a.acc = a.accAtt > 0 ? Math.floor((a.correct / a.accAtt) * 100) : 0;
+      a.acc = a.attempted > 0 ? Math.floor((a.correct / a.attempted) * 100) : 0;
       return a;
     }
 
     function trkEsc(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-    function trkAgo(ts) {
-      if (!ts) return "—";
-      const d = Math.max(0, Math.floor((Date.now() - ts) / TRK_DAY));
-      return d === 0 ? "आज" : d === 1 ? "कल" : `${d} दिन पहले`;
-    }
-
     function trkBar(pct, color) {
       return `<div class="tr-bar"><span style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></span></div>`;
     }
-    const TRK_PROG = "linear-gradient(90deg,#6366f1,#c026d3)";
+
+    function trkRing(id, pct, c1, c2, text) {
+      const C = 2 * Math.PI * 44;
+      return `<div class="trh-ring"><svg viewBox="0 0 100 100">
+        <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+        <circle class="trh-tr" cx="50" cy="50" r="44"/>
+        ${pct > 0 ? `<circle class="trh-pg" cx="50" cy="50" r="44" stroke="url(#${id})" style="--c:${C.toFixed(1)};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - pct / 100)).toFixed(1)}"/>` : ""}
+        </svg><b>${text}</b></div>`;
+    }
 
     function trkChapterCard(r) {
       const S = TRK_ST[r.status], R = TRK_RV[r.rev];
-      const accTxt = r.accAtt ? r.acc + "%" : "—";
-      const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : `${r.revDays} दिन पहले`;
+      const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : r.revDays === 1 ? "कल" : `${r.revDays} दिन पहले`;
       return `<div class="tr-card" style="--sc:${S.color}">
         <div class="tr-h">
           <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.attempted}/${r.total} प्रश्न</small></div>
           <span class="tr-badge">${S.label}</span>
         </div>
-        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${accTxt}</b></div>${trkBar(r.accAtt ? r.acc : 0, S.color)}</div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${r.attempted ? r.acc + "%" : "—"}</b></div>${trkBar(r.acc, S.color)}</div>
         <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${r.prog}%</b></div>${trkBar(r.prog, TRK_PROG)}</div>
         <div class="tr-f"><span>${R.dot} Revision</span><b style="color:${R.color}">${revTxt}</b></div>
       </div>`;
@@ -2746,7 +2735,7 @@
           <div class="tr-nm">${trkEsc(name)}<small>${a.n} chapters · ${a.attempted}/${a.total} प्रश्न</small></div>
           <span class="tr-go">›</span>
         </div>
-        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.accAtt ? a.acc + "%" : "—"}</b></div>${trkBar(a.accAtt ? a.acc : 0, "#10b981")}</div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.attempted ? a.acc + "%" : "—"}</b></div>${trkBar(a.acc, "#10b981")}</div>
         <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${a.prog}%</b></div>${trkBar(a.prog, TRK_PROG)}</div>
       </div>`;
     }
@@ -2762,21 +2751,20 @@
 
       document.getElementById("trSub").textContent = `${scopeName} · ${A.n} chapters`;
 
-      // --- Hero (Overall / Subject) ---
-      const C = 2 * Math.PI * 40;
+      // --- Hero: Accuracy ring + Progress ring ---
       document.getElementById("trHero").innerHTML = `
-        <div class="cp-hr">
-          <div class="cp-ring">
-            <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>
-            <circle cx="46" cy="46" r="40" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - A.acc / 100)).toFixed(1)}"/></svg>
-            <b>${A.accAtt ? A.acc + "%" : "—"}</b><em>ACCURACY</em>
+        <div class="trh-top"><span class="trh-chip">📊 ${trkEsc(scopeName)}</span><span class="trh-meta">${A.n} chapters · ${A.total} प्रश्न</span></div>
+        <div class="trh-grid">
+          <div class="trh-box">
+            ${trkRing("trhA", A.attempted ? A.acc : 0, "#ffffff", "#fde047", A.attempted ? `${A.acc}<small>%</small>` : "—")}
+            <div class="trh-lbl">🎯 Accuracy</div>
+            <div class="trh-data"><span><i class="g"></i><b>${A.correct}</b> Correct</span><span><i class="r"></i><b>${A.attempted - A.correct}</b> Wrong</span></div>
           </div>
-          <div class="cp-big"><small>${trkEsc(scopeName)} · Progress</small><b>${A.prog}%</b><span>${A.attempted} / ${A.total}</span></div>
-        </div>
-        <div class="cp-stats">
-          <div class="cp-stat"><b>${A.correct}</b><small>✅ Correct</small></div>
-          <div class="cp-stat"><b>${A.accAtt - A.correct}</b><small>❌ Wrong</small></div>
-          <div class="cp-stat"><b style="font-size:13.5px;line-height:1.5">${trkAgo(A.lastAct)}</b><small>🕒 Last Activity</small></div>
+          <div class="trh-box">
+            ${trkRing("trhP", A.prog, "#ffffff", "#67e8f9", `${A.prog}<small>%</small>`)}
+            <div class="trh-lbl">📈 Progress</div>
+            <div class="trh-data"><span><i class="c"></i><b>${A.attempted}</b> Attempted</span><span><i class="w"></i><b>${A.total - A.attempted}</b> Left</span></div>
+          </div>
         </div>`;
 
       // --- Tiles (also act as filters) ---
@@ -2795,7 +2783,6 @@
 
       // --- List ---
       const filtering = trkStatus !== "all" || trkRev !== "all";
-      const showSubjects = trkSub < 0 && !filtering;
       const lh = document.getElementById("trLh"), list = document.getElementById("trList");
 
       if (!subjects.length) {
@@ -2804,14 +2791,14 @@
         return;
       }
 
-      if (showSubjects) {
+      if (trkSub < 0 && !filtering) {
         lh.innerHTML = `<span>Subject-wise · ${subjects.length} विषय</span>`;
         list.innerHTML = subjects.map((sub, si) => trkSubjectCard(si, sub, all.filter(r => r.si === si))).join("");
         return;
       }
 
       const rk = x => TRK_ST[x.status].rank === 3 ? 9 : TRK_ST[x.status].rank;
-      let rows = scope.filter(r => (trkStatus === "all" || r.status === trkStatus) && (trkRev === "all" || r.rev === trkRev));
+      const rows = scope.filter(r => (trkStatus === "all" || r.status === trkStatus) && (trkRev === "all" || r.rev === trkRev));
       if (trkSort === 1) rows.sort((x, y) => rk(x) - rk(y) || x.acc - y.acc);
       else if (trkSort === 2) rows.sort((x, y) => (y.status === "na") - (x.status === "na"));
       else if (trkSort === 3) {
