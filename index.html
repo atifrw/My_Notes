@@ -467,6 +467,11 @@
     .question-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg, #6366f1, #c084fc); }
     [data-theme="dark"] .question-card { border-color: rgba(165,180,252,.14); }
 
+    /* Match-the-following: <div class="match-grid"> — List I (left) and List II (right) shown row by row */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 14px; font-size: .78em; font-weight: 600; line-height: 1.4; }
+    .match-grid span { display: flex; align-items: center; min-width: 0; padding: 9px 12px; border-radius: 12px; overflow-wrap: anywhere; background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2); }
+    .match-grid span:nth-child(even) { background: rgba(192,38,211,.08); border-color: rgba(192,38,211,.2); }
+
     #optionsBox { counter-reset: opt; }
     #optionsBox .option-btn { counter-increment: opt; position: relative; display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 10px 16px 10px 12px; margin: 0 0 11px; border-radius: 18px;
       font-size: 17px; font-weight: 500; line-height: 1.4; border: 1.5px solid rgba(99,102,241,.16);
@@ -2883,6 +2888,7 @@
       if (!html) return "";
       const tmp = document.createElement('div');
       tmp.innerHTML = html;
+      tmp.querySelectorAll('.match-grid span').forEach(sp => sp.append(', '));
       return tmp.textContent.replace(/\s+/g, ' ').trim();
     }
 
