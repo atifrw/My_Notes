@@ -1340,28 +1340,34 @@
     #trackerArea .cp-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
     [data-theme="dark"] #trackerArea .cp-chip i { color: #fda4af; }
 
-    /* hero: Accuracy + Progress rings */
-    #trackerArea .cp-hero { padding: 16px 14px 14px; background: linear-gradient(135deg, #9d174d 0%, #e11d48 48%, #f97316 100%); box-shadow: 0 24px 44px -22px rgba(225,29,72,.95), inset 0 1px 0 rgba(255,255,255,.3); }
-    .trh-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    .trh-chip { min-width: 0; max-width: 64%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    .trh-meta { flex: none; font-size: 11.5px; color: #fff; opacity: .85; white-space: nowrap; }
-    .trh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .trh-box { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 8px 12px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,.24), rgba(255,255,255,.07)); border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 14px 26px -18px rgba(0,0,0,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-    .trh-ring { position: relative; width: min(100%, 118px); aspect-ratio: 1; display: grid; place-items: center; }
+    /* hero: midnight card with Accuracy + Progress gauges */
+    #trackerArea .cp-hero { padding: 16px 14px 18px; border-radius: 28px; border: 1px solid rgba(255,255,255,.1); background: radial-gradient(120% 90% at 0% 0%, rgba(244,63,94,.26), transparent 55%), radial-gradient(110% 90% at 100% 100%, rgba(56,189,248,.2), transparent 55%), linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%); box-shadow: 0 28px 48px -26px rgba(15,23,42,.95), inset 0 1px 0 rgba(255,255,255,.14); }
+    #trackerArea .cp-hero::before { right: -50px; top: -80px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(167,139,250,.3), transparent 70%); }
+    #trackerArea .cp-hero::after { left: -60px; bottom: -90px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(52,211,153,.17), transparent 70%); }
+    .trh-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 13px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .trh-chip { min-width: 0; display: inline-flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: #fff; }
+    .trh-chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #fb7185, #a78bfa); box-shadow: 0 0 10px rgba(251,113,133,.8); }
+    .trh-meta { flex: none; font-size: 11px; color: rgba(255,255,255,.58); white-space: nowrap; }
+    .trh-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1px 1fr; gap: 4px; margin-top: 18px; }
+    .trh-div { background: linear-gradient(transparent, rgba(255,255,255,.18), transparent); }
+    .trh-cell { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
+    .trh-ring { position: relative; width: min(100%, 124px); aspect-ratio: 1; display: grid; place-items: center; }
     .trh-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-    .trh-tr, .trh-pg { fill: none; stroke-width: 9; }
-    .trh-tr { stroke: rgba(255,255,255,.2); }
-    .trh-pg { stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(255,255,255,.55)); animation: trhDraw .9s cubic-bezier(.3,.8,.3,1) both; }
+    .trh-tick { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.6; stroke-dasharray: 1.4 4.7; }
+    .trh-tr { fill: none; stroke: rgba(255,255,255,.09); stroke-width: 7; }
+    .trh-pg { fill: none; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--g)); animation: trhDraw 1s cubic-bezier(.3,.8,.3,1) both; }
+    .trh-pg.a { --g: rgba(52,211,153,.6); } .trh-pg.p { --g: rgba(129,140,248,.65); }
     @keyframes trhDraw { from { stroke-dashoffset: var(--c); } }
-    .trh-ring b { font-size: 28px; font-weight: 700; line-height: 1; color: #fff; -webkit-text-fill-color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
-    .trh-ring b small { font-size: 14px; font-weight: 600; margin-left: 1px; opacity: .9; }
-    .trh-lbl { font-size: 13px; font-weight: 600; color: #fff; }
-    .trh-data { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-    .trh-data span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; color: #fff; background: rgba(0,0,0,.16); white-space: nowrap; }
-    .trh-data b { font-weight: 700; color: #fff; -webkit-text-fill-color: #fff; }
-    .trh-data i { width: 7px; height: 7px; border-radius: 50%; }
-    .trh-data i.g { background: #86efac; } .trh-data i.r { background: #fca5a5; }
-    .trh-data i.c { background: #67e8f9; } .trh-data i.w { background: rgba(255,255,255,.55); }
+    .trh-c { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .trh-c b { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -.5px; color: #fff; -webkit-text-fill-color: #fff; }
+    .trh-c b small { font-size: 13px; font-weight: 500; margin-left: 1px; color: rgba(255,255,255,.7); }
+    .trh-c em { margin-top: 5px; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: 1.8px; color: rgba(255,255,255,.55); }
+    .trh-st { display: flex; align-items: center; gap: 12px; }
+    .trh-st > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .trh-st b { font-size: 16px; font-weight: 600; line-height: 1; -webkit-text-fill-color: currentColor; }
+    .trh-st span { font-size: 10.5px; color: rgba(255,255,255,.58); }
+    .trh-st i { width: 1px; height: 24px; background: rgba(255,255,255,.16); }
+    .trh-st .g { color: #6ee7b7; } .trh-st .r { color: #fda4af; } .trh-st .c { color: #7dd3fc; } .trh-st .w { color: #fff; }
 
     /* filter tiles + sort */
     .tr-sec { position: relative; margin: 18px 2px 8px; font-size: 13px; font-weight: 700; opacity: .9; }
@@ -2705,13 +2711,14 @@
       return `<div class="tr-bar"><span style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></span></div>`;
     }
 
-    function trkRing(id, pct, c1, c2, text) {
-      const C = 2 * Math.PI * 44;
-      return `<div class="trh-ring"><svg viewBox="0 0 100 100">
+    function trkRing(id, cls, pct, c1, c2, num, label) {
+      const C = 2 * Math.PI * 47;
+      return `<div class="trh-ring"><svg viewBox="0 0 120 120">
         <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-        <circle class="trh-tr" cx="50" cy="50" r="44"/>
-        ${pct > 0 ? `<circle class="trh-pg" cx="50" cy="50" r="44" stroke="url(#${id})" style="--c:${C.toFixed(1)};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - pct / 100)).toFixed(1)}"/>` : ""}
-        </svg><b>${text}</b></div>`;
+        <circle class="trh-tick" cx="60" cy="60" r="57"/>
+        <circle class="trh-tr" cx="60" cy="60" r="47"/>
+        ${pct > 0 ? `<circle class="trh-pg ${cls}" cx="60" cy="60" r="47" stroke="url(#${id})" style="--c:${C.toFixed(1)};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - pct / 100)).toFixed(1)}"/>` : ""}
+        </svg><div class="trh-c"><b>${num}</b><em>${label}</em></div></div>`;
     }
 
     function trkChapterCard(r) {
@@ -2753,17 +2760,16 @@
 
       // --- Hero: Accuracy ring + Progress ring ---
       document.getElementById("trHero").innerHTML = `
-        <div class="trh-top"><span class="trh-chip">📊 ${trkEsc(scopeName)}</span><span class="trh-meta">${A.n} chapters · ${A.total} प्रश्न</span></div>
+        <div class="trh-top"><span class="trh-chip">${trkEsc(scopeName)}</span><span class="trh-meta">${A.n} chapters · ${A.total} प्रश्न</span></div>
         <div class="trh-grid">
-          <div class="trh-box">
-            ${trkRing("trhA", A.attempted ? A.acc : 0, "#ffffff", "#fde047", A.attempted ? `${A.acc}<small>%</small>` : "—")}
-            <div class="trh-lbl">🎯 Accuracy</div>
-            <div class="trh-data"><span><i class="g"></i><b>${A.correct}</b> Correct</span><span><i class="r"></i><b>${A.attempted - A.correct}</b> Wrong</span></div>
+          <div class="trh-cell">
+            ${trkRing("trhA", "a", A.attempted ? A.acc : 0, "#a7f3d0", "#10b981", A.attempted ? `${A.acc}<small>%</small>` : "—", "ACCURACY")}
+            <div class="trh-st"><div><b class="g">${A.correct}</b><span>Correct</span></div><i></i><div><b class="r">${A.attempted - A.correct}</b><span>Wrong</span></div></div>
           </div>
-          <div class="trh-box">
-            ${trkRing("trhP", A.prog, "#ffffff", "#67e8f9", `${A.prog}<small>%</small>`)}
-            <div class="trh-lbl">📈 Progress</div>
-            <div class="trh-data"><span><i class="c"></i><b>${A.attempted}</b> Attempted</span><span><i class="w"></i><b>${A.total - A.attempted}</b> Left</span></div>
+          <i class="trh-div"></i>
+          <div class="trh-cell">
+            ${trkRing("trhP", "p", A.prog, "#c4b5fd", "#38bdf8", `${A.prog}<small>%</small>`, "PROGRESS")}
+            <div class="trh-st"><div><b class="c">${A.attempted}</b><span>Attempted</span></div><i></i><div><b class="w">${A.total - A.attempted}</b><span>Left</span></div></div>
           </div>
         </div>`;
 
