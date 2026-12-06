@@ -2653,7 +2653,7 @@
     //  Accuracy (%)  = correct / attempted x 100
     //  Progress (%)  = attempted / total x 100
     //  Revision date : updated when >= 90% of a chapter's questions were attempted within 15 days (any mode)
-    //  Accuracy      : refreshed when >= 60% of a chapter's questions were attempted within 15 days
+    //  Accuracy      : latest result of every unique attempted question, updated after every answer
     //  Status        : Strong >= 80, Average 60-79, Weak < 60 ; N/A until 90% of the questions were attempted once
     //  Revision colour: 0-15 days green, 16-30 yellow, 30+ red, never grey
     // ============================================================
@@ -2679,7 +2679,6 @@
       });
       const recentPct = total > 0 ? (recent / total) * 100 : 0;
       if (recentPct >= TRK_REV_PCT) revisionDates[key] = now;
-      if (recentPct >= TRK_ACC_PCT) trk.s[key] = { a: attempted, c: correct, t: now };
     }
 
     function trkChapterData(sub, ch) {
@@ -2690,11 +2689,8 @@
         if (questionResults.hasOwnProperty(id)) { attempted++; if (questionResults[id] === true) correct++; }
       });
       const progress = total > 0 ? (attempted / total) * 100 : 0;
-      let accA = 0, accC = 0;
-      const sn = trk.s[key];
-      if (sn) { accA = sn.a || 0; accC = sn.c || 0; }
-      else if (progress >= TRK_ACC_PCT) { accA = attempted; accC = correct; } // older data / first time
-      return { sub, ch, key, total, attempted, correct, accA, accC, last: trk.a[key] || revisionDates[key] || null, rev: revisionDates[key] || null };
+      // Accuracy: always the latest result of every unique attempted question (a retry replaces the old result)
+      return { sub, ch, key, total, attempted, correct, accA: attempted, accC: correct, last: trk.a[key] || revisionDates[key] || null, rev: revisionDates[key] || null };
     }
 
     // Same formulas for a chapter, a subject and the overall level.
@@ -2835,7 +2831,7 @@
         <div class="tk-lr"><span><i class="tk-g"></i>0–15 दिन</span><span><i class="tk-y"></i>16–30 दिन</span><span><i class="tk-r"></i>30 दिन से ज्यादा</span><span><i class="tk-n"></i>कभी नहीं</span></div>
         <b>Chapter Status</b>
         <div class="tk-lr"><span>Strong ≥ 80%</span><span>Average 60–79%</span><span>Weak &lt; 60%</span><span>N/A (90% सवाल attempt नहीं)</span></div>
-        <p>Revision: 15 दिन में chapter के 90% सवाल attempt करने पर update होता है। Accuracy: 15 दिन में 60% सवाल attempt करने पर update होती है।</p>`;
+        <p>Revision: 15 दिन में chapter के 90% सवाल attempt करने पर update होता है। Accuracy: हर सवाल के latest result से अपने आप update होती है।</p>`;
 
       if (resetScroll) { const sc = document.getElementById("tkScroll"); if (sc) sc.scrollTop = 0; }
     }
