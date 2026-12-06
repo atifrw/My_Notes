@@ -1778,7 +1778,10 @@
     let questionsAttempted = 0, currentSub = "", currentCh = "", isWeakMode = false;
     let attemptedThisSession = new Set();
     let savedList = [], revisionDates = {}, weakList = [], collections = {};
-    let questionResults = {}, questionTimes = {}, chapterSnap = {};
+    let questionResults = {};
+    // Revision Tracker data: d = last attempt day of each question, a = last activity time per chapter, s = reserved
+    let trk = { d: {}, a: {}, s: {} };
+    function trkNorm(t) { t = t || {}; return { d: t.d || {}, a: t.a || {}, s: t.s || {} }; }
     let selectedSubject = "all";
     let isGuest = false;
     let speakClickTimer = null;
@@ -2134,7 +2137,7 @@
 
       // Reset in-memory per-mode state before loading fresh data for this mode
       quizData = {}; allQuestionsFlat = [];
-      savedList = []; revisionDates = {}; weakList = []; collections = {}; questionResults = {}; questionTimes = {}; chapterSnap = {};
+      savedList = []; revisionDates = {}; weakList = []; collections = {}; questionResults = {}; trk = trkNorm();
       selectedSubject = "all";
 
       fetchModeTexts(mode).catch(() => {}); // start downloading questions right now, in parallel with the user's saved data
@@ -2154,7 +2157,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {}; chapterSnap = data.chapterSnap || {};
+          questionResults = data.questionResults || {}; trk = trkNorm(data.tracker);
         }
         initApp();
       } else {
@@ -2166,7 +2169,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {}; chapterSnap = data.chapterSnap || {};
+          questionResults = data.questionResults || {}; trk = trkNorm(data.tracker);
           initApp();
         });
       }
@@ -2180,8 +2183,7 @@
                 weak: weakList,
                 collections: collections,
                 questionResults: questionResults,
-                questionTimes: questionTimes,
-                chapterSnap: chapterSnap
+                tracker: trk
             };
 
             if(isGuest) {
@@ -2356,7 +2358,7 @@
     }
 
     function exportData() {
-      const data = { bookmarks: savedList, revision: revisionDates, weak: weakList, collections: collections, questionResults: questionResults, questionTimes: questionTimes, chapterSnap: chapterSnap };
+      const data = { bookmarks: savedList, revision: revisionDates, weak: weakList, collections: collections, questionResults: questionResults, tracker: trk };
       const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -2375,7 +2377,7 @@
           revisionDates = data.revision || {};
           weakList = data.weak || [];
           collections = data.collections || {};
-          questionResults = data.questionResults || {}; questionTimes = data.questionTimes || {}; chapterSnap = data.chapterSnap || {};
+          questionResults = data.questionResults || {}; trk = trkNorm(data.tracker);
           migrateOldDataToIds();
           syncToFirebase();
           location.reload();
@@ -2629,16 +2631,15 @@
     }
 
     // ============================================================
-    // REVISION TRACKER — data rules + premium full page
-    //  Accuracy (%) = Correct ÷ Attempted × 100
-        //  Data is a SNAPSHOT that updates only inside a rolling 15-day window (any mode),
-    //  when ≥90% of the chapter's questions were attempted in the last 15 days:
-    //    Accuracy (%) = Correct ÷ Attempted × 100
-    //    Progress (%) = Correct ÷ Total × 100
-    //  Attempts older than 15 days stop counting, so counting starts again.
-    //  Revision status: 0–15d green · 16–30d yellow · 30d+ red · never grey
-    //  Chapter status (needs ≥90% attempted): Strong ≥80 · Average 60–79 · Weak <60 · else N/A
+    // REVISION TRACKER — logic (same as Code.html) + premium page
+    //  Accuracy (%)  = correct / attempted x 100  (latest result of every unique attempted question)
+    //  Progress (%)  = attempted / total x 100
+    //  Revision date : updated when >= 90% of a chapter's questions were attempted within 15 days (any mode)
+    //  Last Activity : time of the last answered question of the chapter
+    //  Status        : Strong >= 80, Average 60-79, Weak < 60 ; N/A until 90% of the questions were attempted once
+    //  Revision colour: 0-15 days green, 16-30 yellow, 30+ red, never grey
     // ============================================================
+    const TRK_WINDOW_DAYS = 15, TRK_REV_PCT = 90, TRK_STATUS_PCT = 90;
     const TRK_DAY = 86400000;
     let trkSub = -1, trkStatus = "all", trkRev = "all", trkSort = 0;
     const TRK_ST = {
@@ -2655,74 +2656,49 @@
     };
     const TRK_SORTS = ["क्रम से", "Weak पहले", "पुराना रिवीजन पहले"];
 
-    function getChapterStats(subject, chapter) {
-      const list = (quizData[subject] && quizData[subject][chapter]) || [];
-      const total = list.length, now = Date.now();
-      let attempted = 0, correct = 0, recent = 0, recentCorrect = 0, lastTs = 0;
-      list.forEach((q, idx) => {
-        const id = `${subject}__${chapter}__${idx}`;
-        if (!questionResults.hasOwnProperty(id)) return;
-        attempted++;
-        const ok = questionResults[id] === true;
-        if (ok) correct++;
-        const t = questionTimes[id] || 0;
-        if (t > lastTs) lastTs = t;
-        if (t && now - t <= 15 * TRK_DAY) { recent++; if (ok) recentCorrect++; }
-      });
-      return {
-        total, attempted, correct, lastTs, recent, recentCorrect,
-        attemptedPct: total ? attempted / total * 100 : 0,
-        accuracyPct: attempted ? correct / attempted * 100 : 0,
-        recentPct: total ? recent / total * 100 : 0,
-        recentAccuracy: recent ? recentCorrect / recent * 100 : 0
-      };
-    }
+    function trkKey(sub, ch) { return sub + "_" + ch; }
 
+    // Called after every answered question (all modes).
     function maybeUpdateRevisionForQuestion(q) {
       if (!q.sub || !q.ch || !quizData[q.sub] || !quizData[q.sub][q.ch]) return;
-      const st = getChapterStats(q.sub, q.ch), key = `${q.sub}_${q.ch}`, now = Date.now();
-      const snap = chapterSnap[key] || {};
-      if (st.recentPct >= 90) {
-        snap.prog = { att: st.recent, ts: now };
-        snap.acc = { att: st.recent, cor: st.recentCorrect, ts: now };
-        revisionDates[key] = now;
-      }
-      if (snap.prog || snap.acc) chapterSnap[key] = snap;
+      const sub = q.sub, ch = q.ch, key = trkKey(sub, ch), now = Date.now(), today = Math.floor(now / TRK_DAY);
+      trk.d[q.id] = today;
+      trk.a[key] = now;
+      const arr = quizData[sub][ch], total = arr.length;
+      let recent = 0;
+      arr.forEach((_, i) => {
+        const d = trk.d[`${sub}__${ch}__${i}`];
+        if (d != null && today - d <= TRK_WINDOW_DAYS) recent++;
+      });
+      const recentPct = total > 0 ? (recent / total) * 100 : 0;
+      if (recentPct >= TRK_REV_PCT) revisionDates[key] = now;
     }
 
-    // One-time carry-over of older (pre-snapshot) data so existing progress is not lost
-    function trkSeedLegacy() {
-      let changed = false;
-      Object.keys(quizData).forEach(sub => Object.keys(quizData[sub]).forEach(ch => {
-        const key = `${sub}_${ch}`, snap = chapterSnap[key];
-        // accuracy now needs the 90% rule too: drop older 60%-only accuracy snapshots
-        if (snap && snap.acc && !snap.prog) { delete snap.acc; if (!snap.prog) delete chapterSnap[key]; changed = true; return; }
-        if (snap && snap.prog) return;
-        const st = getChapterStats(sub, ch), rev = revisionDates[key];
-        if (rev && st.attemptedPct >= 90) {
-          chapterSnap[key] = { prog: { att: st.attempted, ts: rev }, acc: { att: st.attempted, cor: st.correct, ts: rev } };
-          changed = true;
-        }
-      }));
-      if (changed) syncToFirebase();
+    function trkBucket(progressRaw, accRaw) {
+      if (progressRaw < TRK_STATUS_PCT || accRaw == null) return "na";
+      const a = Math.floor(accRaw);
+      return a >= 80 ? "strong" : a >= 60 ? "avg" : "weak";
     }
 
-    function trkChapter(si, subject, chapter) {
-      const st = getChapterStats(subject, chapter), now = Date.now();
-      const key = `${subject}_${chapter}`, snap = chapterSnap[key] || {}, pg = snap.prog, ac = snap.acc;
+    function trkChapter(si, sub, ch) {
+      const arr = quizData[sub][ch], total = arr.length, key = trkKey(sub, ch);
+      let attempted = 0, correct = 0;
+      arr.forEach((_, i) => {
+        const id = `${sub}__${ch}__${i}`;
+        if (questionResults.hasOwnProperty(id)) { attempted++; if (questionResults[id] === true) correct++; }
+      });
+      const progRaw = total > 0 ? (attempted / total) * 100 : 0;
+      const accRaw = attempted > 0 ? (correct / attempted) * 100 : null;
       const revTs = revisionDates[key] || 0;
-      const revDays = revTs ? Math.max(0, Math.floor((now - revTs) / TRK_DAY)) : null;
+      const revDays = revTs ? Math.max(0, Math.floor((Date.now() - revTs) / TRK_DAY)) : null;
       const rev = revDays === null ? "grey" : revDays <= 15 ? "green" : revDays <= 30 ? "yellow" : "red";
-      const accAtt = ac ? ac.att : 0, accCor = ac ? ac.cor : 0;
-      const progAtt = accCor;
-      const acc = accAtt ? Math.round(accCor / accAtt * 100) : 0;
-      const status = !pg ? "na" : acc >= 80 ? "strong" : acc >= 60 ? "avg" : "weak";
-      return { si, subject, chapter, total: st.total, revTs, revDays, rev, status, acc,
-        attempted: progAtt, accAtt, correct: accCor,
-        prog: st.total ? Math.round(accCor / st.total * 100) : 0,
-        lastAct: pg ? pg.ts : 0 };
+      return { si, subject: sub, chapter: ch, total, attempted, accAtt: attempted, correct,
+        prog: Math.floor(progRaw), acc: accRaw == null ? 0 : Math.floor(accRaw),
+        status: trkBucket(progRaw, accRaw), revTs, revDays, rev,
+        lastAct: trk.a[key] || revTs || 0 };
     }
 
+    // Same formulas for a chapter, a subject and the overall level.
     function trkAggregate(rows) {
       const a = { total: 0, attempted: 0, accAtt: 0, correct: 0, lastAct: 0, n: rows.length,
         status: { strong: 0, avg: 0, weak: 0, na: 0 }, rev: { green: 0, yellow: 0, red: 0, grey: 0 } };
@@ -2731,8 +2707,8 @@
         if (r.lastAct > a.lastAct) a.lastAct = r.lastAct;
         a.status[r.status]++; a.rev[r.rev]++;
       });
-      a.acc = a.accAtt ? Math.round(a.correct / a.accAtt * 100) : 0;
-      a.prog = a.total ? Math.round(a.correct / a.total * 100) : 0;
+      a.prog = a.total > 0 ? Math.floor((a.attempted / a.total) * 100) : 0;
+      a.acc = a.accAtt > 0 ? Math.floor((a.correct / a.accAtt) * 100) : 0;
       return a;
     }
 
@@ -2747,6 +2723,7 @@
     function trkBar(pct, color) {
       return `<div class="tr-bar"><span style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></span></div>`;
     }
+    const TRK_PROG = "linear-gradient(90deg,#6366f1,#c026d3)";
 
     function trkChapterCard(r) {
       const S = TRK_ST[r.status], R = TRK_RV[r.rev];
@@ -2754,10 +2731,11 @@
       const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : `${r.revDays} दिन पहले`;
       return `<div class="tr-card" style="--sc:${S.color}">
         <div class="tr-h">
-          <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.total} प्रश्न</small></div>
+          <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.attempted}/${r.total} प्रश्न</small></div>
           <span class="tr-badge">${S.label}</span>
         </div>
         <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${accTxt}</b></div>${trkBar(r.accAtt ? r.acc : 0, S.color)}</div>
+        <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${r.prog}%</b></div>${trkBar(r.prog, TRK_PROG)}</div>
         <div class="tr-f"><span>${R.dot} Revision</span><b style="color:${R.color}">${revTxt}</b></div>
       </div>`;
     }
@@ -2766,15 +2744,15 @@
       const a = trkAggregate(rows);
       return `<div class="tr-card tr-sub" style="--sc:#6366f1" onclick="trkPickSub(${si})">
         <div class="tr-h">
-          <div class="tr-nm">${trkEsc(name)}<small>${a.n} chapters · ${a.total} प्रश्न</small></div>
+          <div class="tr-nm">${trkEsc(name)}<small>${a.n} chapters · ${a.attempted}/${a.total} प्रश्न</small></div>
           <span class="tr-go">›</span>
         </div>
         <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.accAtt ? a.acc + "%" : "—"}</b></div>${trkBar(a.accAtt ? a.acc : 0, "#10b981")}</div>
+        <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${a.prog}%</b></div>${trkBar(a.prog, TRK_PROG)}</div>
       </div>`;
     }
 
     function renderTracker() {
-      trkSeedLegacy();
       const subjects = Object.keys(quizData);
       const all = [];
       subjects.forEach((sub, si) => Object.keys(quizData[sub]).forEach(ch => all.push(trkChapter(si, sub, ch))));
@@ -2794,7 +2772,7 @@
             <circle cx="46" cy="46" r="40" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - A.acc / 100)).toFixed(1)}"/></svg>
             <b>${A.accAtt ? A.acc + "%" : "—"}</b><em>ACCURACY</em>
           </div>
-          <div class="cp-big"><small>${trkEsc(scopeName)} · Progress</small><b>${A.prog}%</b><span>${A.correct} / ${A.total}</span></div>
+          <div class="cp-big"><small>${trkEsc(scopeName)} · Progress</small><b>${A.prog}%</b><span>${A.attempted} / ${A.total}</span></div>
         </div>
         <div class="cp-stats">
           <div class="cp-stat"><b>${A.correct}</b><small>✅ Correct</small></div>
@@ -2833,9 +2811,11 @@
         return;
       }
 
+      const rv = x => x.revDays === null ? 1e9 : x.revDays;
+      const rk = x => TRK_ST[x.status].rank === 3 ? 9 : TRK_ST[x.status].rank;
       let rows = scope.filter(r => (trkStatus === "all" || r.status === trkStatus) && (trkRev === "all" || r.rev === trkRev));
-      if (trkSort === 1) rows.sort((x, y) => (TRK_ST[x.status].rank === 3 ? 9 : TRK_ST[x.status].rank) - (TRK_ST[y.status].rank === 3 ? 9 : TRK_ST[y.status].rank) || x.acc - y.acc);
-      else if (trkSort === 2) rows.sort((x, y) => (x.revDays === null ? 1e9 : x.revDays) === (y.revDays === null ? 1e9 : y.revDays) ? 0 : (y.revDays === null ? 1e9 : y.revDays) - (x.revDays === null ? 1e9 : x.revDays));
+      if (trkSort === 1) rows.sort((x, y) => rk(x) - rk(y) || x.acc - y.acc);
+      else if (trkSort === 2) rows.sort((x, y) => rv(y) - rv(x));
       lh.innerHTML = `<span>Chapter-wise · ${rows.length} chapters</span>
         <span class="tr-acts">${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
       list.innerHTML = rows.length ? rows.map(trkChapterCard).join("")
@@ -3088,12 +3068,12 @@
             if(opt === q.answer) {
               score++; rBox.innerHTML = "<span style='color:#10b981'>✅ सही जवाब!</span>";
               if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
-              questionResults[q.id] = true; questionTimes[q.id] = Date.now();
+              questionResults[q.id] = true;
             } else {
               rBox.innerHTML = `<span style='color:#e74c3c'>❌ गलत जवाब! सही उत्तर: ${q.answer}</span>`;
               wrongQuestions.push(q);
               if(!weakList.includes(q.id)) { weakList.push(q.id); }
-              questionResults[q.id] = false; questionTimes[q.id] = Date.now();
+              questionResults[q.id] = false;
             }
 
             if(!q.sub || !q.ch) findQuestionMeta(q);
@@ -3150,12 +3130,12 @@
               if(opt === q.answer) {
                 score++; rBox.innerHTML = "<span style='color:#10b981'>✅ सही जवाब!</span>";
                 if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
-                questionResults[q.id] = true; questionTimes[q.id] = Date.now();
+                questionResults[q.id] = true;
               } else {
                 rBox.innerHTML = `<span style='color:#e74c3c'>❌ गलत जवाब! सही उत्तर: ${q.answer}</span>`;
                 wrongQuestions.push(q);
                 if(!weakList.includes(q.id)) { weakList.push(q.id); }
-                questionResults[q.id] = false; questionTimes[q.id] = Date.now();
+                questionResults[q.id] = false;
               }
 
               if(!q.sub || !q.ch) findQuestionMeta(q);
@@ -3199,11 +3179,11 @@
       try {
         if(isCorrect) {
           if(isWeakMode) { weakList = weakList.filter(id => id !== q.id); }
-          questionResults[q.id] = true; questionTimes[q.id] = Date.now();
+          questionResults[q.id] = true;
         } else {
           wrongQuestions.push(q);
           if(!weakList.includes(q.id)) { weakList.push(q.id); }
-          questionResults[q.id] = false; questionTimes[q.id] = Date.now();
+          questionResults[q.id] = false;
         }
         if(!q.sub || !q.ch) findQuestionMeta(q);
         maybeUpdateRevisionForQuestion(q);
