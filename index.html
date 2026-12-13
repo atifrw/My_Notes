@@ -1407,6 +1407,10 @@
     .tr-pill { height: 32px; padding: 0 14px !important; border-radius: 999px; font: 600 12.5px 'Rubik', 'Noto Sans Devanagari', sans-serif !important; white-space: nowrap; color: #a21caf !important; background: var(--card-bg) !important; border: 1.5px solid rgba(192,38,211,.35) !important; box-shadow: 0 8px 16px -12px rgba(192,38,211,.7); }
     .tr-pill.clr { background: rgba(192,38,211,.1) !important; }
     .tr-pill:active { transform: scale(.95); }
+    .tr-card.tr-ch { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, box-shadow .2s, border-color .2s; }
+    .tr-card.tr-ch:active { transform: scale(.985); }
+    .tr-card.tr-ch.sel { border-color: #c026d3; box-shadow: 0 0 0 2px rgba(192,38,211,.3), 0 14px 26px -14px rgba(192,38,211,.85); }
+    .tr-card.tr-ch.sel .tr-no { background: linear-gradient(135deg, #be185d, #c026d3 58%, #6d28d9); font-size: 15px; }
     [data-theme="dark"] .tr-pill { color: #f0abfc !important; }
 
     /* subject + chapter cards */
@@ -2509,7 +2513,7 @@
     function toggleTracker() {
       const area = document.getElementById("trackerArea");
       if (area.style.display === "flex") { closeTopScreen(); return; }
-      trkSub = -1; trkStatus = "all"; trkRev = "all"; trkSort = 0;
+      trkSub = -1; trkStatus = "all"; trkRev = "all"; trkSort = 0; trkSel = new Set();
       area.style.animation = "";
       area.style.display = "flex";
       renderTracker();
@@ -2763,11 +2767,11 @@
     }
 
     function trkChapterCard(r, i) {
-      const S = TRK_ST[r.status], R = TRK_RV[r.rev];
+      const S = TRK_ST[r.status], R = TRK_RV[r.rev], on = trkSel.has(trkRowKey(r));
       const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : r.revDays === 1 ? "कल" : `${r.revDays} दिन पहले`;
-      return `<div class="tr-card" style="--sc:${S.color};--i:${Math.min(i, 8)}">
+      return `<div class="tr-card tr-ch${on ? " sel" : ""}" style="--sc:${S.color};--i:${Math.min(i, 8)}" onclick="trkToggleCh(${i})">
         <div class="tr-h">
-          <span class="tr-no">${r.no}</span>
+          <span class="tr-no">${on ? "✓" : r.no}</span>
           <div class="tr-nm">${trkEsc(r.chapter)}<small>${trkEsc(r.subject)} · ${r.attempted}/${r.total} प्रश्न</small></div>
           <span class="tr-badge">${S.label}</span>
         </div>
@@ -2859,15 +2863,26 @@
         const ok = x => x.status !== "na" && x.revDays !== null;
         rows.sort((x, y) => ok(x) && ok(y) ? y.revDays - x.revDays : ok(y) - ok(x));
       }
+      trkShownRows = rows;
+      const shownKeys = new Set(rows.map(trkRowKey));
+      trkSel = new Set([...trkSel].filter(k => shownKeys.has(k)));
       lh.innerHTML = `<span>Chapter-wise · ${rows.length} chapters</span>
-        <span class="tr-acts">${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
+        <span class="tr-acts">${trkSel.size ? `<button class="tr-pill clr" onclick="trkClearSel()">✕ ${trkSel.size} selected</button>` : ""}${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
       list.innerHTML = rows.length ? rows.map((x, i) => trkChapterCard(x, i)).join("")
         : `<div class="cp-empty"><div>🔍</div><p>इस फ़िल्टर में कोई चैप्टर नहीं है।</p></div>`;
-      trkPracticeRows = rows; trkUpdateFab();
+      trkPracticeRows = trkSel.size ? rows.filter(r => trkSel.has(trkRowKey(r))) : rows; trkUpdateFab();
     }
 
     // ---- Practice from the Revision Tracker: the chapters currently shown (subject / filters) ----
-    let trkPracticeRows = [];
+    let trkPracticeRows = [], trkShownRows = [], trkSel = new Set();
+    function trkRowKey(r) { return r.si + "\u0001" + r.chapter; }
+    function trkToggleCh(i) {
+      const r = trkShownRows[i]; if (!r) return;
+      const k = trkRowKey(r);
+      trkSel.has(k) ? trkSel.delete(k) : trkSel.add(k);
+      renderTracker();
+    }
+    function trkClearSel() { trkSel = new Set(); renderTracker(); }
     function trkQuestions() {
       const qs = [];
       trkPracticeRows.forEach(r => { const arr = quizData[r.subject] && quizData[r.subject][r.chapter]; if (arr) arr.forEach(q => qs.push(q)); });
@@ -2877,7 +2892,7 @@
       const fab = document.getElementById("trFab"); if (!fab) return;
       const n = trkQuestions().length, rs = readSession("trk");
       fab.innerHTML = (rs ? `<button class="trf-rs" onclick="resumeQuiz('trk')" aria-label="Resume Quiz" title="Resume Quiz">▶<small>${rs.currentIdx + 1}</small></button>` : "")
-        + `<button class="trf-go" ${n ? "" : "disabled"} onclick="trkStartPractice()" aria-label="Start Quiz" title="${n} questions"><i>🚀</i>Start</button>`;
+        + `<button class="trf-go" ${n ? "" : "disabled"} onclick="trkStartPractice()" aria-label="Start Quiz" title="${n} questions"><i>🚀</i>Start${trkSel.size ? " (" + trkSel.size + ")" : ""}</button>`;
     }
     function trkStartPractice() {
       const qs = trkQuestions();
@@ -2888,7 +2903,7 @@
       initQuizUI();
     }
 
-    function trkPickSub(i) { trkSub = i; renderTracker(); }
+    function trkPickSub(i) { trkSub = i; trkSel = new Set(); renderTracker(); }
     function trkSetStatus(k) { trkStatus = trkStatus === k ? "all" : k; renderTracker(); }
     function trkSetRev(k) { trkRev = trkRev === k ? "all" : k; renderTracker(); }
     function trkClear() { trkStatus = "all"; trkRev = "all"; renderTracker(); }
@@ -3879,7 +3894,7 @@
     Object.assign(window, {
       toggleProfileMenu, logoutUser, changeDisplayName, loginWithGoogle, loginWithEmail,
       forgotPassword, continueAsGuest, openGuestLock, closeGuestLock, unlockGuest, lgToggleEye, clearGuestAndLogin, toggleTheme, selectSubject, renderChapterList,
-      toggleAllChapters, toggleTracker, trkStartPractice, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
+      toggleAllChapters, toggleTracker, trkStartPractice, trkToggleCh, trkClearSel, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
       exportData, importData, menuBackup, menuRestore, saveVoiceSpeed, setOrderMode, readFullQuestion,
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
       clearExpFormatting, saveCustomExplanationFromEditor,
