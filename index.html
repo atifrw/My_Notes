@@ -1339,7 +1339,15 @@
     #trackerArea .cp-top { background: linear-gradient(180deg, color-mix(in srgb, #c026d3 9%, var(--card-bg)), var(--card-bg)); box-shadow: 0 12px 26px -22px rgba(192,38,211,.8); }
     #trackerArea .cp-logo { background: linear-gradient(135deg, #be185d, #c026d3 58%, #6d28d9); box-shadow: 0 8px 18px -8px rgba(192,38,211,.9), inset 0 1px 0 rgba(255,255,255,.4); }
     #trackerArea .cp-ttl b { background: linear-gradient(90deg, #be185d, #7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    #trackerArea .cp-scroll { padding-bottom: 40px; }
+    #trackerArea .cp-scroll { padding-bottom: 120px; }
+    #trFab { position: absolute; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+    #trFab > button { pointer-events: auto; border: 0; cursor: pointer; color: #fff; font-family: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .15s; }
+    #trFab > button:active { transform: scale(.93); }
+    #trFab .trf-go { height: 50px; padding: 0 20px 0 15px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; font: 700 15px 'Rubik', sans-serif; background: linear-gradient(135deg, #be185d, #c026d3 55%, #6d28d9); box-shadow: 0 14px 26px -10px rgba(192,38,211,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    #trFab .trf-go i { font-style: normal; font-size: 17px; }
+    #trFab .trf-go:disabled { opacity: .45; box-shadow: none; }
+    #trFab .trf-rs { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; padding: 0 0 0 2px; background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 0 0 3px rgba(124,58,237,.22), 0 12px 22px -8px rgba(79,70,229,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    #trFab .trf-rs small { position: absolute; top: -7px; right: -9px; min-width: 22px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; display: grid; place-items: center; font: 700 10.5px/1 'Rubik', sans-serif; color: #fff; background: #f59e0b; border: 2px solid var(--bg-color); }
     #trackerArea .cp-chips { margin-top: 18px; }
     #trackerArea .cp-chip { border-color: color-mix(in srgb, #c026d3 16%, var(--border-color)); }
     #trackerArea .cp-chip.on { border-color: transparent; background: linear-gradient(135deg, #be185d, #c026d3 55%, #6d28d9); box-shadow: 0 10px 20px -10px rgba(192,38,211,.95); }
@@ -1606,6 +1614,7 @@
             <div class="cp-lh" id="trLh"></div>
             <div class="cp-list" id="trList"></div>
           </div>
+          <div id="trFab"></div>
         </div>
 
         <div id="collectionArea" class="coll-page">
@@ -1899,6 +1908,13 @@
             wa.style.animation = "none";
             wa.style.display = "flex";
             renderWeakPage();
+          }
+          // Same for a quiz started from the Revision Tracker.
+          if (sessScope === "trk" && navStack[navStack.length - 1] === "tracker") {
+            const ta = document.getElementById("trackerArea");
+            ta.style.animation = "none";
+            ta.style.display = "flex";
+            renderTracker();
           }
           break;
         case "setup":
@@ -2321,7 +2337,7 @@
 
     // Two independent saved sessions per mode: "main" (normal practice) and "coll" (My Collections).
     let sessScope = "main";
-    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : scope === "saved" ? "saved_session" : scope === "weak" ? "weak_session" : "session"); }
+    function sessKey(scope) { return STORAGE_PREFIX + (scope === "coll" ? "coll_session" : scope === "saved" ? "saved_session" : scope === "weak" ? "weak_session" : scope === "trk" ? "trk_session" : "session"); }
     function readSession(scope) { try { return JSON.parse(localStorage.getItem(sessKey(scope))); } catch (e) { return null; } }
 
     function checkResumeStatus() {
@@ -2339,6 +2355,7 @@
       if (document.getElementById("collectionArea") && document.getElementById("collectionArea").style.display !== "none" && typeof renderCollectionPage === "function") { try { renderCollectionPage(); } catch (e) {} }
       if (document.getElementById("savedArea") && document.getElementById("savedArea").style.display !== "none" && typeof renderSavedPage === "function") { try { renderSavedPage(); } catch (e) {} }
       if (document.getElementById("weakArea") && document.getElementById("weakArea").style.display !== "none" && typeof renderWeakPage === "function") { try { renderWeakPage(); } catch (e) {} }
+      if (document.getElementById("trackerArea") && document.getElementById("trackerArea").style.display === "flex" && typeof renderTracker === "function") { try { renderTracker(); } catch (e) {} }
     }
 
     function saveCurrentSession() {
@@ -2353,12 +2370,12 @@
     function clearSession(scope) {
       scope = scope || sessScope;
       localStorage.removeItem(sessKey(scope));
-      if (scope === "coll" || scope === "saved" || scope === "weak") updateCollResume();
+      if (scope === "coll" || scope === "saved" || scope === "weak" || scope === "trk") updateCollResume();
       else document.getElementById("resumeBtn").style.display = "none";
     }
 
     function resumeQuiz(scope) {
-      sessScope = (scope === "coll" || scope === "saved" || scope === "weak") ? scope : "main";
+      sessScope = (scope === "coll" || scope === "saved" || scope === "weak" || scope === "trk") ? scope : "main";
       const session = readSession(sessScope);
       if (session) {
         if (session.idList) {
@@ -2822,12 +2839,14 @@
       if (!subjects.length) {
         lh.innerHTML = "";
         list.innerHTML = `<div class="cp-empty"><div>📊</div><p>अभी कोई डेटा लोड नहीं हुआ है।</p></div>`;
+        trkPracticeRows = []; trkUpdateFab();
         return;
       }
 
       if (trkSub < 0 && !filtering) {
         lh.innerHTML = `<span>Subject-wise · ${subjects.length} विषय</span>`;
         list.innerHTML = subjects.map((sub, si) => trkSubjectCard(si, sub, all.filter(r => r.si === si))).join("");
+        trkPracticeRows = scope; trkUpdateFab();
         return;
       }
 
@@ -2844,6 +2863,29 @@
         <span class="tr-acts">${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
       list.innerHTML = rows.length ? rows.map((x, i) => trkChapterCard(x, i)).join("")
         : `<div class="cp-empty"><div>🔍</div><p>इस फ़िल्टर में कोई चैप्टर नहीं है।</p></div>`;
+      trkPracticeRows = rows; trkUpdateFab();
+    }
+
+    // ---- Practice from the Revision Tracker: the chapters currently shown (subject / filters) ----
+    let trkPracticeRows = [];
+    function trkQuestions() {
+      const qs = [];
+      trkPracticeRows.forEach(r => { const arr = quizData[r.subject] && quizData[r.subject][r.chapter]; if (arr) arr.forEach(q => qs.push(q)); });
+      return qs;
+    }
+    function trkUpdateFab() {
+      const fab = document.getElementById("trFab"); if (!fab) return;
+      const n = trkQuestions().length, rs = readSession("trk");
+      fab.innerHTML = (rs ? `<button class="trf-rs" onclick="resumeQuiz('trk')" aria-label="Resume Quiz" title="Resume Quiz">▶<small>${rs.currentIdx + 1}</small></button>` : "")
+        + `<button class="trf-go" ${n ? "" : "disabled"} onclick="trkStartPractice()" aria-label="Start Quiz" title="${n} questions"><i>🚀</i>Start</button>`;
+    }
+    function trkStartPractice() {
+      const qs = trkQuestions();
+      if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
+      // isWeakMode: a wrong answer adds the question to Weak Areas, a correct answer removes it (same as the other pages)
+      sessScope = "trk"; clearSession(); isWeakMode = true;
+      selectedQuestions = orderQuestions(qs);
+      initQuizUI();
     }
 
     function trkPickSub(i) { trkSub = i; renderTracker(); }
@@ -2979,10 +3021,8 @@
       // Silently close any open overlay (tracker/collection) since the
       // quiz is about to fully cover the screen anyway — keeps navStack
       // accurate without a visible flash.
-      if (document.getElementById("trackerArea").style.display === "block") {
-        document.getElementById("trackerArea").style.display = "none";
-        navStack.pop();
-      }
+      // (The tracker, like the other pages, stays in navStack underneath the quiz and is only hidden.)
+      const trkWasOpen = document.getElementById("trackerArea").style.display === "flex";
       // Collections stays in navStack underneath the quiz (just hidden), so history and navStack
       // stay 1:1 and back from the quiz lands on My Collections again.
       // Keep My Collections visible while the history entry for the quiz is created (Chrome snapshots the page
@@ -2995,7 +3035,7 @@
       }
       const savedWasOpen = document.getElementById("savedArea").style.display === "flex";
       const weakWasOpen = document.getElementById("weakArea").style.display === "flex";
-      if (collWasOpen || savedWasOpen || weakWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") { document.getElementById("collectionArea").style.display = "none"; document.getElementById("savedArea").style.display = "none"; document.getElementById("weakArea").style.display = "none"; } }, 150);
+      if (collWasOpen || savedWasOpen || weakWasOpen || trkWasOpen) setTimeout(() => { if (navStack[navStack.length - 1] === "quiz") { document.getElementById("trackerArea").style.display = "none"; document.getElementById("collectionArea").style.display = "none"; document.getElementById("savedArea").style.display = "none"; document.getElementById("weakArea").style.display = "none"; } }, 150);
     }
 
     function renderLayout() {
@@ -3839,7 +3879,7 @@
     Object.assign(window, {
       toggleProfileMenu, logoutUser, changeDisplayName, loginWithGoogle, loginWithEmail,
       forgotPassword, continueAsGuest, openGuestLock, closeGuestLock, unlockGuest, lgToggleEye, clearGuestAndLogin, toggleTheme, selectSubject, renderChapterList,
-      toggleAllChapters, toggleTracker, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
+      toggleAllChapters, toggleTracker, trkStartPractice, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
       exportData, importData, menuBackup, menuRestore, saveVoiceSpeed, setOrderMode, readFullQuestion,
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
       clearExpFormatting, saveCustomExplanationFromEditor,
