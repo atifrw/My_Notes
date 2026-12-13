@@ -2867,22 +2867,39 @@
       const shownKeys = new Set(rows.map(trkRowKey));
       trkSel = new Set([...trkSel].filter(k => shownKeys.has(k)));
       lh.innerHTML = `<span>Chapter-wise · ${rows.length} chapters</span>
-        <span class="tr-acts">${trkSel.size ? `<button class="tr-pill clr" onclick="trkClearSel()">✕ ${trkSel.size} selected</button>` : ""}${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
+        <span class="tr-acts"><span id="trSelSlot">${trkSelPill()}</span>${filtering ? `<button class="tr-pill clr" onclick="trkClear()">✕ Clear</button>` : ""}<button class="tr-pill" onclick="trkCycleSort()">⇅ ${TRK_SORTS[trkSort]}</button></span>`;
       list.innerHTML = rows.length ? rows.map((x, i) => trkChapterCard(x, i)).join("")
         : `<div class="cp-empty"><div>🔍</div><p>इस फ़िल्टर में कोई चैप्टर नहीं है।</p></div>`;
-      trkPracticeRows = trkSel.size ? rows.filter(r => trkSel.has(trkRowKey(r))) : rows; trkUpdateFab();
+      trkRecalcPractice(); trkUpdateFab();
     }
 
     // ---- Practice from the Revision Tracker: the chapters currently shown (subject / filters) ----
     let trkPracticeRows = [], trkShownRows = [], trkSel = new Set();
     function trkRowKey(r) { return r.si + "\u0001" + r.chapter; }
+    function trkSelPill() { return trkSel.size ? `<button class="tr-pill clr" onclick="trkClearSel()">✕ ${trkSel.size} selected</button>` : ""; }
+    function trkRecalcPractice() { trkPracticeRows = trkSel.size ? trkShownRows.filter(r => trkSel.has(trkRowKey(r))) : trkShownRows; }
+    // Selecting a chapter only touches that card, the pill and the Start button (no full re-render / re-animation).
+    function trkMarkCard(card, r, on) {
+      if (!card) return;
+      card.classList.toggle("sel", on);
+      const no = card.querySelector(".tr-no"); if (no) no.textContent = on ? "✓" : r.no;
+    }
+    function trkAfterSel() {
+      const slot = document.getElementById("trSelSlot"); if (slot) slot.innerHTML = trkSelPill();
+      trkRecalcPractice(); trkUpdateFab();
+    }
     function trkToggleCh(i) {
       const r = trkShownRows[i]; if (!r) return;
-      const k = trkRowKey(r);
-      trkSel.has(k) ? trkSel.delete(k) : trkSel.add(k);
-      renderTracker();
+      const k = trkRowKey(r), on = !trkSel.has(k);
+      on ? trkSel.add(k) : trkSel.delete(k);
+      trkMarkCard(document.getElementById("trList").children[i], r, on);
+      trkAfterSel();
     }
-    function trkClearSel() { trkSel = new Set(); renderTracker(); }
+    function trkClearSel() {
+      trkSel = new Set();
+      [...document.getElementById("trList").children].forEach((c, i) => trkMarkCard(c, trkShownRows[i], false));
+      trkAfterSel();
+    }
     function trkQuestions() {
       const qs = [];
       trkPracticeRows.forEach(r => { const arr = quizData[r.subject] && quizData[r.subject][r.chapter]; if (arr) arr.forEach(q => qs.push(q)); });
