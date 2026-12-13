@@ -3280,10 +3280,12 @@
     function collEsc(t) { return String(t).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m])); }
 
     function renderCollectionPage() {
-      const all = collBuildRows();
-      const totalQ = all.reduce((n, r) => n + r.ids.length, 0);
-      const totalW = all.reduce((n, r) => n + r.wk.length, 0);
-      const subsCount = new Set(all.map(r => r.sub)).size;
+      const all0 = collBuildRows();
+      const all = all0;
+      const hv = (collSelectedSub !== "all" && all0.some(r => r.sub === collSelectedSub)) ? all0.filter(r => r.sub === collSelectedSub) : all0;
+      const totalQ = hv.reduce((n, r) => n + r.ids.length, 0);
+      const totalW = hv.reduce((n, r) => n + r.wk.length, 0);
+      const subsCount = new Set(hv.map(r => r.sub)).size;
       const strongPct = totalQ ? Math.round(((totalQ - totalW) / totalQ) * 100) : 0;
       document.getElementById("cpSub").textContent = totalQ + " saved questions";
 
@@ -3298,7 +3300,7 @@
         </div>
         <div class="cp-stats">
           <div class="cp-stat"><b>${subsCount}</b><small>Subjects</small></div>
-          <div class="cp-stat"><b>${all.length}</b><small>Chapters</small></div>
+          <div class="cp-stat"><b>${hv.length}</b><small>Chapters</small></div>
           <div class="cp-stat"><b>${totalW}</b><small>Weak 🎯</small></div>
         </div>`;
 
@@ -3429,9 +3431,10 @@
 
     function renderSavedPage() {
       const all = svBuildRows();
-      const totalQ = all.reduce((n, r) => n + r.ids.length, 0);
-      const totalW = all.reduce((n, r) => n + r.wk.length, 0);
-      const subsCount = new Set(all.map(r => r.sub)).size;
+      const hv = (svSelectedSub !== "all" && all.some(r => r.sub === svSelectedSub)) ? all.filter(r => r.sub === svSelectedSub) : all;
+      const totalQ = hv.reduce((n, r) => n + r.ids.length, 0);
+      const totalW = hv.reduce((n, r) => n + r.wk.length, 0);
+      const subsCount = new Set(hv.map(r => r.sub)).size;
       const strongPct = totalQ ? Math.round(((totalQ - totalW) / totalQ) * 100) : 0;
       document.getElementById("svSub").textContent = totalQ + " saved questions";
 
@@ -3446,7 +3449,7 @@
         </div>
         <div class="cp-stats">
           <div class="cp-stat"><b>${subsCount}</b><small>Subjects</small></div>
-          <div class="cp-stat"><b>${all.length}</b><small>Chapters</small></div>
+          <div class="cp-stat"><b>${hv.length}</b><small>Chapters</small></div>
           <div class="cp-stat"><b>${totalW}</b><small>Weak 🎯</small></div>
         </div>`;
 
@@ -3571,11 +3574,13 @@
 
     function renderWeakPage() {
       const all = wkBuildRows();
-      const totalW = all.reduce((n, r) => n + r.ids.length, 0);
-      const subsCount = new Set(all.map(r => r.sub)).size;
-      const attempted = Object.keys(questionResults || {}).length;
+      const hv = (wkSelectedSub !== "all" && all.some(r => r.sub === wkSelectedSub)) ? all.filter(r => r.sub === wkSelectedSub) : all;
+      const hvSub = hv === all ? null : wkSelectedSub;
+      const totalW = hv.reduce((n, r) => n + r.ids.length, 0);
+      const subsCount = new Set(hv.map(r => r.sub)).size;
+      const attempted = Object.keys(questionResults || {}).filter(id => !hvSub || id.indexOf(hvSub + "__") === 0).length;
       const masteryPct = attempted > totalW ? Math.round(((attempted - totalW) / attempted) * 100) : 0;
-      const topCh = all.slice().sort((a, b) => b.ids.length - a.ids.length)[0];
+      const topCh = hv.slice().sort((a, b) => b.ids.length - a.ids.length)[0];
       document.getElementById("wkSub").textContent = totalW + " questions need practice";
 
       const C = 2 * Math.PI * 38;
@@ -3584,13 +3589,13 @@
         <div class="cp-hr">
           <div class="cp-ring">
             <svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - masteryPct / 100)}"/></svg>
-            <b>${masteryPct}%</b><em>MASTERY</em>
+            <b>${masteryPct}%</b><em>STRONG</em>
           </div>
           <div class="cp-big"><small>Total Weak Areas</small><b>${totalW}</b><span>questions</span></div>
         </div>
         <div class="cp-stats">
           <div class="cp-stat"><b>${subsCount}</b><small>Subjects</small></div>
-          <div class="cp-stat"><b>${all.length}</b><small>Chapters</small></div>
+          <div class="cp-stat"><b>${hv.length}</b><small>Chapters</small></div>
           <div class="cp-stat"><b>${topCh ? topCh.ids.length : 0}</b><small>Top chapter 🔥</small></div>
         </div>`;
 
