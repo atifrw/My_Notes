@@ -460,6 +460,15 @@
     #qCount { display: flex !important; justify-content: flex-end; margin-bottom: 12px !important; }
     #qCount { font-size: 12.5px !important; font-weight: 600 !important; letter-spacing: .04em; color: #6366f1; }
     [data-theme="dark"] #qCount { color: #a5b4fc; }
+    #qCount { align-items: center; gap: 7px; }
+    .q-info { flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; display: inline-grid; place-items: center; font: italic 700 11.5px/1 Georgia, serif; color: #fff; cursor: pointer; background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 4px 10px -4px rgba(99,102,241,.9); -webkit-tap-highlight-color: transparent; touch-action: manipulation; letter-spacing: 0; }
+    .q-info:active { transform: scale(.88); }
+    #qInfoPop { position: fixed; z-index: 10060; min-width: 190px; max-width: min(300px, calc(100vw - 16px)); padding: 10px 14px; border-radius: 16px; background: var(--card-bg, #fff); color: var(--text-color, #1e293b); border: 1.5px solid rgba(99,102,241,.25); box-shadow: 0 18px 36px -14px rgba(79,70,229,.55); animation: qiIn .16s ease-out; }
+    #qInfoPop::before { content: ""; position: absolute; top: -6px; right: 12px; width: 11px; height: 11px; transform: rotate(45deg); background: var(--card-bg, #fff); border-left: 1.5px solid rgba(99,102,241,.25); border-top: 1.5px solid rgba(99,102,241,.25); }
+    #qInfoPop .qi-r { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 6px 0; font-size: 13px; }
+    #qInfoPop .qi-r + .qi-r { border-top: 1px dashed rgba(148,163,184,.4); }
+    #qInfoPop .qi-r span { opacity: .65; white-space: nowrap; } #qInfoPop .qi-r b { text-align: right; font-weight: 600; }
+    @keyframes qiIn { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
 
     .question-card { position: relative; padding: 20px 20px 20px 22px; border: 1px solid rgba(99,102,241,.14); border-left: 0; border-radius: 20px; margin-bottom: 18px;
       font-size: 20px; font-weight: 600; line-height: 1.55; overflow: hidden;
@@ -2285,6 +2294,30 @@
       order.forEach((m, i) => setTimeout(() => { fetchModeTexts(m).catch(() => {}); }, 400 + i * 1200));
     }
 
+
+    // "सवाल: 1 / 839" + a small info icon (subject, chapter and the question's number inside its chapter)
+    function setQCount() {
+      qInfoClose();
+      document.getElementById("qCount").innerHTML = `<span>सवाल: ${currentIdx + 1} / ${selectedQuestions.length}</span><button type="button" class="q-info" onclick="qInfoToggle(event)" aria-label="Question info">i</button>`;
+    }
+    function qInfoClose() { const o = document.getElementById("qInfoPop"); if (o) o.remove(); }
+    function qInfoToggle(ev) {
+      ev.stopPropagation();
+      if (document.getElementById("qInfoPop")) return qInfoClose();
+      const q = selectedQuestions[currentIdx]; if (!q) return;
+      const no = parseInt(String(q.id || "").split("__").pop(), 10);
+      const esc = t => String(t == null ? "—" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const pop = document.createElement("div");
+      pop.id = "qInfoPop";
+      pop.innerHTML = `<div class="qi-r"><span>विषय</span><b>${esc(q.sub)}</b></div><div class="qi-r"><span>अध्याय</span><b>${esc(q.ch)}</b></div><div class="qi-r"><span>प्रश्न नं.</span><b>${isNaN(no) ? "—" : no + 1}</b></div>`;
+      document.body.appendChild(pop);
+      const b = ev.currentTarget.getBoundingClientRect();
+      pop.style.top = (b.bottom + 8) + "px";
+      pop.style.right = Math.max(8, window.innerWidth - b.right - 4) + "px";
+      pop.style.setProperty("--ax", Math.min(pop.offsetWidth - 20, Math.max(14, b.left + b.width / 2 - pop.getBoundingClientRect().left)) + "px");
+    }
+    document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest("#qInfoPop")) qInfoClose(); });
+
     function finishDataLoad() {
       allQuestionsFlat = [];
       Object.keys(quizData).forEach(sub => {
@@ -3140,7 +3173,7 @@
       });
 
       document.getElementById("progressBar").style.width = (currentIdx / selectedQuestions.length) * 100 + "%";
-      document.getElementById("qCount").innerText = `सवाल: ${currentIdx + 1} / ${selectedQuestions.length}`;
+      setQCount();
       document.getElementById("questionBox").innerHTML = `${q.question}`;
       updateSpeakBtnUI();
       if(isAutoReadOn()) setTimeout(readFullQuestion, 500);
@@ -3204,7 +3237,7 @@
       });
 
       document.getElementById("progressBar").style.width = (currentIdx / selectedQuestions.length) * 100 + "%";
-      document.getElementById("qCount").innerText = `सवाल: ${currentIdx + 1} / ${selectedQuestions.length}`;
+      setQCount();
       document.getElementById("questionBox").innerHTML = `${q.question}`;
       updateSpeakBtnUI();
       if(isAutoReadOn()) setTimeout(readFullQuestion, 500);
@@ -3911,7 +3944,7 @@
     Object.assign(window, {
       toggleProfileMenu, logoutUser, changeDisplayName, loginWithGoogle, loginWithEmail,
       forgotPassword, continueAsGuest, openGuestLock, closeGuestLock, unlockGuest, lgToggleEye, clearGuestAndLogin, toggleTheme, selectSubject, renderChapterList,
-      toggleAllChapters, toggleTracker, trkStartPractice, trkToggleCh, trkClearSel, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
+      toggleAllChapters, qInfoToggle, toggleTracker, trkStartPractice, trkToggleCh, trkClearSel, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
       exportData, importData, menuBackup, menuRestore, saveVoiceSpeed, setOrderMode, readFullQuestion,
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
       clearExpFormatting, saveCustomExplanationFromEditor,
