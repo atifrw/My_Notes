@@ -2663,7 +2663,7 @@
       if (!ov) return;
       if (vv) {
         ov.style.setProperty("--exp-vh", vv.height + "px"); ov.style.setProperty("--exp-vt", vv.offsetTop + "px");
-        ov.classList.toggle("exp-kb", vv.height < window.innerHeight * 0.85);   // keyboard is open -> let the text area shrink
+        ov.classList.toggle("exp-kb", vv.height < 560);   // only on a really short visible area (tiny phone + keyboard) let the text area shrink
       }
     }
     if (window.visualViewport) {
