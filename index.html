@@ -3379,8 +3379,6 @@
         const local = JSON.parse(localStorage.getItem(lsKey) || "{}");
         const oldKeys = Object.keys(local).filter(k => k.indexOf("i_") !== 0 && byText[k]);
         if (oldKeys.length) {
-          // one-time safety snapshot of the data before it is moved
-          if (!localStorage.getItem(lsKey + "_before_id_migration")) localStorage.setItem(lsKey + "_before_id_migration", JSON.stringify(local));
           oldKeys.forEach(k => {
             byText[k].forEach(q => { const nk = expKeyFor(q); if (local[nk] === undefined) local[nk] = local[k]; });
             delete local[k];                       // moved, so the old key is removed
