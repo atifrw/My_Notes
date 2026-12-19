@@ -740,6 +740,14 @@
     [data-theme="dark"] .exp-tile.on { color: #c7d2fe; }
     .exp-tile.rm { grid-column: 1 / -1; text-align: center; color: #ef4444; }
     .exp-tile em { display: block; font-style: normal; font-weight: 500; opacity: .75; font-size: 12px; white-space: nowrap; }
+    .exp-grp .exp-tool-btn.exp-caret { min-width: 22px; padding: 0 3px; margin-left: -4px; }
+    .exp-grp .exp-tool-btn.exp-caret .exp-car { font-size: 11px; opacity: .8; }
+    .exp-editable ul > li::marker, .explanation-box ul > li::marker { font-size: 1.55em; line-height: 1; }
+    .exp-tile .bl { font-size: 17px; line-height: 1.2; }
+    .exp-img-wrap { min-height: 50px; align-items: center; }
+    .exp-img-wrap > span { flex: none; display: inline-flex; align-items: center; font-size: 18px; line-height: 1; }
+    .exp-img-wrap input[type="text"] { height: 46px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; line-height: 46px !important; width: auto !important; align-self: center; }
+    .exp-img-wrap input[type="text"]::placeholder { line-height: 46px; }
     .exp-sw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .exp-sw button { width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(148,163,184,.4); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s; }
     .exp-sw button:active { transform: scale(.86); }
@@ -1764,7 +1772,8 @@
             <button type="button" id="expSizeLargeBtn" class="exp-tool-btn" title="Large" aria-label="Large" onmousedown="event.preventDefault()" onclick="applyExpFontSize('large')">A+</button>
           </div>
           <div class="exp-grp">
-            <button type="button" id="expListBtn" class="exp-tool-btn exp-wide" title="List" aria-label="List" onmousedown="event.preventDefault()" onclick="expTogglePop('list')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg><i class="exp-car">▾</i></button>
+            <button type="button" id="expListBtn" class="exp-tool-btn" title="List" aria-label="List" onmousedown="event.preventDefault()" onclick="expApplyLastList()"><span id="expListIc"></span></button>
+            <button type="button" id="expListMenuBtn" class="exp-tool-btn exp-caret" title="List styles" aria-label="List styles" onmousedown="event.preventDefault()" onclick="expTogglePop('list')"><i class="exp-car">▾</i></button>
             <button type="button" class="exp-tool-btn" title="Outdent" aria-label="Outdent" onmousedown="event.preventDefault()" onclick="applyExpFormat('outdent')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button>
             <button type="button" class="exp-tool-btn" title="Indent" aria-label="Indent" onmousedown="event.preventDefault()" onclick="applyExpFormat('indent')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button>
           </div>
@@ -2618,13 +2627,13 @@
 
     function openExplanationEditor() {
       const q = selectedQuestions[currentIdx];
-      const current = q.customExplanation || q.explanation || "";
+      const current = getFinalExp(q) || "";
       const area = document.getElementById("expEditableArea");
       area.innerHTML = normalizeExpHtmlForEditing(current);
       expEditorOriginalHTML = area.innerHTML;
       const imgInput = document.getElementById("expImageUrlInput");
       if(imgInput) imgInput.value = q.image || "";
-      expClosePop(); expSavedRange = null;
+      expClosePop(); expSavedRange = null; expSyncListIcon();
       document.getElementById("expEditorOverlay").style.display = "flex";
       pushScreen("expEditor");
       setTimeout(() => {
@@ -2668,6 +2677,7 @@
         if (boldBtn) boldBtn.classList.toggle("exp-active", document.queryCommandState("bold"));
         if (underlineBtn) underlineBtn.classList.toggle("exp-active", document.queryCommandState("underline"));
         if (listBtn) listBtn.classList.toggle("exp-active", !!expClosest("ul,ol"));
+        expSyncListIcon();
 
         const area = document.getElementById("expEditableArea");
         let currentSize = null;
@@ -2682,7 +2692,8 @@
         }
         const sizeMap = { "17px": smallBtn, "19px": normalBtn, "22px": largeBtn };
         [smallBtn, normalBtn, largeBtn].forEach(b => b && b.classList.remove("exp-active"));
-        if (currentSize && sizeMap[currentSize]) sizeMap[currentSize].classList.add("exp-active");
+        // no explicit size set -> the default size "A" is the active one
+        (currentSize && sizeMap[currentSize] ? sizeMap[currentSize] : normalBtn).classList.add("exp-active");
       } catch(e) { /* ignore in unsupported browsers */ }
     }
 
@@ -2766,11 +2777,11 @@
       if (expPopKind === kind) return expClosePop();
       expClosePop();
       const pop = document.getElementById("expPop"), card = document.getElementById("expCard");
-      const btn = document.getElementById({ list: "expListBtn", color: "expColorBtn", hi: "expHiBtn" }[kind]);
+      const btn = document.getElementById({ list: "expListMenuBtn", color: "expColorBtn", hi: "expHiBtn" }[kind]);
       const curList = expClosest("ul,ol"), curType = curList ? (curList.style.listStyleType || (curList.tagName === "UL" ? "disc" : "decimal")) : "";
       const tile = (key, a, b) => `<button type="button" class="exp-tile${curType === key ? " on" : ""}" onmousedown="event.preventDefault()" onclick="expPickList('${key}')">${a}<em>${b}</em></button>`;
       if (kind === "list") {
-        pop.innerHTML = `<h5>Bullets</h5><div class="exp-tiles">${tile("disc", "• ●", "Disc")}${tile("circle", "○ ○", "Circle")}${tile("square", "■ ■", "Square")}</div>
+        pop.innerHTML = `<h5>Bullets</h5><div class="exp-tiles">${tile("disc", "<span class=\"bl\">• ●</span>", "Disc")}${tile("circle", "<span class=\"bl\">○ ○</span>", "Circle")}${tile("square", "<span class=\"bl\">■ ■</span>", "Square")}</div>
           <h5>Numbered</h5><div class="exp-tiles">${tile("decimal", "1. 2.", "1, 2, 3")}${tile("lower-alpha", "a. b.", "a, b, c")}${tile("upper-alpha", "A. B.", "A, B, C")}${tile("lower-roman", "i. ii.", "i, ii, iii")}${tile("upper-roman", "I. II.", "I, II, III")}</div>
           ${curList ? `<div class="exp-tiles" style="margin-top:10px"><button type="button" class="exp-tile rm" onmousedown="event.preventDefault()" onclick="expPickList('none')">✕ सूची हटाएँ</button></div>` : ""}`;
       } else if (kind === "color") {
@@ -2788,7 +2799,22 @@
       const w = pop.offsetWidth;
       pop.style.left = Math.max(8, Math.min(br.left - cr.left, cr.width - w - 8)) + "px";
     }
-    function expPickList(key) {
+    // last chosen list style: the main list button applies it directly, the ▾ button opens the style menu
+    let expLastList = "disc";
+    try { const v = localStorage.getItem("exp_last_list"); if (v && EXP_LISTS[v]) expLastList = v; } catch(e) {}
+    const EXP_LIST_ICON = {
+      ul: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor"/><circle cx="4.5" cy="18" r="1.6" fill="currentColor"/></svg>',
+      ol: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><text x="1" y="8.6" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">1</text><text x="1" y="14.6" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">2</text><text x="1" y="20.6" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">3</text></svg>'
+    };
+    function expSyncListIcon() { const e = document.getElementById("expListIc"); if (e) e.innerHTML = EXP_LIST_ICON[EXP_LISTS[expLastList][0]]; }
+    function expApplyLastList() {
+      expFocus(); expClosePop();
+      const cur = expClosest("ul,ol");
+      // already in that kind of list -> toggle it off (like Docs), otherwise apply the last chosen style
+      if (cur && cur.tagName.toLowerCase() === EXP_LISTS[expLastList][0]) expPickList("none", true);
+      else expPickList(expLastList, true);
+    }
+    function expPickList(key, keepLast) {
       expFocus();
       try {
         document.execCommand("styleWithCSS", false, true);
@@ -2797,6 +2823,7 @@
           if (cur) document.execCommand(cur.tagName === "UL" ? "insertUnorderedList" : "insertOrderedList");
         } else {
           const [tag, type] = EXP_LISTS[key];
+          expLastList = key; try { localStorage.setItem("exp_last_list", key); } catch(e) {} expSyncListIcon();
           if (!cur || cur.tagName.toLowerCase() !== tag) document.execCommand(tag === "ul" ? "insertUnorderedList" : "insertOrderedList");
           const el = expClosest("ul,ol");
           if (el) el.style.listStyleType = type;
@@ -2837,10 +2864,10 @@
 
     function saveCustomExplanationFromEditor() {
       const area = document.getElementById("expEditableArea");
-      const html = area.innerHTML.trim();
+      let html = area.innerHTML.trim();
+      if (!area.innerText.replace(/[\u200b\s]/g, "") && !area.querySelector("img,li")) html = ""; // nothing typed -> explanation removed
       const imgInput = document.getElementById("expImageUrlInput");
       const imgUrl = imgInput ? imgInput.value.trim() : "";
-      if ((!html || html === "<br>") && !imgUrl) return alert("कृपया पहले कुछ व्याख्या लिखें!");
 
       const q = selectedQuestions[currentIdx];
       const qKey = getSafeQuestionKey(q.question);
@@ -2850,7 +2877,7 @@
       localStorage.setItem(STORAGE_PREFIX + "custom_explanations", JSON.stringify(localExps));
 
       q.customExplanation = html;
-      if (imgUrl) q.image = imgUrl;
+      q.image = imgUrl;
 
       if(!isGuest) {
         const user = auth.currentUser;
@@ -3281,8 +3308,11 @@
       return btoa(unescape(encodeURIComponent(qText))).replace(/[/=+]/g, '_');
     }
 
+    // A saved (even empty) custom explanation always wins over the one in the JSON; an empty one means 'removed'.
+    function getFinalExp(q) { return typeof q.customExplanation === "string" ? q.customExplanation : q.explanation; }
+
     function buildExplanationHTML(q) {
-      const finalText = q.customExplanation || q.explanation;
+      const finalText = getFinalExp(q);
       let inner = "";
       if(finalText) inner += `<div>${finalText}</div>`;
       else inner += `<div style="color: #888; font-style: italic; font-size: 14px;">इस सवाल की कोई व्याख्या नहीं है। नोट्स जोड़ने के लिए Edit पर क्लिक करें।</div>`;
@@ -4035,7 +4065,7 @@
       const list = document.getElementById("reviewList"); list.innerHTML = "";
       wrongQuestions.forEach(q => {
         let content = `<div class="list-item"><span class="list-q">${q.question}</span>`;
-        const finalExp = q.customExplanation || q.explanation;
+        const finalExp = getFinalExp(q);
         if(finalExp) content += `<div class="list-e">${finalExp}</div>`;
         if(q.image) content += `<img src="${q.image}" class="exp-img" style="max-height:100px; width:auto; cursor:pointer;" onclick="openFullImg('${q.image}')">`;
         content += `</div>`;
@@ -4056,7 +4086,7 @@
       list.innerHTML = ""; printBody.innerHTML = "";
       const savedQs = resolveQuestionsByIds(savedList);
       savedQs.forEach((q, i) => {
-        const finalExp = q.customExplanation || q.explanation;
+        const finalExp = getFinalExp(q);
         let content = `<div class="list-item"><span class="list-q">${i+1}. ${q.question}</span>`;
         if(finalExp) content += `<div class="list-e">${finalExp}</div>`;
         if(q.image) content += `<img src="${q.image}" class="exp-img" style="max-height:80px; width:auto;" onclick="openFullImg('${q.image}')">`;
@@ -4106,7 +4136,7 @@
       toggleAllChapters, qInfoToggle, toggleTracker, trkStartPractice, trkToggleCh, trkClearSel, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
       exportData, importData, menuBackup, menuRestore, saveVoiceSpeed, setOrderMode, readFullQuestion,
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
-      expTogglePop, expPickList, expPickColor, expPickHi, saveCustomExplanationFromEditor,
+      expTogglePop, expApplyLastList, expPickList, expPickColor, expPickHi, saveCustomExplanationFromEditor,
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
