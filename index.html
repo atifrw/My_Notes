@@ -708,7 +708,16 @@
     .exp-hd h3 { margin: 0; font-size: 16.5px; line-height: 1.25; background: linear-gradient(90deg, #4f46e5, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     .exp-hd small { display: block; font-size: 11.5px; opacity: .6; margin-top: 1px; }
     .exp-editor-close { border-radius: 50%; width: 36px; height: 36px; }
-    .exp-editable { padding: 18px 20px; font-size: 19px; line-height: 1.75; }
+    .exp-editable { padding: 18px 20px; font-size: 19px; line-height: 1.75; min-height: 120px; max-height: none; flex: 1 1 auto; }
+    /* selected text keeps its own colour */
+    .exp-editable ::selection, .exp-editable::selection { color: inherit; background: rgba(99,102,241,.28); }
+    /* editor sits inside the visible area (above the keyboard) and opens smoothly */
+    .exp-editor-overlay { height: var(--exp-vh, 100%); top: var(--exp-vt, 0px); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .exp-editor-overlay.exp-open { animation: expOverlayIn .22s ease-out both; }
+    .exp-editor-overlay.exp-open .exp-editor-card { animation: expCardIn .28s cubic-bezier(.2,.8,.2,1) both; }
+    .exp-editor-card { max-height: 100%; will-change: transform, opacity; }
+    @keyframes expOverlayIn { from { background-color: rgba(15,23,42,0); } to { background-color: rgba(15,23,42,.55); } }
+    @keyframes expCardIn { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
     .exp-editable ul, .exp-editable ol, .explanation-box ul, .explanation-box ol { margin: 6px 0; padding-left: 28px; }
     .exp-editable li, .explanation-box li { margin: 3px 0; }
     .exp-img-add-row { padding: 8px 14px 10px; }
@@ -2634,13 +2643,28 @@
       const imgInput = document.getElementById("expImageUrlInput");
       if(imgInput) imgInput.value = q.image || "";
       expClosePop(); expSavedRange = null; expSyncListIcon();
-      document.getElementById("expEditorOverlay").style.display = "flex";
+      const ov = document.getElementById("expEditorOverlay");
+      expFitViewport();
+      ov.classList.remove("exp-open"); void ov.offsetWidth;
+      ov.style.display = "flex"; ov.classList.add("exp-open");
       pushScreen("expEditor");
+      // focus (keyboard) only after the opening animation, so nothing jumps while it plays
       setTimeout(() => {
-        area.focus();
+        area.focus({ preventScroll: true });
         moveExpCursorToEnd(area);
         updateExpToolbarState();
-      }, 50);
+      }, 320);
+    }
+
+    // keep the editor (toolbar + Save) inside the part of the screen the keyboard leaves free
+    function expFitViewport() {
+      const ov = document.getElementById("expEditorOverlay"), vv = window.visualViewport;
+      if (!ov) return;
+      if (vv) { ov.style.setProperty("--exp-vh", vv.height + "px"); ov.style.setProperty("--exp-vt", vv.offsetTop + "px"); }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", expFitViewport);
+      window.visualViewport.addEventListener("scroll", expFitViewport);
     }
 
     function normalizeExpHtmlForEditing(html) {
@@ -2842,6 +2866,16 @@
       } catch(e) { console.warn(e); }
       expClosePop(); updateExpToolbarState();
     }
+    // Android Chrome keeps painting a selection with its old colours until the selection changes,
+    // so after a colour/highlight change re-create the selection to make it repaint straight away.
+    function expRepaintSelection() {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+      const area = document.getElementById("expEditableArea");
+      const r = sel.getRangeAt(0).cloneRange();
+      const redo = () => { if (!area.contains(r.commonAncestorContainer)) return; sel.removeAllRanges(); sel.addRange(r); expSavedRange = r.cloneRange(); };
+      redo(); requestAnimationFrame(() => { redo(); area.style.opacity = "0.999"; requestAnimationFrame(() => { area.style.opacity = ""; }); });
+    }
     function expPickColor(c) {
       const area = document.getElementById("expEditableArea");
       const sel = expFocus();
@@ -2861,7 +2895,7 @@
           document.getElementById("expColorBar").style.setProperty("--bar", c);
         }
       } catch(e) { console.warn(e); }
-      expClosePop(); updateExpToolbarState();
+      expClosePop(); expRepaintSelection(); updateExpToolbarState();
     }
     function expPickHi(c) {
       expFocus();
@@ -2870,7 +2904,7 @@
         document.execCommand("hiliteColor", false, c === "none" ? "transparent" : c);
         if (c !== "none") document.getElementById("expHiBar").style.setProperty("--bar", c);
       } catch(e) { console.warn(e); }
-      expClosePop(); updateExpToolbarState();
+      expClosePop(); expRepaintSelection(); updateExpToolbarState();
     }
 
     function saveCustomExplanationFromEditor() {
