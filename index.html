@@ -708,7 +708,7 @@
     .exp-hd h3 { margin: 0; font-size: 16.5px; line-height: 1.25; background: linear-gradient(90deg, #4f46e5, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     .exp-hd small { display: block; font-size: 11.5px; opacity: .6; margin-top: 1px; }
     .exp-editor-close { border-radius: 50%; width: 36px; height: 36px; }
-    .exp-editable { padding: 18px 20px; font-size: 17px; line-height: 1.75; }
+    .exp-editable { padding: 18px 20px; font-size: 16px; line-height: 1.75; }
     .exp-editable ul, .exp-editable ol, .explanation-box ul, .explanation-box ol { margin: 6px 0; padding-left: 28px; }
     .exp-editable li, .explanation-box li { margin: 3px 0; }
     .exp-img-add-row { padding: 8px 14px 10px; }
@@ -2690,7 +2690,7 @@
             node = node.parentElement;
           }
         }
-        const sizeMap = { "17px": smallBtn, "19px": normalBtn, "22px": largeBtn };
+        const sizeMap = { "14px": smallBtn, "16px": normalBtn, "20px": largeBtn, "17px": smallBtn, "19px": normalBtn, "22px": largeBtn };
         [smallBtn, normalBtn, largeBtn].forEach(b => b && b.classList.remove("exp-active"));
         // no explicit size set -> the default size "A" is the active one
         (currentSize && sizeMap[currentSize] ? sizeMap[currentSize] : normalBtn).classList.add("exp-active");
@@ -2722,21 +2722,27 @@
       updateExpToolbarState();
     }
 
+    // Sizes are plain px values: A = the normal text size of the editor and of the explanation box (16px).
+    const EXP_SIZES = { small: "14px", normal: "16px", large: "20px" };
+    function expReselect(el) {
+      const sel = window.getSelection(), r = document.createRange();
+      r.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(r);
+      expSavedRange = r.cloneRange();
+    }
     function applyExpFontSize(size) {
       expClosePop();
       const area = document.getElementById("expEditableArea");
       const sel = expFocus();
-      const map = { small: "17px", normal: "19px", large: "22px" };
       if (!sel || sel.rangeCount === 0) return;
+      const px = EXP_SIZES[size];
       const range = sel.getRangeAt(0);
 
       if (sel.isCollapsed) {
         const span = document.createElement("span");
-        span.style.fontSize = map[size];
+        span.style.fontSize = px;
         const placeholder = document.createTextNode("\u200b");
         span.appendChild(placeholder);
         range.insertNode(span);
-
         const newRange = document.createRange();
         newRange.setStart(placeholder, placeholder.length);
         newRange.collapse(true);
@@ -2746,16 +2752,21 @@
         return;
       }
 
-      const span = document.createElement("span");
-      span.style.fontSize = map[size];
-      try {
-        range.surroundContents(span);
-      } catch(e) {
-        const content = range.extractContents();
-        span.appendChild(content);
-        range.insertNode(span);
+      // The selection is exactly one size-span (e.g. A- then A+ again): just change its size.
+      let anc = range.commonAncestorContainer; if (anc.nodeType === 3) anc = anc.parentElement;
+      const own = anc && anc.closest ? anc.closest("span") : null;
+      if (own && area.contains(own) && own.style.fontSize && own.textContent === range.toString()) {
+        own.style.fontSize = px; expReselect(own); updateExpToolbarState(); return;
       }
-      sel.removeAllRanges();
+
+      const frag = range.extractContents();
+      frag.querySelectorAll("[style]").forEach(el => { el.style.removeProperty("font-size"); if (!el.getAttribute("style")) el.removeAttribute("style"); });
+      frag.querySelectorAll("span:not([style]):not([class])").forEach(el => el.replaceWith(...el.childNodes));
+      const span = document.createElement("span");
+      span.style.fontSize = px;
+      span.appendChild(frag);
+      range.insertNode(span);
+      expReselect(span);   // keep the text selected so the size can be changed again
       updateExpToolbarState();
     }
 
@@ -3309,7 +3320,11 @@
     }
 
     // A saved (even empty) custom explanation always wins over the one in the JSON; an empty one means 'removed'.
-    function getFinalExp(q) { return typeof q.customExplanation === "string" ? q.customExplanation : q.explanation; }
+    function getFinalExp(q) {
+      if (typeof q.customExplanation !== "string") return q.explanation;
+      // notes saved with the older size buttons (17/19/22px) -> the current ones (14/16/20px)
+      return q.customExplanation.replace(/font-size:\s*(17|19|22)px/g, (m, n) => "font-size: " + ({ 17: 14, 19: 16, 22: 20 })[n] + "px");
+    }
 
     function buildExplanationHTML(q) {
       const finalText = getFinalExp(q);
