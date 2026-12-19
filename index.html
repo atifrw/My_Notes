@@ -2477,7 +2477,11 @@
       if (document.getElementById("trackerArea") && document.getElementById("trackerArea").style.display === "flex" && typeof renderTracker === "function") { try { renderTracker(); } catch (e) {} }
     }
 
+    // A new quiz only replaces the saved "Resume" once the user has moved on to question 2.
+    // Backing out from question 1 therefore keeps the older Resume untouched.
+    let sessionCommitted = false;
     function saveCurrentSession() {
+      if (!sessionCommitted) { if (currentIdx < 1) return; sessionCommitted = true; }
       const idList = selectedQuestions.map(q => q.id);
       localStorage.setItem(sessKey(sessScope), JSON.stringify({
         idList, currentIdx, score, questionsAttempted, currentSub, currentCh, isWeakMode, stopwatchSeconds,
@@ -2496,6 +2500,7 @@
     function resumeQuiz(scope) {
       sessScope = (scope === "coll" || scope === "saved" || scope === "weak" || scope === "trk") ? scope : "main";
       const session = readSession(sessScope);
+      sessionCommitted = true;
       if (session) {
         if (session.idList) {
           selectedQuestions = resolveQuestionsByIds(session.idList);
@@ -3186,7 +3191,7 @@
       const qs = trkQuestions();
       if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
       // isWeakMode: a wrong answer adds the question to Weak Areas, a correct answer removes it (same as the other pages)
-      sessScope = "trk"; clearSession(); isWeakMode = true;
+      sessScope = "trk"; sessionCommitted = false; isWeakMode = true;
       selectedQuestions = orderQuestions(qs);
       initQuizUI();
     }
@@ -3271,7 +3276,7 @@
     }
 
     function startQuiz() {
-      sessScope = "main"; clearSession(); isWeakMode = false;
+      sessScope = "main"; sessionCommitted = false; isWeakMode = false;
       currentSub = selectedSubject;
 
       let allTempQ = [];
@@ -3732,7 +3737,7 @@
       ids = Array.from(new Set(ids));
       const qs = resolveQuestionsByIds(ids);
       if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
-      sessScope = "coll"; clearSession(); isWeakMode = !!weakOnly;
+      sessScope = "coll"; sessionCommitted = false; isWeakMode = !!weakOnly;
       selectedQuestions = orderQuestions(qs);
       initQuizUI();
     }
@@ -3879,13 +3884,13 @@
       ids = Array.from(new Set(ids));
       const qs = resolveQuestionsByIds(ids);
       if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
-      sessScope = "saved"; clearSession(); isWeakMode = !!weakOnly;
+      sessScope = "saved"; sessionCommitted = false; isWeakMode = !!weakOnly;
       selectedQuestions = orderQuestions(qs);
       initQuizUI();
     }
 
     function startSavedPractice() {
-      sessScope = "main"; clearSession(); isWeakMode = false;
+      sessScope = "main"; sessionCommitted = false; isWeakMode = false;
       selectedQuestions = orderQuestions(resolveQuestionsByIds(savedList));
       if(selectedQuestions.length === 0) return alert("कोई सवाल नहीं मिला!");
       initQuizUI();
@@ -4016,7 +4021,7 @@
       ids = Array.from(new Set(ids));
       const qs = resolveQuestionsByIds(ids);
       if (qs.length === 0) return alert("कोई सवाल नहीं मिला!");
-      sessScope = "weak"; clearSession(); isWeakMode = true;
+      sessScope = "weak"; sessionCommitted = false; isWeakMode = true;
       selectedQuestions = orderQuestions(qs);
       initQuizUI();
     }
@@ -4027,7 +4032,7 @@
     }
 
     function startWeakAreasQuiz() {
-      sessScope = "main"; clearSession(); isWeakMode = true;
+      sessScope = "main"; sessionCommitted = false; isWeakMode = true;
       selectedQuestions = orderQuestions(resolveQuestionsByIds(weakList));
       if(selectedQuestions.length === 0) return alert("कोई सवाल नहीं मिला!");
       initQuizUI();
@@ -4065,7 +4070,7 @@
     }
 
     function showFinalResult() {
-      clearSession(); clearInterval(timerInterval);
+      if (sessionCommitted) clearSession(); clearInterval(timerInterval);
       if(autoNextTimer) clearTimeout(autoNextTimer);
       window.speechSynthesis.cancel();
 
