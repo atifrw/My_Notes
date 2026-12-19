@@ -698,6 +698,52 @@
     .exp-img { width: 100%; max-width: 100%; border-radius: 8px; margin-top: 10px; cursor: zoom-in; border: 1px solid var(--border-color); }
     #imageModal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); text-align: center; }
     #fullImage { max-width: 95%; max-height: 90%; margin-top: 50px; border-radius: 5px; }
+
+    /* --- Premium explanation editor --- */
+    .exp-editor-overlay { background: rgba(15,23,42,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    .exp-editor-card { position: relative; border-radius: 24px; border: 1px solid rgba(99,102,241,.2); box-shadow: 0 30px 70px -20px rgba(49,46,129,.55); }
+    .exp-editor-header { padding: 14px 16px; background: linear-gradient(135deg, rgba(99,102,241,.13), rgba(192,132,252,.1)); }
+    .exp-hd { display: flex; align-items: center; gap: 12px; }
+    .exp-hd-ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; font-size: 20px; background: linear-gradient(135deg, #6366f1, #a855f7); box-shadow: 0 10px 18px -10px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.4); }
+    .exp-hd h3 { margin: 0; font-size: 16.5px; line-height: 1.25; background: linear-gradient(90deg, #4f46e5, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .exp-hd small { display: block; font-size: 11.5px; opacity: .6; margin-top: 1px; }
+    .exp-editor-close { border-radius: 50%; width: 36px; height: 36px; }
+    .exp-editable { padding: 18px 20px; font-size: 17px; line-height: 1.75; }
+    .exp-editable ul, .exp-editable ol, .explanation-box ul, .explanation-box ol { margin: 6px 0; padding-left: 28px; }
+    .exp-editable li, .explanation-box li { margin: 3px 0; }
+    .exp-img-add-row { padding: 8px 14px 10px; }
+    .exp-img-wrap { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 14px; background: var(--btn-bg); border: 1.5px solid var(--border-color); transition: border-color .2s, box-shadow .2s; }
+    .exp-img-wrap:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+    .exp-img-wrap input[type="text"] { flex: 1; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none; padding: 11px 0; font-size: 13.5px; color: var(--text-color); }
+    .exp-bottom-bar { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; background: var(--bg-color); }
+    .exp-toolbar-bottom { gap: 8px; align-items: center; flex-wrap: wrap; overflow: visible; padding: 2px 0; }
+    .exp-bottom-bar { align-items: flex-end; }
+    .exp-grp { display: flex; flex: none; gap: 2px; padding: 3px; border-radius: 15px; background: var(--card-bg); border: 1.5px solid var(--border-color); box-shadow: 0 6px 14px -12px rgba(79,70,229,.6); }
+    .exp-grp .exp-tool-btn { border: 0; background: transparent; border-radius: 12px; min-width: 38px; height: 36px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; color: var(--text-color); font-size: 14px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .exp-grp .exp-tool-btn:active { transform: scale(.92); }
+    .exp-grp .exp-tool-btn.exp-active, .exp-grp .exp-tool-btn.exp-open { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; box-shadow: 0 6px 12px -7px rgba(99,102,241,.95); }
+    .exp-car { font-style: normal; font-size: 10px; opacity: .7; }
+    .exp-cl { position: relative; display: inline-grid; place-items: center; }
+    .exp-cl b { font-size: 16px; line-height: 1; }
+    .exp-cl u { position: absolute; left: -1px; right: -1px; bottom: -5px; height: 3.5px; border-radius: 3px; background: var(--bar, #dc2626); text-decoration: none; }
+    #expColorBar { --bar: #dc2626; } #expHiBar { --bar: #fde047; }
+    .exp-save-btn2 { border-radius: 16px; padding: 12px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 12px 20px -10px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.35); }
+    .exp-save-btn2:active { transform: scale(.95); }
+    .exp-pop { display: none; position: absolute; z-index: 5; max-width: calc(100% - 16px); padding: 12px; border-radius: 18px; background: var(--card-bg); border: 1.5px solid rgba(99,102,241,.25); box-shadow: 0 22px 44px -16px rgba(49,46,129,.6); animation: qiIn .16s ease-out; }
+    .exp-pop.show { display: block; }
+    .exp-pop h5 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; font-weight: 600; }
+    .exp-pop h5 + .exp-tiles { margin-bottom: 12px; }
+    .exp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .exp-tile { min-width: 84px; padding: 9px 8px; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--btn-bg); color: var(--text-color); cursor: pointer; font: 600 13px/1.5 'Rubik', 'Noto Sans Devanagari', sans-serif; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .exp-tile:active { transform: scale(.94); }
+    .exp-tile.on { border-color: #6366f1; background: rgba(99,102,241,.12); color: #4f46e5; }
+    [data-theme="dark"] .exp-tile.on { color: #c7d2fe; }
+    .exp-tile.rm { grid-column: 1 / -1; text-align: center; color: #ef4444; }
+    .exp-tile em { display: block; font-style: normal; font-weight: 500; opacity: .75; font-size: 12px; white-space: nowrap; }
+    .exp-sw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .exp-sw button { width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(148,163,184,.4); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s; }
+    .exp-sw button:active { transform: scale(.86); }
+    .exp-sw button.none { background: var(--card-bg) linear-gradient(135deg, transparent 46%, #ef4444 47%, #ef4444 53%, transparent 54%); }
     .close-img-modal { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer; }
     
     .backup-area { display: flex; gap: 10px; margin-top: 15px; border-top: 1px dashed var(--border-color); padding-top: 15px; }
@@ -1697,27 +1743,39 @@
 
   <!-- RICH TEXT EXPLANATION EDITOR MODAL -->
   <div id="expEditorOverlay" class="exp-editor-overlay no-print" onclick="if(event.target===this) closeExplanationEditor()">
-    <div class="exp-editor-card">
+    <div class="exp-editor-card" id="expCard">
       <div class="exp-editor-header">
-        <h3>📝 व्याख्या एडिट करें</h3>
-        <button class="exp-editor-close" onclick="closeExplanationEditor()">✕</button>
+        <div class="exp-hd"><span class="exp-hd-ic">📝</span><div><h3>व्याख्या एडिट करें</h3><small>Notes &amp; explanation</small></div></div>
+        <button class="exp-editor-close" onclick="closeExplanationEditor()" aria-label="Close">✕</button>
       </div>
       <div id="expEditableArea" class="exp-editable" contenteditable="true"></div>
       <div class="exp-img-add-row">
-        <input type="text" id="expImageUrlInput" placeholder="🖼️ Image URL (optional) यहाँ डालें">
+        <div class="exp-img-wrap"><span>🖼️</span><input type="text" id="expImageUrlInput" placeholder="Image URL (optional) यहाँ डालें"></div>
       </div>
       <div class="exp-bottom-bar">
         <div class="exp-toolbar-bottom">
-          <button type="button" id="expBoldBtn" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="applyExpFormat('bold')"><b>B</b></button>
-          <button type="button" id="expUnderlineBtn" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="applyExpFormat('underline')"><u>U</u></button>
-          <button type="button" id="expSizeSmallBtn" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="applyExpFontSize('small')">A-</button>
-          <button type="button" id="expSizeNormalBtn" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="applyExpFontSize('normal')">A</button>
-          <button type="button" id="expSizeLargeBtn" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="applyExpFontSize('large')">A+</button>
-          <button type="button" id="expListBtn" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="applyExpFormat('insertUnorderedList')">• सूची</button>
-          <button type="button" class="exp-tool-btn" onmousedown="event.preventDefault()" onclick="clearExpFormatting()">🧹 Clear</button>
+          <div class="exp-grp">
+            <button type="button" id="expBoldBtn" class="exp-tool-btn" title="Bold" aria-label="Bold" onmousedown="event.preventDefault()" onclick="applyExpFormat('bold')"><b>B</b></button>
+            <button type="button" id="expUnderlineBtn" class="exp-tool-btn" title="Underline" aria-label="Underline" onmousedown="event.preventDefault()" onclick="applyExpFormat('underline')"><u>U</u></button>
+          </div>
+          <div class="exp-grp">
+            <button type="button" id="expSizeSmallBtn" class="exp-tool-btn" title="Small" aria-label="Small" onmousedown="event.preventDefault()" onclick="applyExpFontSize('small')">A-</button>
+            <button type="button" id="expSizeNormalBtn" class="exp-tool-btn" title="Normal" aria-label="Normal" onmousedown="event.preventDefault()" onclick="applyExpFontSize('normal')">A</button>
+            <button type="button" id="expSizeLargeBtn" class="exp-tool-btn" title="Large" aria-label="Large" onmousedown="event.preventDefault()" onclick="applyExpFontSize('large')">A+</button>
+          </div>
+          <div class="exp-grp">
+            <button type="button" id="expListBtn" class="exp-tool-btn exp-wide" title="List" aria-label="List" onmousedown="event.preventDefault()" onclick="expTogglePop('list')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg><i class="exp-car">▾</i></button>
+            <button type="button" class="exp-tool-btn" title="Outdent" aria-label="Outdent" onmousedown="event.preventDefault()" onclick="applyExpFormat('outdent')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button>
+            <button type="button" class="exp-tool-btn" title="Indent" aria-label="Indent" onmousedown="event.preventDefault()" onclick="applyExpFormat('indent')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 7 12 3 16"/><line x1="21" y1="6" x2="11" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="11" y2="18"/></svg></button>
+          </div>
+          <div class="exp-grp">
+            <button type="button" id="expColorBtn" class="exp-tool-btn exp-wide" title="Text color" aria-label="Text color" onmousedown="event.preventDefault()" onclick="expTogglePop('color')"><span class="exp-cl"><b>A</b><u id="expColorBar"></u></span><i class="exp-car">▾</i></button>
+            <button type="button" id="expHiBtn" class="exp-tool-btn exp-wide" title="Highlight" aria-label="Highlight" onmousedown="event.preventDefault()" onclick="expTogglePop('hi')"><span class="exp-cl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-6 6v3h3l6-6"/><path d="M22 5.5L18.5 2 7 13.5 10.5 17z"/></svg><u id="expHiBar"></u></span><i class="exp-car">▾</i></button>
+          </div>
         </div>
         <button class="exp-save-btn2" onclick="saveCustomExplanationFromEditor()">✔ Save</button>
       </div>
+      <div id="expPop" class="exp-pop" onmousedown="event.preventDefault()"></div>
     </div>
   </div>
 
@@ -2566,6 +2624,7 @@
       expEditorOriginalHTML = area.innerHTML;
       const imgInput = document.getElementById("expImageUrlInput");
       if(imgInput) imgInput.value = q.image || "";
+      expClosePop(); expSavedRange = null;
       document.getElementById("expEditorOverlay").style.display = "flex";
       pushScreen("expEditor");
       setTimeout(() => {
@@ -2608,7 +2667,7 @@
 
         if (boldBtn) boldBtn.classList.toggle("exp-active", document.queryCommandState("bold"));
         if (underlineBtn) underlineBtn.classList.toggle("exp-active", document.queryCommandState("underline"));
-        if (listBtn) listBtn.classList.toggle("exp-active", document.queryCommandState("insertUnorderedList"));
+        if (listBtn) listBtn.classList.toggle("exp-active", !!expClosest("ul,ol"));
 
         const area = document.getElementById("expEditableArea");
         let currentSize = null;
@@ -2627,18 +2686,36 @@
       } catch(e) { /* ignore in unsupported browsers */ }
     }
 
+    // Keep the editor selection even when a toolbar / palette button is tapped.
+    let expSavedRange = null, expPopKind = null;
+    document.addEventListener("selectionchange", function() {
+      const a = document.getElementById("expEditableArea"), sel = window.getSelection();
+      if (a && sel && sel.rangeCount && a.contains(sel.anchorNode)) expSavedRange = sel.getRangeAt(0).cloneRange();
+    });
+    function expFocus() {
+      const a = document.getElementById("expEditableArea"), sel = window.getSelection();
+      a.focus();
+      if (expSavedRange && !(sel.rangeCount && a.contains(sel.anchorNode))) { sel.removeAllRanges(); sel.addRange(expSavedRange); }
+      return sel;
+    }
+    function expClosest(sel) {
+      const a = document.getElementById("expEditableArea"), s = window.getSelection();
+      let n = s && s.anchorNode; if (n && n.nodeType === 3) n = n.parentElement;
+      while (n && n !== a) { if (n.matches && n.matches(sel)) return n; n = n.parentElement; }
+      return null;
+    }
+
     function applyExpFormat(cmd) {
-      const area = document.getElementById("expEditableArea");
-      area.focus();
-      try { document.execCommand(cmd, false, null); } catch(e) { console.warn(e); }
+      expFocus(); expClosePop();
+      try { document.execCommand("styleWithCSS", false, true); document.execCommand(cmd, false, null); } catch(e) { console.warn(e); }
       updateExpToolbarState();
     }
 
     function applyExpFontSize(size) {
+      expClosePop();
       const area = document.getElementById("expEditableArea");
-      area.focus();
+      const sel = expFocus();
       const map = { small: "17px", normal: "19px", large: "22px" };
-      const sel = window.getSelection();
       if (!sel || sel.rangeCount === 0) return;
       const range = sel.getRangeAt(0);
 
@@ -2671,12 +2748,91 @@
       updateExpToolbarState();
     }
 
-    function clearExpFormatting() {
-      if (!confirm("सारी फॉर्मेटिंग (bold/size/list) हटाकर सिर्फ प्लेन टेक्स्ट रखें?")) return;
+    // ---- palettes: list styles / text colour / highlight ----
+    const EXP_LISTS = {
+      "disc": ["ul", "disc"], "circle": ["ul", "circle"], "square": ["ul", "square"],
+      "decimal": ["ol", "decimal"], "lower-alpha": ["ol", "lower-alpha"], "upper-alpha": ["ol", "upper-alpha"],
+      "lower-roman": ["ol", "lower-roman"], "upper-roman": ["ol", "upper-roman"]
+    };
+    const EXP_TEXT_COLORS = ["#111827", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777", "#6b7280"];
+    const EXP_HI_COLORS = ["#fef08a", "#bbf7d0", "#a5f3fc", "#fbcfe8", "#fed7aa", "#ddd6fe", "#e5e7eb"];
+
+    function expClosePop() {
+      const pop = document.getElementById("expPop"); if (pop) pop.classList.remove("show");
+      document.querySelectorAll(".exp-tool-btn.exp-open").forEach(b => b.classList.remove("exp-open"));
+      expPopKind = null;
+    }
+    function expTogglePop(kind) {
+      if (expPopKind === kind) return expClosePop();
+      expClosePop();
+      const pop = document.getElementById("expPop"), card = document.getElementById("expCard");
+      const btn = document.getElementById({ list: "expListBtn", color: "expColorBtn", hi: "expHiBtn" }[kind]);
+      const curList = expClosest("ul,ol"), curType = curList ? (curList.style.listStyleType || (curList.tagName === "UL" ? "disc" : "decimal")) : "";
+      const tile = (key, a, b) => `<button type="button" class="exp-tile${curType === key ? " on" : ""}" onmousedown="event.preventDefault()" onclick="expPickList('${key}')">${a}<em>${b}</em></button>`;
+      if (kind === "list") {
+        pop.innerHTML = `<h5>Bullets</h5><div class="exp-tiles">${tile("disc", "• ●", "Disc")}${tile("circle", "○ ○", "Circle")}${tile("square", "■ ■", "Square")}</div>
+          <h5>Numbered</h5><div class="exp-tiles">${tile("decimal", "1. 2.", "1, 2, 3")}${tile("lower-alpha", "a. b.", "a, b, c")}${tile("upper-alpha", "A. B.", "A, B, C")}${tile("lower-roman", "i. ii.", "i, ii, iii")}${tile("upper-roman", "I. II.", "I, II, III")}</div>
+          ${curList ? `<div class="exp-tiles" style="margin-top:10px"><button type="button" class="exp-tile rm" onmousedown="event.preventDefault()" onclick="expPickList('none')">✕ सूची हटाएँ</button></div>` : ""}`;
+      } else if (kind === "color") {
+        pop.innerHTML = `<h5>Text color</h5><div class="exp-sw">${EXP_TEXT_COLORS.map(c => `<button type="button" style="background:${c}" aria-label="${c}" onmousedown="event.preventDefault()" onclick="expPickColor('${c}')"></button>`).join("")}</div>
+          <div class="exp-tiles" style="margin-top:12px"><button type="button" class="exp-tile rm" style="color:var(--text-color)" onmousedown="event.preventDefault()" onclick="expPickColor('default')">Default color</button></div>`;
+      } else {
+        pop.innerHTML = `<h5>Highlight</h5><div class="exp-sw">${EXP_HI_COLORS.map(c => `<button type="button" style="background:${c}" aria-label="${c}" onmousedown="event.preventDefault()" onclick="expPickHi('${c}')"></button>`).join("")}<button type="button" class="none" aria-label="No highlight" onmousedown="event.preventDefault()" onclick="expPickHi('none')"></button></div>`;
+      }
+      pop.classList.add("show");
+      btn.classList.add("exp-open");
+      expPopKind = kind;
+      // place it right above the bottom bar, under the pressed button
+      const cr = card.getBoundingClientRect(), br = btn.getBoundingClientRect(), bar = card.querySelector(".exp-bottom-bar");
+      pop.style.bottom = (bar.offsetHeight + 8) + "px";
+      const w = pop.offsetWidth;
+      pop.style.left = Math.max(8, Math.min(br.left - cr.left, cr.width - w - 8)) + "px";
+    }
+    function expPickList(key) {
+      expFocus();
+      try {
+        document.execCommand("styleWithCSS", false, true);
+        const cur = expClosest("ul,ol");
+        if (key === "none") {
+          if (cur) document.execCommand(cur.tagName === "UL" ? "insertUnorderedList" : "insertOrderedList");
+        } else {
+          const [tag, type] = EXP_LISTS[key];
+          if (!cur || cur.tagName.toLowerCase() !== tag) document.execCommand(tag === "ul" ? "insertUnorderedList" : "insertOrderedList");
+          const el = expClosest("ul,ol");
+          if (el) el.style.listStyleType = type;
+        }
+      } catch(e) { console.warn(e); }
+      expClosePop(); updateExpToolbarState();
+    }
+    function expPickColor(c) {
       const area = document.getElementById("expEditableArea");
-      const text = area.innerText;
-      area.innerHTML = text.split("\n").map(line => line || "<br>").join("<br>");
-      updateExpToolbarState();
+      const sel = expFocus();
+      try {
+        document.execCommand("styleWithCSS", false, true);
+        if (c === "default") {
+          if (sel.isCollapsed) document.execCommand("foreColor", false, getComputedStyle(area).color);
+          else {
+            document.execCommand("foreColor", false, "#010203");
+            area.querySelectorAll("[style], font").forEach(el => {
+              const col = el.style && el.style.color;
+              if (col === "rgb(1, 2, 3)") { el.style.removeProperty("color"); if (!el.getAttribute("style")) el.removeAttribute("style"); }
+            });
+          }
+        } else {
+          document.execCommand("foreColor", false, c);
+          document.getElementById("expColorBar").style.setProperty("--bar", c);
+        }
+      } catch(e) { console.warn(e); }
+      expClosePop(); updateExpToolbarState();
+    }
+    function expPickHi(c) {
+      expFocus();
+      try {
+        document.execCommand("styleWithCSS", false, true);
+        document.execCommand("hiliteColor", false, c === "none" ? "transparent" : c);
+        if (c !== "none") document.getElementById("expHiBar").style.setProperty("--bar", c);
+      } catch(e) { console.warn(e); }
+      expClosePop(); updateExpToolbarState();
     }
 
     function saveCustomExplanationFromEditor() {
@@ -3950,7 +4106,7 @@
       toggleAllChapters, qInfoToggle, toggleTracker, trkStartPractice, trkToggleCh, trkClearSel, trkPickSub, trkSetStatus, trkSetRev, trkClear, trkCycleSort, startQuiz, resumeQuiz, selectMode, backToModeSelect,
       exportData, importData, menuBackup, menuRestore, saveVoiceSpeed, setOrderMode, readFullQuestion,
       openExplanationEditor, closeExplanationEditor, applyExpFormat, applyExpFontSize,
-      clearExpFormatting, saveCustomExplanationFromEditor,
+      expTogglePop, expPickList, expPickColor, expPickHi, saveCustomExplanationFromEditor,
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
