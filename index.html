@@ -2413,6 +2413,7 @@
       });
 
       migrateOldDataToIds();
+      migrateExplanationsToIds();
       renderSubjectList();
       renderChapterList();
       checkSavedBtn(); updateWeakBtn(); updateCollectionBtn();
@@ -2928,7 +2929,7 @@
       const imgUrl = imgInput ? imgInput.value.trim() : "";
 
       const q = selectedQuestions[currentIdx];
-      const qKey = getSafeQuestionKey(q.question);
+      const qKey = expKeyFor(q);
 
       let localExps = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "custom_explanations") || "{}");
       localExps[qKey] = html;
@@ -3365,6 +3366,44 @@
     function getSafeQuestionKey(qText) {
       return btoa(unescape(encodeURIComponent(qText))).replace(/[/=+]/g, '_');
     }
+    // An explanation belongs to a question by its ID (subject__chapter__number), not by its text.
+    // New-style keys start with "i_"; old text-based keys are moved over once by migrateExplanationsToIds().
+    function expKeyFor(q) { return "i_" + getSafeQuestionKey(q.id); }
+
+    function migrateExplanationsToIds() {
+      try {
+        // old text key -> every question having that text
+        const byText = {};
+        allQuestionsFlat.forEach(q => { (byText[getSafeQuestionKey(q.question)] = byText[getSafeQuestionKey(q.question)] || []).push(q); });
+        const lsKey = STORAGE_PREFIX + "custom_explanations";
+        const local = JSON.parse(localStorage.getItem(lsKey) || "{}");
+        const oldKeys = Object.keys(local).filter(k => k.indexOf("i_") !== 0 && byText[k]);
+        if (oldKeys.length) {
+          // one-time safety snapshot of the data before it is moved
+          if (!localStorage.getItem(lsKey + "_before_id_migration")) localStorage.setItem(lsKey + "_before_id_migration", JSON.stringify(local));
+          oldKeys.forEach(k => {
+            byText[k].forEach(q => { const nk = expKeyFor(q); if (local[nk] === undefined) local[nk] = local[k]; });
+            delete local[k];                       // moved, so the old key is removed
+          });
+          localStorage.setItem(lsKey, JSON.stringify(local));
+        }
+        // same for Firebase (logged-in users), once per device
+        const fbFlag = STORAGE_PREFIX + "exp_fb_migrated";
+        if (!isGuest && !localStorage.getItem(fbFlag) && typeof auth !== "undefined" && auth.currentUser) {
+          const base = database.ref(FIREBASE_PATH + '/' + auth.currentUser.uid + '/custom_explanations');
+          base.once('value').then(snap => {
+            const remote = snap.val() || {}, upd = {};
+            Object.keys(remote).forEach(k => {
+              if (k.indexOf("i_") === 0 || !byText[k]) return;
+              byText[k].forEach(q => { const nk = expKeyFor(q); if (remote[nk] === undefined) upd[nk] = remote[k]; });
+              upd[k] = null;                      // remove the old key
+            });
+            const done = () => localStorage.setItem(fbFlag, "1");
+            return Object.keys(upd).length ? base.update(upd).then(done) : done();
+          }).catch(e => console.warn("Explanation migration (Firebase) will retry next time:", e.message));
+        }
+      } catch (e) { console.warn("Explanation migration skipped:", e.message); }
+    }
 
     // A saved (even empty) custom explanation always wins over the one in the JSON; an empty one means 'removed'.
     function getFinalExp(q) { return typeof q.customExplanation === "string" ? q.customExplanation : q.explanation; }
@@ -3380,14 +3419,16 @@
 
     function loadExplanationForCurrentQuestion(q, onUpdate) {
       const questionIdAtRenderTime = q.id;
-      const qKey = getSafeQuestionKey(q.question);
+      const qKey = expKeyFor(q);
       let localExps = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "custom_explanations") || "{}");
       if(localExps[qKey] !== undefined) {
         q.customExplanation = localExps[qKey];
       } else if(!q.customExplanation && !isGuest) {
         const user = auth.currentUser;
         if(user) {
-          database.ref(FIREBASE_PATH + '/' + user.uid + '/custom_explanations/' + qKey).once('value').then(snap => {
+          const refBase = FIREBASE_PATH + '/' + user.uid + '/custom_explanations/';
+          // new ID key first; the old text key only if this account has not been migrated yet
+          database.ref(refBase + qKey).once('value').then(snap => snap.exists() ? snap : database.ref(refBase + getSafeQuestionKey(q.question)).once('value')).then(snap => {
             if(snap.exists() && !q.customExplanation) {
               q.customExplanation = snap.val();
               const stillOnSameQuestion = selectedQuestions[currentIdx] &&
