@@ -708,11 +708,12 @@
     .exp-hd h3 { margin: 0; font-size: 16.5px; line-height: 1.25; background: linear-gradient(90deg, #4f46e5, #9333ea); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     .exp-hd small { display: block; font-size: 11.5px; opacity: .6; margin-top: 1px; }
     .exp-editor-close { border-radius: 50%; width: 36px; height: 36px; }
-    .exp-editable { padding: 18px 20px; font-size: 19px; line-height: 1.75; min-height: 120px; max-height: none; flex: 1 1 auto; }
+    .exp-editable { padding: 18px 20px; font-size: 19px; line-height: 1.75; min-height: 260px; max-height: 55vh; flex: 1 1 auto; }
+    .exp-editor-overlay.exp-kb .exp-editable { min-height: 60px; max-height: none; }
     /* selected text keeps its own colour */
     .exp-editable ::selection, .exp-editable::selection { color: inherit; background: rgba(99,102,241,.28); }
     /* editor sits inside the visible area (above the keyboard) and opens smoothly */
-    .exp-editor-overlay { height: var(--exp-vh, 100%); top: var(--exp-vt, 0px); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .exp-editor-overlay { height: var(--exp-vh, 100%); top: var(--exp-vt, 0px); }
     .exp-editor-overlay.exp-open { animation: expOverlayIn .22s ease-out both; }
     .exp-editor-overlay.exp-open .exp-editor-card { animation: expCardIn .28s cubic-bezier(.2,.8,.2,1) both; }
     .exp-editor-card { max-height: 100%; will-change: transform, opacity; }
@@ -2660,7 +2661,10 @@
     function expFitViewport() {
       const ov = document.getElementById("expEditorOverlay"), vv = window.visualViewport;
       if (!ov) return;
-      if (vv) { ov.style.setProperty("--exp-vh", vv.height + "px"); ov.style.setProperty("--exp-vt", vv.offsetTop + "px"); }
+      if (vv) {
+        ov.style.setProperty("--exp-vh", vv.height + "px"); ov.style.setProperty("--exp-vt", vv.offsetTop + "px");
+        ov.classList.toggle("exp-kb", vv.height < window.innerHeight * 0.85);   // keyboard is open -> let the text area shrink
+      }
     }
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", expFitViewport);
