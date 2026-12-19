@@ -2842,16 +2842,6 @@
       } catch(e) { console.warn(e); }
       expClosePop(); updateExpToolbarState();
     }
-    // Android Chrome keeps painting a selection with its old colours until the selection changes,
-    // so after a colour/highlight change re-create the selection to make it repaint straight away.
-    function expRepaintSelection() {
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-      const area = document.getElementById("expEditableArea");
-      const r = sel.getRangeAt(0).cloneRange();
-      const redo = () => { if (!area.contains(r.commonAncestorContainer)) return; sel.removeAllRanges(); sel.addRange(r); expSavedRange = r.cloneRange(); };
-      redo(); requestAnimationFrame(redo);
-    }
     function expPickColor(c) {
       const area = document.getElementById("expEditableArea");
       const sel = expFocus();
@@ -2871,7 +2861,7 @@
           document.getElementById("expColorBar").style.setProperty("--bar", c);
         }
       } catch(e) { console.warn(e); }
-      expClosePop(); expRepaintSelection(); updateExpToolbarState();
+      expClosePop(); updateExpToolbarState();
     }
     function expPickHi(c) {
       expFocus();
@@ -2880,7 +2870,7 @@
         document.execCommand("hiliteColor", false, c === "none" ? "transparent" : c);
         if (c !== "none") document.getElementById("expHiBar").style.setProperty("--bar", c);
       } catch(e) { console.warn(e); }
-      expClosePop(); expRepaintSelection(); updateExpToolbarState();
+      expClosePop(); updateExpToolbarState();
     }
 
     function saveCustomExplanationFromEditor() {
