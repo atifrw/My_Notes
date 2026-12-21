@@ -1516,26 +1516,59 @@
 
   
     /* ===== QUESTION BOOK ===== */
-    #qbookModal { display: none; position: fixed; inset: 0; z-index: 9000; flex-direction: column; background: #f6efdf; color: #2b2118; }
-    [data-theme="dark"] #qbookModal { background: #15120e; color: #efe6d4; }
-    .qb-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; box-shadow: 0 6px 18px -10px rgba(0,0,0,.6); }
-    .qb-back, .qb-print { border: 0; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.18); color: #fff; font-size: 20px; cursor: pointer; }
-    .qb-title { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
-    .qb-title b { font-size: 18px; font-family: Georgia, "Noto Serif", serif; }
-    .qb-title small { opacity: .85; font-size: 12px; }
-    .qb-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 4px; scrollbar-width: none; }
-    .qb-tabs::-webkit-scrollbar { display: none; }
-    .qb-tab { flex: none; border: 1.5px solid #d8c7a5; background: #fffaf0; color: #6b4a22; padding: 8px 13px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .qb-tab i { font-style: normal; font-size: 12px; margin-left: 5px; padding: 1px 7px; border-radius: 999px; background: rgba(124,74,30,.12); }
-    .qb-tab.on { background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; border-color: transparent; box-shadow: 0 8px 16px -9px rgba(124,74,30,.9); }
-    .qb-tab.on i { background: rgba(255,255,255,.25); }
-    [data-theme="dark"] .qb-tab { background: #231d15; border-color: #3d3326; color: #e2c9a0; }
-    .qb-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px 8px; }
-    .qb-filters select { flex: 1 1 140px; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #d8c7a5; background: #fffaf0; color: inherit; font-size: 14px; }
+    #qbookModal { display: none; position: fixed; inset: 0; z-index: 9000; flex-direction: column; background: linear-gradient(180deg, #f8f2e4, #efe3c8); color: #2b2118; }
+    [data-theme="dark"] #qbookModal { background: linear-gradient(180deg, #151210, #0d0b09); color: #efe6d4; }
+    .qb-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
+    .qb-hb { border: 1px solid rgba(124,74,30,.25); width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.55); color: #6b4220; font-size: 20px; cursor: pointer; }
+    [data-theme="dark"] .qb-hb { background: rgba(255,255,255,.06); color: #f0d69a; border-color: rgba(240,214,154,.25); }
+    .qb-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+    .qb-title b { font-size: 19px; font-family: Georgia, "Noto Serif Devanagari", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qb-title small { opacity: .7; font-size: 12px; }
+    .qb-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+    /* hero */
+    .qbh-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 22px 20px 18px; color: #f6e3b4; background: radial-gradient(120% 90% at 100% 0%, rgba(244,196,100,.28), transparent 55%), linear-gradient(150deg, #17110c 0%, #2f1d0f 55%, #5a3918 100%); box-shadow: 0 24px 40px -24px rgba(60,35,10,.9), inset 0 1px 0 rgba(255,225,160,.25); border: 1px solid rgba(244,196,100,.28); }
+    .qbh-hero::after { content: ""; position: absolute; right: 16px; top: 18px; bottom: 18px; width: 54px; border-radius: 6px; background: repeating-linear-gradient(90deg, rgba(244,196,100,.5) 0 3px, transparent 3px 11px); opacity: .22; }
+    .qbh-eyebrow { font-size: 11.5px; letter-spacing: 2.2px; text-transform: uppercase; color: #d9b36a; font-weight: 700; }
+    .qbh-big { font-family: Georgia, serif; font-size: 52px; line-height: 1.05; font-weight: 700; margin: 6px 0 2px; background: linear-gradient(180deg, #fff1c9, #e0a948); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .qbh-cap { font-size: 14px; opacity: .85; margin-bottom: 14px; }
+    .qbh-pills { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; }
+    .qbh-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(255,235,190,.1); border: 1px solid rgba(244,196,100,.3); }
+    .qbh-sec { font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 800; opacity: .6; margin: 20px 4px 10px; }
+
+    /* filter cards */
+    .qbh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .qbh-card { --a1: #d99a2b; --a2: #f4c964; position: relative; overflow: hidden; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 14px 13px; min-height: 148px; border-radius: 22px; border: 1px solid rgba(0,0,0,.06); cursor: pointer; color: inherit; background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--a1) 22%, transparent), transparent 65%), #fffdf8; box-shadow: 0 16px 26px -20px color-mix(in srgb, var(--a1) 80%, #000); transition: transform .15s; }
+    .qbh-card:active { transform: scale(.97); }
+    [data-theme="dark"] .qbh-card { background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--a1) 28%, transparent), transparent 65%), #1c1712; border-color: rgba(255,255,255,.08); }
+    .qbh-card.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; min-height: 0; padding: 16px; }
+    .qbh-ic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 23px; border-radius: 15px; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 10px 16px -10px var(--a1), inset 0 1px 0 rgba(255,255,255,.5); }
+    .qbh-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .qbh-tx b { font-size: 16px; font-weight: 800; }
+    .qbh-tx small { font-size: 12px; opacity: .65; line-height: 1.35; }
+    .qbh-n { font-family: Georgia, serif; font-size: 34px; font-weight: 700; line-height: 1; margin-top: auto; color: var(--a1); }
+    .qbh-card.wide .qbh-n { margin: 0; }
+    .qbh-go { position: absolute; right: 12px; bottom: 12px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; color: #fff; background: linear-gradient(135deg, var(--a1), var(--a2)); }
+    .qbh-card.wide .qbh-go { display: none; }
+    .c-all { --a1: #c98a14; --a2: #f2c35a; } .c-sub { --a1: #4f46e5; --a2: #8b7cf6; } .c-ch { --a1: #0d9488; --a2: #3dd6c0; }
+    .c-co { --a1: #e11d48; --a2: #fb7185; } .c-sv { --a1: #d97706; --a2: #fbbf24; } .c-wk { --a1: #ea580c; --a2: #fb923c; }
+
+    /* pick lists */
+    .qbp-list { display: grid; gap: 10px; }
+    .qbp-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #fffdf8; border: 1px solid rgba(0,0,0,.06); cursor: pointer; text-align: left; color: inherit; font-size: 15.5px; font-weight: 700; box-shadow: 0 10px 20px -18px rgba(80,50,15,.8); }
+    [data-theme="dark"] .qbp-row { background: #1c1712; border-color: rgba(255,255,255,.08); }
+    .qbp-no { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: #fff; font-size: 14px; background: linear-gradient(135deg, var(--a1, #4f46e5), var(--a2, #8b7cf6)); }
+    .qbp-name { flex: 1; min-width: 0; line-height: 1.35; }
+    .qbp-cnt { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(124,74,30,.12); }
+    .qbp-row.all { background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; }
+    .qbp-row.all .qbp-cnt { background: rgba(255,255,255,.25); }
+
+    /* reader */
+    .qb-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0 10px; }
+    .qb-filters select { flex: 1 1 140px; min-width: 0; padding: 10px; border-radius: 12px; border: 1.5px solid #d8c7a5; background: #fffaf0; color: inherit; font-size: 14px; }
     [data-theme="dark"] .qb-filters select { background: #231d15; border-color: #3d3326; }
-    .qb-sw { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-    .qb-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
-    .qb-card { position: relative; background: #fffdf7; border: 1px solid #e6d7b8; border-left: 6px solid #a9692b; border-radius: 6px 14px 14px 6px; padding: 14px 14px 12px; margin-bottom: 14px; box-shadow: 0 10px 22px -16px rgba(80,50,15,.55), inset 0 0 40px rgba(212,176,120,.12); font-family: Georgia, "Noto Serif Devanagari", "Noto Serif", serif; }
+    .qb-sw { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(124,74,30,.1); white-space: nowrap; }
+    .qb-card { position: relative; background: #fffdf7; border: 1px solid #e6d7b8; border-left: 6px solid #a9692b; border-radius: 6px 16px 16px 6px; padding: 14px 14px 12px; margin-bottom: 14px; box-shadow: 0 10px 22px -16px rgba(80,50,15,.55), inset 0 0 40px rgba(212,176,120,.12); font-family: Georgia, "Noto Serif Devanagari", "Noto Serif", serif; }
     [data-theme="dark"] .qb-card { background: #1e1912; border-color: #3a2f20; border-left-color: #c58a4a; box-shadow: none; }
     .qb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-family: system-ui, sans-serif; }
     .qb-no { background: #7c4a1e; color: #fff; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
@@ -1557,7 +1590,7 @@
     .qb-exp h5 { margin: 0 0 4px; font-family: system-ui, sans-serif; font-size: 12.5px; color: #a9692b; letter-spacing: .4px; }
     #qbookModal.qb-hide .qb-ans, #qbookModal.qb-hide .qb-exp { display: none; }
     .qb-empty { text-align: center; padding: 50px 16px; opacity: .7; font-family: system-ui, sans-serif; }
-    .qb-more { display: none; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .qb-more { display: none; width: 100%; padding: 12px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -1799,20 +1832,11 @@
 
   <div id="qbookModal" class="no-print">
     <div class="qb-head">
-      <button class="qb-back" onclick="closeQBook()" aria-label="Back">←</button>
-      <div class="qb-title"><b>📖 Question Book</b><small id="qbSub"></small></div>
-      <button class="qb-print" onclick="qbPrint()" title="Print / PDF">🖨️</button>
+      <button class="qb-hb" onclick="closeQBook()" aria-label="Back">←</button>
+      <div class="qb-title"><b id="qbTtl">Question Book</b><small id="qbSub"></small></div>
+      <button class="qb-hb" id="qbPrintBtn" onclick="qbPrint()" title="Print / PDF">🖨️</button>
     </div>
-    <div class="qb-tabs" id="qbTabs"></div>
-    <div class="qb-filters">
-      <select id="qbSubSel" onchange="qbSubChange()"></select>
-      <select id="qbChSel" onchange="qbChChange()"></select>
-      <label class="qb-sw"><input type="checkbox" id="qbShowAns" checked onchange="qbToggleAns()"><span>उत्तर दिखाएँ</span></label>
-    </div>
-    <div class="qb-scroll" id="qbScroll">
-      <div id="qbList"></div>
-      <button class="qb-more" id="qbMore" onclick="qbRenderMore()"></button>
-    </div>
+    <div class="qb-body" id="qbBody"></div>
   </div>
 
   <!-- RICH TEXT EXPLANATION EDITOR MODAL -->
@@ -2011,7 +2035,7 @@
           document.getElementById("weakArea").style.display = "none";
           break;
         case "qbook":
-          document.getElementById("qbookModal").style.display = "none";
+          qbOnPop();
           break;
         case "review":
           document.getElementById("reviewModal").style.display = "none";
@@ -4301,96 +4325,130 @@
     }
 
     // ===== QUESTION BOOK =====
-    let qbTab = "all", qbSub = "", qbCh = "", qbRows = [], qbShown = 0;
+    let qbStack = [], qbRows = [], qbShown = 0, qbAns = true, qbSubs = [], qbChs = [];
     const QB_CHUNK = 30;
-    const QB_TABS = [["all","📚 सभी"],["sub","🗂️ विषय वार"],["ch","📑 अध्याय वार"],["coll","❤️ My Collection"],["saved","⭐ Saved"],["weak","🎯 Weak Area"]];
+    const QB_NAMES = { all: "सभी सवाल", sub: "विषय वार", ch: "अध्याय वार", coll: "My Collection", saved: "Saved Questions", wk: "Weak Area", weak: "Weak Area" };
 
-    function qbCollIds() {
-      const out = new Set();
-      Object.keys(collections).forEach(sub => Object.keys(collections[sub] || {}).forEach(ch => (collections[sub][ch] || []).forEach(id => out.add(id))));
-      return out;
-    }
     function qbBase(tab) {
-      if (tab === "coll") { const set = qbCollIds(); return allQuestionsFlat.filter(q => set.has(q.id)); }
+      if (tab === "coll") { const set = new Set(); Object.keys(collections).forEach(x => Object.keys(collections[x] || {}).forEach(c => (collections[x][c] || []).forEach(id => set.add(id)))); return allQuestionsFlat.filter(q => set.has(q.id)); }
       if (tab === "saved") { const set = new Set(savedList); return allQuestionsFlat.filter(q => set.has(q.id)); }
       if (tab === "weak") { const set = new Set(weakList); return allQuestionsFlat.filter(q => set.has(q.id)); }
       return allQuestionsFlat;
     }
-    function qbFiltered() {
-      let list = qbBase(qbTab);
-      if (qbTab !== "all" && qbSub) list = list.filter(q => q.sub === qbSub);
-      if ((qbTab === "ch" || qbTab === "coll" || qbTab === "saved" || qbTab === "weak") && qbCh) list = list.filter(q => q.ch === qbCh);
-      return list;
-    }
-    function qbDrawTabs() {
-      document.getElementById("qbTabs").innerHTML = QB_TABS.map(t =>
-        `<button class="qb-tab${qbTab === t[0] ? " on" : ""}" onclick="qbSetTab('${t[0]}')">${t[1]}<i>${t[0] === "sub" || t[0] === "ch" ? Object.keys(quizData).length : qbBase(t[0]).length}</i></button>`).join("");
-    }
-    function qbDrawSelects() {
-      const subSel = document.getElementById("qbSubSel"), chSel = document.getElementById("qbChSel");
-      const needSub = qbTab !== "all", needCh = qbTab !== "all" && qbTab !== "sub";
-      subSel.style.display = needSub ? "" : "none";
-      chSel.style.display = needCh ? "" : "none";
-      if (needSub) {
-        const base = qbBase(qbTab), subs = [];
-        Object.keys(quizData).forEach(x => { if (qbTab === "sub" || qbTab === "ch" || base.some(q => q.sub === x)) subs.push(x); });
-        if ((qbTab === "sub" || qbTab === "ch") && !qbSub && subs.length) qbSub = subs[0];
-        if (qbSub && !subs.includes(qbSub)) qbSub = (qbTab === "sub" || qbTab === "ch") ? (subs[0] || "") : "";
-        const allOpt = (qbTab === "sub" || qbTab === "ch") ? "" : `<option value="">-- सभी विषय --</option>`;
-        subSel.innerHTML = allOpt + subs.map(x => `<option value="${collEsc(x)}"${x === qbSub ? " selected" : ""}>${collEsc(x)}</option>`).join("");
-      }
-      if (needCh) {
-        let chs = [];
-        if (qbSub) {
-          const base = qbBase(qbTab);
-          chs = Object.keys(quizData[qbSub] || {}).filter(c => (qbTab === "ch") || base.some(q => q.sub === qbSub && q.ch === c));
-        }
-        if (qbCh && !chs.includes(qbCh)) qbCh = "";
-        chSel.innerHTML = `<option value="">-- सभी अध्याय --</option>` + chs.map(c => `<option value="${collEsc(c)}"${c === qbCh ? " selected" : ""}>${collEsc(c)}</option>`).join("");
-        chSel.disabled = !qbSub;
-      }
-    }
-    function qbSetTab(t) { qbTab = t; qbSub = ""; qbCh = ""; qbDrawTabs(); qbDrawSelects(); qbRefresh(); }
-    function qbSubChange() { qbSub = document.getElementById("qbSubSel").value; qbCh = ""; qbDrawSelects(); qbRefresh(); }
-    function qbChChange() { qbCh = document.getElementById("qbChSel").value; qbRefresh(); }
-    function qbToggleAns() { document.getElementById("qbookModal").classList.toggle("qb-hide", !document.getElementById("qbShowAns").checked); }
-
+    function qbCount(sub, ch) { return allQuestionsFlat.filter(q => q.sub === sub && (ch == null || q.ch === ch)).length; }
     function qbPlain(h) { const d = document.createElement("div"); d.innerHTML = String(h == null ? "" : h); return d.textContent.trim(); }
+
+    function qbGo(st) { qbStack.push(st); pushScreen("qbook"); qbRender(); }
+    function qbOnPop() {
+      qbStack.pop();
+      if (!qbStack.length) { document.getElementById("qbookModal").style.display = "none"; return; }
+      qbRender();
+    }
+    function openQBook() {
+      qbStack = [{ v: "home" }];
+      document.getElementById("qbookModal").classList.toggle("qb-hide", !qbAns);
+      document.getElementById("qbookModal").style.display = "flex";
+      pushScreen("qbook"); qbRender();
+    }
+    function closeQBook() {
+      if (navStack[navStack.length - 1] === "qbook") { closeTopScreen(); return; }
+      document.getElementById("qbookModal").style.display = "none";
+    }
+    function qbOpenTab(t) {
+      if (t === "sub" || t === "ch") qbGo({ v: "pick", tab: t });
+      else qbGo({ v: "read", tab: t, sub: "", ch: "" });
+    }
+    function qbPickSub(i) {
+      const st = qbStack[qbStack.length - 1], sub = qbSubs[i];
+      if (st.tab === "sub") qbGo({ v: "read", tab: "sub", sub: sub, ch: "" });
+      else qbGo({ v: "chs", tab: "ch", sub: sub });
+    }
+    function qbPickCh(i) {
+      const st = qbStack[qbStack.length - 1];
+      qbGo({ v: "read", tab: "ch", sub: st.sub, ch: i < 0 ? "" : qbChs[i] });
+    }
+
+    function qbRender() {
+      const st = qbStack[qbStack.length - 1], body = document.getElementById("qbBody");
+      const ttl = document.getElementById("qbTtl"), sub = document.getElementById("qbSub");
+      document.getElementById("qbPrintBtn").style.visibility = st.v === "read" ? "visible" : "hidden";
+      body.scrollTop = 0;
+      if (st.v === "home") { ttl.innerText = "📖 Question Book"; sub.innerText = "आपकी पर्सनल क्वेश्चन लाइब्रेरी"; body.innerHTML = qbHome(); }
+      else if (st.v === "pick") { ttl.innerText = QB_NAMES[st.tab]; sub.innerText = "विषय चुनें"; body.innerHTML = qbPickHtml(); }
+      else if (st.v === "chs") { ttl.innerText = st.sub; sub.innerText = "अध्याय चुनें"; body.innerHTML = qbChsHtml(st); }
+      else qbReader(st);
+    }
+
+    function qbHome() {
+      const subs = Object.keys(quizData), chN = subs.reduce((n, x) => n + Object.keys(quizData[x]).length, 0);
+      const nc = qbBase("coll").length, ns = qbBase("saved").length, nw = qbBase("weak").length, tot = allQuestionsFlat.length;
+      const card = (cls, ic, t, d, n, tab, wide) => `<button class="qbh-card ${cls}${wide ? " wide" : ""}" onclick="qbOpenTab('${tab}')"><span class="qbh-ic">${ic}</span><span class="qbh-tx"><b>${t}</b><small>${d}</small></span><span class="qbh-n">${n}</span><span class="qbh-go">›</span></button>`;
+      return `<div class="qbh-hero"><div class="qbh-eyebrow">Your Library</div><div class="qbh-big">${tot}</div><div class="qbh-cap">सवाल · ${subs.length} विषय · ${chN} अध्याय</div>
+        <div class="qbh-pills"><span class="qbh-pill">❤️ ${nc}</span><span class="qbh-pill">⭐ ${ns}</span><span class="qbh-pill">🎯 ${nw}</span></div></div>
+        <div class="qbh-sec">कैसे पढ़ना है?</div>
+        <div class="qbh-grid">
+          ${card("c-all", "📚", "सभी सवाल", "पूरी किताब, शुरू से आख़िर तक", tot, "all", true)}
+          ${card("c-sub", "🗂️", "विषय वार", "एक विषय चुनकर पढ़ें", subs.length, "sub")}
+          ${card("c-ch", "📑", "अध्याय वार", "विषय → अध्याय चुनें", chN, "ch")}
+          ${card("c-co", "❤️", "My Collection", "आपके चुने हुए सवाल", nc, "coll")}
+          ${card("c-sv", "⭐", "Saved", "Bookmark किए सवाल", ns, "saved")}
+          ${card("c-wk", "🎯", "Weak Area", "जहाँ सुधार चाहिए", nw, "weak", false)}
+        </div>`;
+    }
+    function qbPickHtml() {
+      qbSubs = Object.keys(quizData);
+      return `<div class="qbp-list">` + qbSubs.map((x, i) => `<button class="qbp-row" onclick="qbPickSub(${i})"><span class="qbp-no">${i + 1}</span><span class="qbp-name">${collEsc(x)}</span><span class="qbp-cnt">${qbCount(x)}</span></button>`).join("") + `</div>`;
+    }
+    function qbChsHtml(st) {
+      qbChs = Object.keys(quizData[st.sub] || {});
+      return `<div class="qbp-list"><button class="qbp-row all" onclick="qbPickCh(-1)"><span class="qbp-no" style="background:rgba(255,255,255,.25)">∞</span><span class="qbp-name">सभी अध्याय</span><span class="qbp-cnt">${qbCount(st.sub)}</span></button>` +
+        qbChs.map((c, i) => `<button class="qbp-row" style="--a1:#0d9488;--a2:#3dd6c0" onclick="qbPickCh(${i})"><span class="qbp-no">${i + 1}</span><span class="qbp-name">${collEsc(c)}</span><span class="qbp-cnt">${qbCount(st.sub, c)}</span></button>`).join("") + `</div>`;
+    }
+
+    function qbReader(st) {
+      const filterable = st.tab === "coll" || st.tab === "saved" || st.tab === "weak";
+      const base = qbBase(st.tab);
+      let sel = "";
+      if (filterable) {
+        const subs = Object.keys(quizData).filter(x => base.some(q => q.sub === x));
+        if (st.sub && !subs.includes(st.sub)) { st.sub = ""; st.ch = ""; }
+        const chs = st.sub ? Object.keys(quizData[st.sub]).filter(c => base.some(q => q.sub === st.sub && q.ch === c)) : [];
+        if (st.ch && !chs.includes(st.ch)) st.ch = "";
+        sel = `<select onchange="qbSelSub(this.value)"><option value="">-- सभी विषय --</option>${subs.map(x => `<option value="${collEsc(x)}"${x === st.sub ? " selected" : ""}>${collEsc(x)}</option>`).join("")}</select>` +
+          `<select onchange="qbSelCh(this.value)"${st.sub ? "" : " disabled"}><option value="">-- सभी अध्याय --</option>${chs.map(c => `<option value="${collEsc(c)}"${c === st.ch ? " selected" : ""}>${collEsc(c)}</option>`).join("")}</select>`;
+      }
+      qbRows = base.filter(q => (!st.sub || q.sub === st.sub) && (!st.ch || q.ch === st.ch)); qbShown = 0;
+      document.getElementById("qbTtl").innerText = st.ch || st.sub || QB_NAMES[st.tab];
+      document.getElementById("qbSub").innerText = (st.tab === "ch" || st.tab === "sub" ? QB_NAMES[st.tab] + " · " : (st.sub ? QB_NAMES[st.tab] + " · " : "")) + qbRows.length + " सवाल";
+      document.getElementById("qbBody").innerHTML = `<div class="qb-filters">${sel}<label class="qb-sw"><input type="checkbox" ${qbAns ? "checked" : ""} onchange="qbToggleAns(this.checked)">उत्तर दिखाएँ</label></div><div id="qbList"></div><button class="qb-more" id="qbMore" onclick="qbRenderMore()"></button>`;
+      if (!qbRows.length) {
+        const msg = { coll: "My Collection में अभी कोई सवाल नहीं है।", saved: "अभी कोई सवाल Save नहीं किया है।", weak: "कोई Weak Area सवाल नहीं है।" }[st.tab] || "कोई सवाल नहीं मिला।";
+        document.getElementById("qbList").innerHTML = `<div class="qb-empty">📭<br>${msg}</div>`; return;
+      }
+      qbRenderMore();
+    }
+    function qbSelSub(v) { const st = qbStack[qbStack.length - 1]; st.sub = v; st.ch = ""; qbReader(st); }
+    function qbSelCh(v) { const st = qbStack[qbStack.length - 1]; st.ch = v; qbReader(st); }
+    function qbToggleAns(on) { qbAns = on; document.getElementById("qbookModal").classList.toggle("qb-hide", !on); }
+
     function qbCard(q, n) {
       const sv = savedList.includes(q.id), wk = weakList.includes(q.id);
       const co = collections[q.sub] && collections[q.sub][q.ch] && collections[q.sub][q.ch].includes(q.id);
-      const flags = (co ? "❤️" : "") + (sv ? "⭐" : "") + (wk ? "🎯" : "");
-      const exp = getFinalExp(q);
-      const hasOpts = Array.isArray(q.options) && q.options.length > 0;
-      let h = `<article class="qb-card"><div class="qb-top"><span class="qb-no">Q.${n}</span><span class="qb-tag">${collEsc(q.sub || "")} › ${collEsc(q.ch || "")}</span><span class="qb-flags">${flags}</span></div>`;
-      h += `<div class="qb-q">${q.question}</div>`;
+      const exp = getFinalExp(q), hasOpts = Array.isArray(q.options) && q.options.length > 0;
+      let h = `<article class="qb-card"><div class="qb-top"><span class="qb-no">Q.${n}</span><span class="qb-tag">${collEsc(q.sub || "")} › ${collEsc(q.ch || "")}</span><span class="qb-flags">${co ? "❤️" : ""}${sv ? "⭐" : ""}${wk ? "🎯" : ""}</span></div><div class="qb-q">${q.question}</div>`;
       if (q.image) h += `<img class="qb-img" src="${q.image}" onclick="openFullImg('${q.image}')">`;
-      let ansLabel = "";
+      let lbl = "";
       if (hasOpts) {
         const ap = qbPlain(q.answer);
         h += `<ol class="qb-opts">` + q.options.map((o, i) => {
-          const ok = o === q.answer || (ap && qbPlain(o) === ap);
-          const lb = String.fromCharCode(65 + i);
-          if (ok) ansLabel = `(${lb}) `;
-          return `<li class="${ok ? "ok" : ""}"><b>${lb}</b><span>${o}</span></li>`;
+          const ok = o === q.answer || (ap && qbPlain(o) === ap), L = String.fromCharCode(65 + i);
+          if (ok) lbl = `(${L}) `;
+          return `<li class="${ok ? "ok" : ""}"><b>${L}</b><span>${o}</span></li>`;
         }).join("") + `</ol>`;
       }
-      if (q.answer) h += `<div class="qb-ans">✅ उत्तर: ${ansLabel}${hasOpts ? qbPlain(q.answer) : q.answer}</div>`;
+      if (q.answer) h += `<div class="qb-ans">✅ उत्तर: ${lbl}${hasOpts ? qbPlain(q.answer) : q.answer}</div>`;
       if (exp) h += `<div class="qb-exp"><h5>📖 व्याख्या</h5>${exp}</div>`;
       return h + `</article>`;
-    }
-    function qbRefresh() {
-      qbRows = qbFiltered(); qbShown = 0;
-      document.getElementById("qbList").innerHTML = "";
-      document.getElementById("qbSub").innerText = qbRows.length + " सवाल";
-      document.getElementById("qbScroll").scrollTop = 0;
-      if (!qbRows.length) {
-        const msg = { coll: "कोई सवाल My Collection में नहीं है।", saved: "अभी कोई सवाल Save नहीं किया है।", weak: "कोई Weak Area सवाल नहीं है।" }[qbTab] || "कोई सवाल नहीं मिला।";
-        document.getElementById("qbList").innerHTML = `<div class="qb-empty">📭<br>${msg}</div>`;
-        document.getElementById("qbMore").style.display = "none";
-        return;
-      }
-      qbRenderMore();
     }
     function qbRenderMore() {
       const end = Math.min(qbShown + QB_CHUNK, qbRows.length), parts = [];
@@ -4398,19 +4456,7 @@
       document.getElementById("qbList").insertAdjacentHTML("beforeend", parts.join(""));
       qbShown = end;
       const more = document.getElementById("qbMore");
-      if (qbShown < qbRows.length) { more.style.display = "block"; more.innerText = "⬇️ और दिखाएँ (" + (qbRows.length - qbShown) + " बाकी)"; }
-      else more.style.display = "none";
-    }
-    function openQBook() {
-      if (!qbTab) qbTab = "all";
-      qbDrawTabs(); qbDrawSelects(); qbRefresh();
-      document.getElementById("qbShowAns").checked = true; qbToggleAns();
-      document.getElementById("qbookModal").style.display = "flex";
-      pushScreen("qbook");
-    }
-    function closeQBook() {
-      if (navStack[navStack.length - 1] === "qbook") { closeTopScreen(); return; }
-      document.getElementById("qbookModal").style.display = "none";
+      if (qbShown < qbRows.length) { more.style.display = "block"; more.innerText = "⬇️ और दिखाएँ (" + (qbRows.length - qbShown) + " बाकी)"; } else more.style.display = "none";
     }
     function qbPrint() {
       const pb = document.getElementById("printBody");
@@ -4458,7 +4504,7 @@
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
-      openReview, closeReview, openQBook, closeQBook, qbSetTab, qbSubChange, qbChChange, qbToggleAns, qbRenderMore, qbPrint, openFullImg
+      openReview, closeReview, openQBook, closeQBook, qbOpenTab, qbPickSub, qbPickCh, qbSelSub, qbSelCh, qbToggleAns, qbRenderMore, qbPrint, openFullImg
     });
 
 
