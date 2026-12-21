@@ -2387,7 +2387,7 @@
       ev.stopPropagation();
       if (document.getElementById("qInfoPop")) return qInfoClose();
       const q = selectedQuestions[currentIdx]; if (!q) return;
-      const no = parseInt(String(q.id || "").split("__").pop(), 10);
+      const no = q.no ? q.no - 1 : NaN;
       const esc = t => String(t == null ? "—" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       const pop = document.createElement("div");
       pop.id = "qInfoPop";
@@ -2400,19 +2400,30 @@
     }
     document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest("#qInfoPop")) qInfoClose(); });
 
+    let questionIdIndex = {};
     function finishDataLoad() {
       allQuestionsFlat = [];
       Object.keys(quizData).forEach(sub => {
         Object.keys(quizData[sub]).forEach(ch => {
           quizData[sub][ch].forEach((q, idx) => {
-            q.id = `${sub}__${ch}__${idx}`;
+            // Stable ID: the "id" written in the JSON; questions without one keep the old position-based ID.
+            const legacy = `${sub}__${ch}__${idx}`;
+            q.legacyId = legacy;
+            q.no = idx + 1;                                   // question number inside its chapter
+            q.id = (typeof q.id === "string" && q.id.trim()) ? q.id.trim() : legacy;
             q.sub = sub; q.ch = ch;
             allQuestionsFlat.push(q);
           });
         });
       });
 
+      questionIdIndex = {};
+      allQuestionsFlat.forEach(q => {
+        if (questionIdIndex[q.id]) console.warn("Duplicate question id in JSON:", q.id, "-", q.sub, "/", q.ch);
+        else questionIdIndex[q.id] = q;
+      });
       migrateOldDataToIds();
+      migrateLegacyIdsToJsonIds();
       migrateExplanationsToIds();
       renderSubjectList();
       renderChapterList();
@@ -2988,7 +2999,7 @@
       const arr = quizData[sub][ch], total = arr.length;
       let recent = 0;
       arr.forEach((_, i) => {
-        const d = trk.d[`${sub}__${ch}__${i}`];
+        const d = trk.d[arr[i].id];
         if (d != null && today - d <= TRK_WINDOW_DAYS) recent++;
       });
       if (total > 0 && (recent / total) * 100 >= TRK_REV_PCT) revisionDates[`${sub}_${ch}`] = now;
@@ -3003,8 +3014,8 @@
     function trkChapter(si, sub, ch, ci) {
       const arr = quizData[sub][ch], total = arr.length;
       let attempted = 0, correct = 0;
-      arr.forEach((_, i) => {
-        const id = `${sub}__${ch}__${i}`;
+      arr.forEach(qq => {
+        const id = qq.id;
         if (questionResults.hasOwnProperty(id)) { attempted++; if (questionResults[id] === true) correct++; }
       });
       const progRaw = total > 0 ? (attempted / total) * 100 : 0;
@@ -3370,31 +3381,69 @@
     // New-style keys start with "i_"; old text-based keys are moved over once by migrateExplanationsToIds().
     function expKeyFor(q) { return "i_" + getSafeQuestionKey(q.id); }
 
+    // One-time move of everything saved under the old position-based IDs (sub__ch__idx) to the IDs written in the JSON.
+    // Runs on every load but only touches old IDs, so once everything is moved it does nothing.
+    function migrateLegacyIdsToJsonIds() {
+      try {
+        const map = {};
+        allQuestionsFlat.forEach(q => { if (q.id !== q.legacyId && !questionIdIndex[q.legacyId]) map[q.legacyId] = q.id; });
+        if (!Object.keys(map).length) return;
+        let changed = false;
+        const mapList = arr => {
+          const out = [], seen = new Set();
+          (arr || []).forEach(x => { const y = (typeof x === "string" && map[x]) || x; if (y !== x) changed = true; if (!seen.has(y)) { seen.add(y); out.push(y); } else changed = true; });
+          return out;
+        };
+        const mapObj = o => {
+          const out = {};
+          Object.keys(o || {}).forEach(k => { const nk = map[k] || k; if (nk !== k) changed = true; if (!(nk in out) || nk === k) out[nk] = o[k]; });
+          return out;
+        };
+        savedList = mapList(savedList);
+        weakList = mapList(weakList);
+        Object.keys(collections).forEach(sub => Object.keys(collections[sub] || {}).forEach(ch => { collections[sub][ch] = mapList(collections[sub][ch]); }));
+        questionResults = mapObj(questionResults);
+        trk.d = mapObj(trk.d);
+        // saved "Resume" sessions of this mode
+        ["main", "coll", "saved", "weak", "trk"].forEach(scope => {
+          const sess = readSession(scope); if (!sess) return;
+          ["idList", "attemptedIds", "wrongIds"].forEach(f => { if (Array.isArray(sess[f])) sess[f] = (sess[f].map(x => map[x] || x)); });
+          localStorage.setItem(sessKey(scope), JSON.stringify(sess));
+        });
+        if (changed) syncToFirebase();
+      } catch (e) { console.warn("ID migration skipped:", e.message); }
+    }
+
     function migrateExplanationsToIds() {
       try {
-        // old text key -> every question having that text
-        const byText = {};
-        allQuestionsFlat.forEach(q => { (byText[getSafeQuestionKey(q.question)] = byText[getSafeQuestionKey(q.question)] || []).push(q); });
+        // target keys for every kind of old key: (a) old text key, (b) key made from the old position-based ID
+        const byText = {}, byLegacy = {};
+        allQuestionsFlat.forEach(q => {
+          const tk = getSafeQuestionKey(q.question);
+          (byText[tk] = byText[tk] || []).push(q);
+          if (q.id !== q.legacyId && !questionIdIndex[q.legacyId]) byLegacy["i_" + getSafeQuestionKey(q.legacyId)] = expKeyFor(q);
+        });
+        const targetsOf = k => byLegacy[k] ? [byLegacy[k]] : (k.indexOf("i_") !== 0 && byText[k]) ? byText[k].map(expKeyFor) : null;
         const lsKey = STORAGE_PREFIX + "custom_explanations";
         const local = JSON.parse(localStorage.getItem(lsKey) || "{}");
-        const oldKeys = Object.keys(local).filter(k => k.indexOf("i_") !== 0 && byText[k]);
-        if (oldKeys.length) {
-          oldKeys.forEach(k => {
-            byText[k].forEach(q => { const nk = expKeyFor(q); if (local[nk] === undefined) local[nk] = local[k]; });
-            delete local[k];                       // moved, so the old key is removed
-          });
-          localStorage.setItem(lsKey, JSON.stringify(local));
-        }
+        let moved = false;
+        Object.keys(local).forEach(k => {
+          const t = targetsOf(k); if (!t) return;
+          t.forEach(nk => { if (nk !== k && local[nk] === undefined) local[nk] = local[k]; });
+          if (!t.includes(k)) delete local[k];     // moved, so the old key is removed
+          moved = true;
+        });
+        if (moved) localStorage.setItem(lsKey, JSON.stringify(local));
         // same for Firebase (logged-in users), once per device
-        const fbFlag = STORAGE_PREFIX + "exp_fb_migrated";
+        const fbFlag = STORAGE_PREFIX + "exp_fb_migrated_v2";
         if (!isGuest && !localStorage.getItem(fbFlag) && typeof auth !== "undefined" && auth.currentUser) {
           const base = database.ref(FIREBASE_PATH + '/' + auth.currentUser.uid + '/custom_explanations');
           base.once('value').then(snap => {
             const remote = snap.val() || {}, upd = {};
             Object.keys(remote).forEach(k => {
-              if (k.indexOf("i_") === 0 || !byText[k]) return;
-              byText[k].forEach(q => { const nk = expKeyFor(q); if (remote[nk] === undefined) upd[nk] = remote[k]; });
-              upd[k] = null;                      // remove the old key
+              const t = targetsOf(k); if (!t) return;
+              t.forEach(nk => { if (nk !== k && remote[nk] === undefined) upd[nk] = remote[k]; });
+              if (!t.includes(k)) upd[k] = null;   // remove the old key
             });
             const done = () => localStorage.setItem(fbFlag, "1");
             return Object.keys(upd).length ? base.update(upd).then(done) : done();
@@ -3969,7 +4018,7 @@
       const hvSub = hv === all ? null : wkSelectedSub;
       const totalW = hv.reduce((n, r) => n + r.ids.length, 0);
       const subsCount = new Set(hv.map(r => r.sub)).size;
-      const attempted = Object.keys(questionResults || {}).filter(id => !hvSub || id.indexOf(hvSub + "__") === 0).length;
+      const attempted = Object.keys(questionResults || {}).filter(id => !hvSub || (questionIdIndex[id] && questionIdIndex[id].sub === hvSub)).length;
       const masteryPct = attempted > totalW ? Math.round(((attempted - totalW) / attempted) * 100) : 0;
       const topCh = hv.slice().sort((a, b) => b.ids.length - a.ids.length)[0];
       document.getElementById("wkSub").textContent = totalW + " questions need practice";
