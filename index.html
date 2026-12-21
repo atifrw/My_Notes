@@ -2952,8 +2952,10 @@
       if(!isGuest) {
         const user = auth.currentUser;
         if (user) {
+          expPendingSet(qKey, true);   // cleared once Firebase has it
           database.ref(FIREBASE_PATH + '/' + user.uid + '/custom_explanations/' + qKey).set(html)
-          .catch(e => console.warn("Firebase backup save failed (already safe locally):", e.message));
+          .then(() => expPendingSet(qKey, false))
+          .catch(e => console.warn("Firebase save failed; will retry when this question is opened again:", e.message));
         }
       }
 
@@ -3464,27 +3466,46 @@
       return `<div class="explanation-header-row"><span class="explanation-title">💡 व्याख्या</span><button class="edit-exp-toggle-btn" onclick="openExplanationEditor()">${finalText ? "Edit ✎" : "Add ✎"}</button></div>${inner}`;
     }
 
+    // Explanations that could not reach Firebase yet (offline etc.); they are pushed the next time the question is opened.
+    function expPendingGet() { try { return JSON.parse(localStorage.getItem(STORAGE_PREFIX + "exp_pending") || "{}"); } catch (e) { return {}; } }
+    function expPendingSet(key, on) {
+      const p = expPendingGet(); if (on) p[key] = 1; else delete p[key];
+      localStorage.setItem(STORAGE_PREFIX + "exp_pending", JSON.stringify(p));
+    }
+
     function loadExplanationForCurrentQuestion(q, onUpdate) {
       const questionIdAtRenderTime = q.id;
       const qKey = expKeyFor(q);
-      let localExps = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "custom_explanations") || "{}");
-      if(localExps[qKey] !== undefined) {
-        q.customExplanation = localExps[qKey];
-      } else if(!q.customExplanation && !isGuest) {
-        const user = auth.currentUser;
-        if(user) {
-          const refBase = FIREBASE_PATH + '/' + user.uid + '/custom_explanations/';
-          // new ID key first; the old text key only if this account has not been migrated yet
-          database.ref(refBase + qKey).once('value').then(snap => snap.exists() ? snap : database.ref(refBase + getSafeQuestionKey(q.question)).once('value')).then(snap => {
-            if(snap.exists() && !q.customExplanation) {
-              q.customExplanation = snap.val();
-              const stillOnSameQuestion = selectedQuestions[currentIdx] &&
-                                           selectedQuestions[currentIdx].id === questionIdAtRenderTime;
-              if(stillOnSameQuestion) onUpdate();
-            }
-          });
+      const lsKey = STORAGE_PREFIX + "custom_explanations";
+      let localExps = JSON.parse(localStorage.getItem(lsKey) || "{}");
+      const hadLocal = localExps[qKey] !== undefined;
+      if(hadLocal) q.customExplanation = localExps[qKey];     // show what this device has straight away
+      if(isGuest) return;
+      const user = auth.currentUser; if(!user) return;
+
+      // Logged in: Firebase is the shared copy, so always compare with it (another device may have changed it).
+      const refBase = FIREBASE_PATH + '/' + user.uid + '/custom_explanations/';
+      const keyRef = database.ref(refBase + qKey);
+      keyRef.once('value').then(snap => {
+        if (!hadLocal && !snap.exists()) return database.ref(refBase + getSafeQuestionKey(q.question)).once('value');  // account not migrated yet
+        return snap;
+      }).then(snap => {
+        const remote = snap.exists() ? snap.val() : undefined;
+        const nowLocal = JSON.parse(localStorage.getItem(lsKey) || "{}")[qKey];
+        if (expPendingGet()[qKey] && nowLocal !== undefined) {                    // this device has a newer edit not uploaded yet
+          return keyRef.set(nowLocal).then(() => expPendingSet(qKey, false));
         }
-      }
+        if (remote === undefined) {                                               // never uploaded from this device
+          if (nowLocal !== undefined) keyRef.set(nowLocal).catch(() => {});
+          return;
+        }
+        if (remote === nowLocal) return;                                          // already the same
+        const all = JSON.parse(localStorage.getItem(lsKey) || "{}");
+        all[qKey] = remote; localStorage.setItem(lsKey, JSON.stringify(all));     // newer one from another device
+        q.customExplanation = remote;
+        const stillOnSameQuestion = selectedQuestions[currentIdx] && selectedQuestions[currentIdx].id === questionIdAtRenderTime;
+        if(stillOnSameQuestion) onUpdate();
+      }).catch(e => console.warn("Explanation sync skipped (offline?):", e.message));
     }
 
     function showQuestion() {
