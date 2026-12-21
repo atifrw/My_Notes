@@ -1514,6 +1514,50 @@
     .tr-rvp { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--rc); background: color-mix(in srgb, var(--rc) 14%, transparent); }
     .tr-rvp i { width: 7px; height: 7px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 8px var(--rc); }
 
+  
+    /* ===== QUESTION BOOK ===== */
+    #qbookModal { display: none; position: fixed; inset: 0; z-index: 9000; flex-direction: column; background: #f6efdf; color: #2b2118; }
+    [data-theme="dark"] #qbookModal { background: #15120e; color: #efe6d4; }
+    .qb-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; box-shadow: 0 6px 18px -10px rgba(0,0,0,.6); }
+    .qb-back, .qb-print { border: 0; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.18); color: #fff; font-size: 20px; cursor: pointer; }
+    .qb-title { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+    .qb-title b { font-size: 18px; font-family: Georgia, "Noto Serif", serif; }
+    .qb-title small { opacity: .85; font-size: 12px; }
+    .qb-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 4px; scrollbar-width: none; }
+    .qb-tabs::-webkit-scrollbar { display: none; }
+    .qb-tab { flex: none; border: 1.5px solid #d8c7a5; background: #fffaf0; color: #6b4a22; padding: 8px 13px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .qb-tab i { font-style: normal; font-size: 12px; margin-left: 5px; padding: 1px 7px; border-radius: 999px; background: rgba(124,74,30,.12); }
+    .qb-tab.on { background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; border-color: transparent; box-shadow: 0 8px 16px -9px rgba(124,74,30,.9); }
+    .qb-tab.on i { background: rgba(255,255,255,.25); }
+    [data-theme="dark"] .qb-tab { background: #231d15; border-color: #3d3326; color: #e2c9a0; }
+    .qb-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px 8px; }
+    .qb-filters select { flex: 1 1 140px; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #d8c7a5; background: #fffaf0; color: inherit; font-size: 14px; }
+    [data-theme="dark"] .qb-filters select { background: #231d15; border-color: #3d3326; }
+    .qb-sw { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+    .qb-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .qb-card { position: relative; background: #fffdf7; border: 1px solid #e6d7b8; border-left: 6px solid #a9692b; border-radius: 6px 14px 14px 6px; padding: 14px 14px 12px; margin-bottom: 14px; box-shadow: 0 10px 22px -16px rgba(80,50,15,.55), inset 0 0 40px rgba(212,176,120,.12); font-family: Georgia, "Noto Serif Devanagari", "Noto Serif", serif; }
+    [data-theme="dark"] .qb-card { background: #1e1912; border-color: #3a2f20; border-left-color: #c58a4a; box-shadow: none; }
+    .qb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-family: system-ui, sans-serif; }
+    .qb-no { background: #7c4a1e; color: #fff; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+    .qb-tag { font-size: 11.5px; color: #8a6a3f; background: rgba(169,105,43,.12); padding: 3px 9px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [data-theme="dark"] .qb-tag { color: #d9b783; }
+    .qb-flags { margin-left: auto; font-size: 14px; letter-spacing: 2px; }
+    .qb-q { font-size: 17px; line-height: 1.6; font-weight: 600; margin-bottom: 10px; }
+    .qb-img { max-width: 100%; max-height: 180px; border-radius: 8px; margin: 4px 0 10px; cursor: pointer; }
+    .qb-opts { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 7px; }
+    .qb-opts li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid #e6d7b8; border-radius: 10px; background: rgba(255,255,255,.6); font-size: 15.5px; line-height: 1.5; }
+    [data-theme="dark"] .qb-opts li { background: rgba(255,255,255,.03); border-color: #3a2f20; }
+    .qb-opts li b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(124,74,30,.14); color: #7c4a1e; display: grid; place-items: center; font-size: 12.5px; font-family: system-ui, sans-serif; }
+    [data-theme="dark"] .qb-opts li b { color: #e2c9a0; }
+    #qbookModal:not(.qb-hide) .qb-opts li.ok { border-color: #10b981; background: linear-gradient(135deg, rgba(16,185,129,.16), rgba(16,185,129,.05)); }
+    #qbookModal:not(.qb-hide) .qb-opts li.ok b { background: #10b981; color: #fff; }
+    .qb-ans { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; color: #047857; background: rgba(16,185,129,.12); border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; }
+    [data-theme="dark"] .qb-ans { color: #6ee7b7; }
+    .qb-exp { border-top: 1px dashed #d8c7a5; padding-top: 8px; font-size: 15px; line-height: 1.65; }
+    .qb-exp h5 { margin: 0 0 4px; font-family: system-ui, sans-serif; font-size: 12.5px; color: #a9692b; letter-spacing: .4px; }
+    #qbookModal.qb-hide .qb-ans, #qbookModal.qb-hide .qb-exp { display: none; }
+    .qb-empty { text-align: center; padding: 50px 16px; opacity: .7; font-family: system-ui, sans-serif; }
+    .qb-more { display: none; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #7c4a1e, #a9692b); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -1661,11 +1705,11 @@
                     <div class="card-sub">Practice your bookmarked questions.</div>
                 </div>
             </button>
-            <button class="grid-card green-card" onclick="openSavedListModal()">
-                <div class="card-icon">📋</div>
+            <button class="grid-card green-card" onclick="openQBook()">
+                <div class="card-icon">📖</div>
                 <div class="card-content">
-                    <div class="card-title">Save List</div>
-                    <div class="card-sub">View & print your saved questions.</div>
+                    <div class="card-title">Question Book</div>
+                    <div class="card-sub">सारे सवाल, विकल्प, उत्तर &amp; व्याख्या – book style में पढ़ें।</div>
                 </div>
             </button>
             <button class="grid-card purple-card" onclick="backToModeSelect()">
@@ -1753,12 +1797,21 @@
     </div>
   </div>
 
-  <div id="savedListModal" class="modal no-print">
-    <div class="modal-content">
-      <span class="close-modal" onclick="closeSavedList()">&times;</span>
-      <h3 style="text-align:center; color:#3498db;">⭐ सहेजे गए सवालों की लिस्ट</h3>
-      <button class="main-btn" style="background:#27ae60; color:white;" onclick="window.print()">🖨️ Download PDF / Print</button>
-      <div id="savedListContent"></div>
+  <div id="qbookModal" class="no-print">
+    <div class="qb-head">
+      <button class="qb-back" onclick="closeQBook()" aria-label="Back">←</button>
+      <div class="qb-title"><b>📖 Question Book</b><small id="qbSub"></small></div>
+      <button class="qb-print" onclick="qbPrint()" title="Print / PDF">🖨️</button>
+    </div>
+    <div class="qb-tabs" id="qbTabs"></div>
+    <div class="qb-filters">
+      <select id="qbSubSel" onchange="qbSubChange()"></select>
+      <select id="qbChSel" onchange="qbChChange()"></select>
+      <label class="qb-sw"><input type="checkbox" id="qbShowAns" checked onchange="qbToggleAns()"><span>उत्तर दिखाएँ</span></label>
+    </div>
+    <div class="qb-scroll" id="qbScroll">
+      <div id="qbList"></div>
+      <button class="qb-more" id="qbMore" onclick="qbRenderMore()"></button>
     </div>
   </div>
 
@@ -1957,8 +2010,8 @@
         case "weak":
           document.getElementById("weakArea").style.display = "none";
           break;
-        case "savedList":
-          document.getElementById("savedListModal").style.display = "none";
+        case "qbook":
+          document.getElementById("qbookModal").style.display = "none";
           break;
         case "review":
           document.getElementById("reviewModal").style.display = "none";
@@ -4247,28 +4300,126 @@
       document.getElementById("reviewModal").style.display = "none";
     }
 
-    function openSavedListModal() {
-      const list = document.getElementById("savedListContent");
-      const printBody = document.getElementById("printBody");
-      list.innerHTML = ""; printBody.innerHTML = "";
-      const savedQs = resolveQuestionsByIds(savedList);
-      savedQs.forEach((q, i) => {
-        const finalExp = getFinalExp(q);
-        let content = `<div class="list-item"><span class="list-q">${i+1}. ${q.question}</span>`;
-        if(finalExp) content += `<div class="list-e">${finalExp}</div>`;
-        if(q.image) content += `<img src="${q.image}" class="exp-img" style="max-height:80px; width:auto;" onclick="openFullImg('${q.image}')">`;
-        content += `</div>`;
+    // ===== QUESTION BOOK =====
+    let qbTab = "all", qbSub = "", qbCh = "", qbRows = [], qbShown = 0;
+    const QB_CHUNK = 30;
+    const QB_TABS = [["all","📚 सभी"],["sub","🗂️ विषय वार"],["ch","📑 अध्याय वार"],["coll","❤️ My Collection"],["saved","⭐ Saved"],["weak","🎯 Weak Area"]];
 
-        list.innerHTML += content;
-        printBody.innerHTML += `<div class="print-box"><strong>Q${i+1}: ${q.question}</strong><p>Ans: ${finalExp || '---'}</p>${q.image ? '<img src="'+q.image+'" style="max-width:200px;">' : ''}</div>`;
-      });
-      document.getElementById("savedListModal").style.display = "block";
-      pushScreen("savedList");
+    function qbCollIds() {
+      const out = new Set();
+      Object.keys(collections).forEach(sub => Object.keys(collections[sub] || {}).forEach(ch => (collections[sub][ch] || []).forEach(id => out.add(id))));
+      return out;
     }
+    function qbBase(tab) {
+      if (tab === "coll") { const set = qbCollIds(); return allQuestionsFlat.filter(q => set.has(q.id)); }
+      if (tab === "saved") { const set = new Set(savedList); return allQuestionsFlat.filter(q => set.has(q.id)); }
+      if (tab === "weak") { const set = new Set(weakList); return allQuestionsFlat.filter(q => set.has(q.id)); }
+      return allQuestionsFlat;
+    }
+    function qbFiltered() {
+      let list = qbBase(qbTab);
+      if (qbTab !== "all" && qbSub) list = list.filter(q => q.sub === qbSub);
+      if ((qbTab === "ch" || qbTab === "coll" || qbTab === "saved" || qbTab === "weak") && qbCh) list = list.filter(q => q.ch === qbCh);
+      return list;
+    }
+    function qbDrawTabs() {
+      document.getElementById("qbTabs").innerHTML = QB_TABS.map(t =>
+        `<button class="qb-tab${qbTab === t[0] ? " on" : ""}" onclick="qbSetTab('${t[0]}')">${t[1]}<i>${t[0] === "sub" || t[0] === "ch" ? Object.keys(quizData).length : qbBase(t[0]).length}</i></button>`).join("");
+    }
+    function qbDrawSelects() {
+      const subSel = document.getElementById("qbSubSel"), chSel = document.getElementById("qbChSel");
+      const needSub = qbTab !== "all", needCh = qbTab !== "all" && qbTab !== "sub";
+      subSel.style.display = needSub ? "" : "none";
+      chSel.style.display = needCh ? "" : "none";
+      if (needSub) {
+        const base = qbBase(qbTab), subs = [];
+        Object.keys(quizData).forEach(x => { if (qbTab === "sub" || qbTab === "ch" || base.some(q => q.sub === x)) subs.push(x); });
+        if ((qbTab === "sub" || qbTab === "ch") && !qbSub && subs.length) qbSub = subs[0];
+        if (qbSub && !subs.includes(qbSub)) qbSub = (qbTab === "sub" || qbTab === "ch") ? (subs[0] || "") : "";
+        const allOpt = (qbTab === "sub" || qbTab === "ch") ? "" : `<option value="">-- सभी विषय --</option>`;
+        subSel.innerHTML = allOpt + subs.map(x => `<option value="${collEsc(x)}"${x === qbSub ? " selected" : ""}>${collEsc(x)}</option>`).join("");
+      }
+      if (needCh) {
+        let chs = [];
+        if (qbSub) {
+          const base = qbBase(qbTab);
+          chs = Object.keys(quizData[qbSub] || {}).filter(c => (qbTab === "ch") || base.some(q => q.sub === qbSub && q.ch === c));
+        }
+        if (qbCh && !chs.includes(qbCh)) qbCh = "";
+        chSel.innerHTML = `<option value="">-- सभी अध्याय --</option>` + chs.map(c => `<option value="${collEsc(c)}"${c === qbCh ? " selected" : ""}>${collEsc(c)}</option>`).join("");
+        chSel.disabled = !qbSub;
+      }
+    }
+    function qbSetTab(t) { qbTab = t; qbSub = ""; qbCh = ""; qbDrawTabs(); qbDrawSelects(); qbRefresh(); }
+    function qbSubChange() { qbSub = document.getElementById("qbSubSel").value; qbCh = ""; qbDrawSelects(); qbRefresh(); }
+    function qbChChange() { qbCh = document.getElementById("qbChSel").value; qbRefresh(); }
+    function qbToggleAns() { document.getElementById("qbookModal").classList.toggle("qb-hide", !document.getElementById("qbShowAns").checked); }
 
-    function closeSavedList() {
-      if (navStack[navStack.length - 1] === "savedList") { closeTopScreen(); return; }
-      document.getElementById("savedListModal").style.display = "none";
+    function qbPlain(h) { const d = document.createElement("div"); d.innerHTML = String(h == null ? "" : h); return d.textContent.trim(); }
+    function qbCard(q, n) {
+      const sv = savedList.includes(q.id), wk = weakList.includes(q.id);
+      const co = collections[q.sub] && collections[q.sub][q.ch] && collections[q.sub][q.ch].includes(q.id);
+      const flags = (co ? "❤️" : "") + (sv ? "⭐" : "") + (wk ? "🎯" : "");
+      const exp = getFinalExp(q);
+      const hasOpts = Array.isArray(q.options) && q.options.length > 0;
+      let h = `<article class="qb-card"><div class="qb-top"><span class="qb-no">Q.${n}</span><span class="qb-tag">${collEsc(q.sub || "")} › ${collEsc(q.ch || "")}</span><span class="qb-flags">${flags}</span></div>`;
+      h += `<div class="qb-q">${q.question}</div>`;
+      if (q.image) h += `<img class="qb-img" src="${q.image}" onclick="openFullImg('${q.image}')">`;
+      let ansLabel = "";
+      if (hasOpts) {
+        const ap = qbPlain(q.answer);
+        h += `<ol class="qb-opts">` + q.options.map((o, i) => {
+          const ok = o === q.answer || (ap && qbPlain(o) === ap);
+          const lb = String.fromCharCode(65 + i);
+          if (ok) ansLabel = `(${lb}) `;
+          return `<li class="${ok ? "ok" : ""}"><b>${lb}</b><span>${o}</span></li>`;
+        }).join("") + `</ol>`;
+      }
+      if (q.answer) h += `<div class="qb-ans">✅ उत्तर: ${ansLabel}${hasOpts ? qbPlain(q.answer) : q.answer}</div>`;
+      if (exp) h += `<div class="qb-exp"><h5>📖 व्याख्या</h5>${exp}</div>`;
+      return h + `</article>`;
+    }
+    function qbRefresh() {
+      qbRows = qbFiltered(); qbShown = 0;
+      document.getElementById("qbList").innerHTML = "";
+      document.getElementById("qbSub").innerText = qbRows.length + " सवाल";
+      document.getElementById("qbScroll").scrollTop = 0;
+      if (!qbRows.length) {
+        const msg = { coll: "कोई सवाल My Collection में नहीं है।", saved: "अभी कोई सवाल Save नहीं किया है।", weak: "कोई Weak Area सवाल नहीं है।" }[qbTab] || "कोई सवाल नहीं मिला।";
+        document.getElementById("qbList").innerHTML = `<div class="qb-empty">📭<br>${msg}</div>`;
+        document.getElementById("qbMore").style.display = "none";
+        return;
+      }
+      qbRenderMore();
+    }
+    function qbRenderMore() {
+      const end = Math.min(qbShown + QB_CHUNK, qbRows.length), parts = [];
+      for (let i = qbShown; i < end; i++) parts.push(qbCard(qbRows[i], i + 1));
+      document.getElementById("qbList").insertAdjacentHTML("beforeend", parts.join(""));
+      qbShown = end;
+      const more = document.getElementById("qbMore");
+      if (qbShown < qbRows.length) { more.style.display = "block"; more.innerText = "⬇️ और दिखाएँ (" + (qbRows.length - qbShown) + " बाकी)"; }
+      else more.style.display = "none";
+    }
+    function openQBook() {
+      if (!qbTab) qbTab = "all";
+      qbDrawTabs(); qbDrawSelects(); qbRefresh();
+      document.getElementById("qbShowAns").checked = true; qbToggleAns();
+      document.getElementById("qbookModal").style.display = "flex";
+      pushScreen("qbook");
+    }
+    function closeQBook() {
+      if (navStack[navStack.length - 1] === "qbook") { closeTopScreen(); return; }
+      document.getElementById("qbookModal").style.display = "none";
+    }
+    function qbPrint() {
+      const pb = document.getElementById("printBody");
+      pb.innerHTML = qbRows.map((q, i) => {
+        const exp = getFinalExp(q);
+        const opts = Array.isArray(q.options) ? q.options.map((o, k) => `<div style="margin-left:14px;${(o === q.answer || qbPlain(o) === qbPlain(q.answer)) ? "font-weight:bold;" : ""}">(${String.fromCharCode(65 + k)}) ${o}</div>`).join("") : "";
+        return `<div class="print-box"><strong>Q${i + 1}: ${q.question}</strong>${q.image ? '<br><img src="' + q.image + '" style="max-width:200px;">' : ""}${opts}<p>Ans: ${q.answer || "---"}</p>${exp ? "<p>" + exp + "</p>" : ""}</div>`;
+      }).join("");
+      window.print();
     }
 
     let stopwatchSeconds = 0, stopwatchRunning = false;
@@ -4307,7 +4458,7 @@
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
-      openReview, closeReview, openSavedListModal, closeSavedList, openFullImg
+      openReview, closeReview, openQBook, closeQBook, qbSetTab, qbSubChange, qbChChange, qbToggleAns, qbRenderMore, qbPrint, openFullImg
     });
 
 
