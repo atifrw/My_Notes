@@ -1529,30 +1529,65 @@
     .qb-title small { color: var(--mu); font-size: 12.5px; }
     .qb-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 14px calc(30px + env(safe-area-inset-bottom, 0px)); }
 
-    .qbh-hero { position: relative; overflow: hidden; border-radius: 28px; padding: 22px 20px 20px; color: #fff; border: 1px solid rgba(255,255,255,.1);
-      background: radial-gradient(70% 90% at 100% 0%, rgba(139,92,246,.7), transparent 60%), radial-gradient(60% 80% at 0% 110%, rgba(6,182,212,.55), transparent 60%), #0b1020; box-shadow: 0 28px 44px -26px rgba(40,40,120,.85); }
-    .qbh-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: rgba(255,255,255,.7); }
-    .qbh-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.2); }
-    .qbh-big { font-size: 58px; line-height: 1.05; font-weight: 800; letter-spacing: -2px; margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
-    .qbh-cap { font-size: 14px; color: rgba(255,255,255,.72); margin-bottom: 16px; }
-    .qbh-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .qbh-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-    .qbh-pill svg { font-size: 14px; }
-    .qbh-sec { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mu); margin: 22px 4px 10px; }
+    .qbt-hero { border-radius: 28px; padding: 16px 16px 18px; color: #fff; background: radial-gradient(80% 120% at 100% 0%, rgba(255,255,255,.2), transparent 55%), linear-gradient(135deg, #4f46e5 0%, #7c3aed 45%, #c026d3 100%); box-shadow: 0 26px 40px -24px rgba(124,58,237,.9); }
+    .qbt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .qbt-top b { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+    .qbt-top b i { width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 0 4px rgba(251,191,36,.25); }
+    .qbt-top span { opacity: .8; }
+    .qbt-rule { height: 1px; background: rgba(255,255,255,.22); margin: 12px 0 16px; }
+    .qbt-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .qbt-half { display: flex; align-items: center; gap: 14px; }
+    .qbt-ringwrap { position: relative; flex: none; width: 104px; height: 104px; }
+    #qbookModal .qbt-ring { width: 100%; height: 100%; font-size: inherit; }
+    #qbookModal .qbt-ring circle { fill: none; stroke-width: 7; }
+    #qbookModal .qbt-ring .bg { stroke: rgba(255,255,255,.2); }
+    #qbookModal .qbt-ring .fg { stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(255,255,255,.35)); }
+    .qbt-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+    .qbt-center b { font-size: 25px; font-weight: 800; } .qbt-center b sup { font-size: 12px; margin-left: 1px; }
+    .qbt-center small { font-size: 9.5px; letter-spacing: 1.6px; font-weight: 700; opacity: .85; margin-top: 3px; }
+    .qbt-box { flex: 1; min-width: 0; padding: 4px 12px; border-radius: 18px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .qbt-box div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; font-size: 13.5px; border-bottom: 1px solid rgba(255,255,255,.16); }
+    .qbt-box div:last-child { border: 0; font-weight: 800; }
+    .qbt-box div span { display: inline-flex; align-items: center; gap: 7px; opacity: .92; } .qbt-box div b { font-variant-numeric: tabular-nums; }
+    .qbt-box i { width: 8px; height: 8px; border-radius: 50%; background: var(--d, #fff); }
 
-    .qbh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .qbh-tile { --a: #6366f1; position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "ico arr" "num num" "txt txt"; align-content: space-between; row-gap: 2px; text-align: left; min-height: 158px; padding: 16px; border-radius: 24px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); cursor: pointer; box-shadow: 0 1px 2px rgba(15,19,48,.04), 0 18px 30px -22px rgba(15,19,48,.35); transition: transform .15s; }
-    .qbh-tile::before { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%); pointer-events: none; }
-    .qbh-tile:active { transform: scale(.97); }
-    .qbh-ico { grid-area: ico; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; font-size: 22px; color: var(--a); background: color-mix(in srgb, var(--a) 14%, transparent); }
-    .qbh-arr { grid-area: arr; position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; color: var(--mu); background: var(--soft); }
-    .qbh-num { grid-area: num; align-self: end; margin-top: 18px; font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; position: relative; }
-    .qbh-txt { grid-area: txt; position: relative; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
-    .qbh-txt b { font-size: 15.5px; font-weight: 700; }
-    .qbh-txt small { font-size: 12px; color: var(--mu); line-height: 1.35; }
-    .qbh-tile.wide { grid-column: 1 / -1; min-height: 0; grid-template-columns: auto 1fr auto auto; grid-template-areas: "ico txt num arr"; align-items: center; column-gap: 14px; padding: 15px 16px; }
-    .qbh-tile.wide .qbh-num { margin: 0; font-size: 26px; }
-    .qbh-tile.wide .qbh-txt { margin: 0; }
+    .qbt-h { display: flex; align-items: center; gap: 9px; margin: 22px 2px 11px; font-size: 15px; font-weight: 800; }
+    .qbt-h::before { content: ""; width: 4px; height: 17px; border-radius: 4px; background: linear-gradient(#6366f1, #c026d3); }
+    .qbt-h button { margin-left: auto; border: 0; background: none; color: #7c3aed; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .qbt-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .qbt-st { --a: #6366f1; position: relative; overflow: hidden; padding: 16px 4px 11px; border-radius: 18px; border: 1px solid var(--bd); color: var(--tx); text-align: center; cursor: pointer; background: linear-gradient(180deg, color-mix(in srgb, var(--a) 11%, var(--sf)), var(--sf)); box-shadow: 0 14px 22px -20px var(--a); }
+    .qbt-st::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 4px 4px; background: var(--a); }
+    .qbt-st:active { transform: scale(.96); }
+    .qbt-st b { display: block; font-size: 26px; line-height: 1.1; font-weight: 800; color: var(--a); font-variant-numeric: tabular-nums; }
+    .qbt-st span { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; }
+    .qbt-br { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .qbt-bt { --a: #8b5cf6; display: flex; align-items: center; gap: 11px; padding: 12px; border-radius: 20px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); text-align: left; cursor: pointer; box-shadow: 0 14px 24px -22px var(--a); }
+    .qbt-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; font-size: 21px; color: var(--a); background: color-mix(in srgb, var(--a) 14%, transparent); }
+    .qbt-bt div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+    .qbt-bt b { font-size: 14.5px; font-weight: 750; } .qbt-bt small { font-size: 11.5px; color: var(--mu); }
+    .qbt-go { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; color: #fff; background: linear-gradient(135deg, var(--a), color-mix(in srgb, var(--a) 60%, #c026d3)); }
+    .qbt-chips { display: flex; gap: 8px; overflow-x: auto; margin: 20px -14px 4px; padding: 2px 14px 6px; scrollbar-width: none; }
+    .qbt-chips::-webkit-scrollbar { display: none; }
+    .qbt-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .qbt-chip i { font-style: normal; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: rgba(124,58,237,.12); color: #7c3aed; }
+    .qbt-chip.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, #6366f1, #c026d3); box-shadow: 0 12px 20px -12px #7c3aed; }
+    .qbt-chip.on i { background: rgba(255,255,255,.25); color: #fff; }
+    .qbt-lbl { margin: 8px 3px 11px; font-size: 13px; font-weight: 700; color: var(--mu); display: flex; align-items: center; gap: 8px; }
+    .qbt-lbl button { margin-left: auto; border: 0; background: none; color: #7c3aed; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .qbt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+    .qbt-card { --a: #6366f1; padding: 14px; border-radius: 22px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(15,19,48,.04), 0 18px 28px -24px rgba(15,19,48,.5); }
+    .qbt-card:active { transform: scale(.98); }
+    .qbt-ch { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .qbt-ch .qbt-ic { width: 40px; height: 40px; font-size: 20px; }
+    .qbt-meta { flex: 1; min-width: 0; line-height: 1.3; }
+    .qbt-meta b { display: block; font-size: 14.5px; font-weight: 750; }
+    .qbt-meta small { font-size: 11.5px; color: var(--mu); }
+    .qbt-ch .qbt-go { width: 28px; height: 28px; font-size: 14px; }
+    .qbt-bar { margin-top: 10px; }
+    .qbt-bar p { display: flex; justify-content: space-between; align-items: center; margin: 0 0 5px; font-size: 12.5px; color: var(--mu); font-weight: 600; }
+    .qbt-bar p span { display: inline-flex; align-items: center; gap: 5px; } .qbt-bar p b { color: var(--tx); font-weight: 800; }
+    .qbt-bar div { height: 7px; border-radius: 7px; background: var(--soft); overflow: hidden; }
+    .qbt-bar div i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--f1), var(--f2)); }
 
     .qbp-list { display: grid; gap: 10px; }
     .qbp-row { --a: #8b5cf6; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); text-align: left; font-size: 15.5px; font-weight: 650; cursor: pointer; box-shadow: 0 12px 22px -20px rgba(15,19,48,.5); }
@@ -4391,27 +4426,77 @@
       const ttl = document.getElementById("qbTtl"), sub = document.getElementById("qbSub");
       document.getElementById("qbPrintBtn").style.visibility = st.v === "read" ? "visible" : "hidden";
       body.scrollTop = 0;
-      if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "आपकी पर्सनल लाइब्रेरी"; body.innerHTML = qbHome(); }
+      if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall · " + Object.keys(quizData).length + " विषय"; body.innerHTML = qbHome(); }
       else if (st.v === "pick") { ttl.innerText = QB_NAMES[st.tab]; sub.innerText = "विषय चुनें"; body.innerHTML = qbPickHtml(); }
       else if (st.v === "chs") { ttl.innerText = st.sub; sub.innerText = "अध्याय चुनें"; body.innerHTML = qbChsHtml(st); }
       else qbReader(st);
     }
 
+    let qbStats = {}, qbHomeSub = -1;
+    const QB_PAL = ["#6366f1", "#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#3b82f6", "#f97316"];
+    function qbBuildStats() {
+      const cs = new Set(); Object.keys(collections).forEach(x => Object.keys(collections[x] || {}).forEach(c => (collections[x][c] || []).forEach(id => cs.add(id))));
+      const ss = new Set(savedList), ws = new Set(weakList); qbStats = {};
+      allQuestionsFlat.forEach(q => {
+        const S = qbStats[q.sub] || (qbStats[q.sub] = { t: 0, c: 0, s: 0, w: 0, chs: {} });
+        const C = S.chs[q.ch] || (S.chs[q.ch] = { t: 0, c: 0, s: 0, w: 0 });
+        [S, C].forEach(o => { o.t++; if (cs.has(q.id)) o.c++; if (ss.has(q.id)) o.s++; if (ws.has(q.id)) o.w++; });
+      });
+    }
+    function qbRing(p, id, c1, c2) {
+      const C = 263.9, off = C * (1 - Math.min(1, p));
+      return `<div class="qbt-ringwrap"><svg class="qbt-ring" viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke="url(#${id})" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 50 50)"/></svg>`;
+    }
+    function qbBar(label, ic, n, t, f1, f2) {
+      const p = t ? Math.round(n / t * 100) : 0;
+      return `<div class="qbt-bar"><p><span>${QB_IC[ic]}${label}</span><b>${p}%</b></p><div><i style="width:${p}%;--f1:${f1};--f2:${f2}"></i></div></div>`;
+    }
+    function qbCardHtml(i, name, meta, st, onclick) {
+      const col = QB_PAL[i % QB_PAL.length];
+      return `<button class="qbt-card" style="--a:${col}" onclick="${onclick}"><div class="qbt-ch"><span class="qbt-ic">${QB_IC.sub}</span><span class="qbt-meta"><b>${collEsc(name)}</b><small>${meta}</small></span><span class="qbt-go">${QB_IC.chev}</span></div>${qbBar("Collection", "coll", st.c, st.t, "#fb7185", "#e11d48")}${qbBar("Weak", "weak", st.w, st.t, "#fdba74", "#ea580c")}</button>`;
+    }
+    function qbChipsHtml() {
+      return `<button class="qbt-chip${qbHomeSub < 0 ? " on" : ""}" onclick="qbChip(-1)">सभी विषय <i>${qbSubs.length}</i></button>` +
+        qbSubs.map((x, i) => `<button class="qbt-chip${qbHomeSub === i ? " on" : ""}" onclick="qbChip(${i})">${collEsc(x)} <i>${(qbStats[x] || { t: 0 }).t}</i></button>`).join("");
+    }
+    function qbGridHtml() {
+      if (qbHomeSub < 0) {
+        return `<div class="qbt-lbl">Subject-wise · ${qbSubs.length} विषय</div><div class="qbt-grid">` +
+          qbSubs.map((x, i) => { const st = qbStats[x] || { t: 0, c: 0, w: 0, chs: {} }; return qbCardHtml(i, x, `${Object.keys(quizData[x]).length} अध्याय · ${st.t} प्रश्न`, st, `qbCardSub(${i})`); }).join("") + `</div>`;
+      }
+      const sub = qbSubs[qbHomeSub]; qbChs = Object.keys(quizData[sub] || {});
+      return `<div class="qbt-lbl">Chapter-wise · ${qbChs.length} अध्याय<button onclick="qbReadSub()">पूरा विषय पढ़ें →</button></div><div class="qbt-grid">` +
+        qbChs.map((c, i) => qbCardHtml(qbHomeSub + i + 1, c, `${(qbStats[sub].chs[c] || { t: 0 }).t} प्रश्न`, qbStats[sub].chs[c] || { t: 0, c: 0, w: 0 }, `qbCardCh(${i})`)).join("") + `</div>`;
+    }
+    function qbChip(i) {
+      qbHomeSub = i;
+      document.getElementById("qbChips").innerHTML = qbChipsHtml();
+      document.getElementById("qbHomeGrid").innerHTML = qbGridHtml();
+    }
+    function qbCardSub(i) { qbGo({ v: "chs", tab: "ch", sub: qbSubs[i] }); }
+    function qbCardCh(i) { qbGo({ v: "read", tab: "ch", sub: qbSubs[qbHomeSub], ch: qbChs[i] }); }
+    function qbReadSub() { qbGo({ v: "read", tab: "sub", sub: qbSubs[qbHomeSub], ch: "" }); }
     function qbHome() {
-      const subs = Object.keys(quizData), chN = subs.reduce((n, x) => n + Object.keys(quizData[x]).length, 0);
+      qbSubs = Object.keys(quizData); qbBuildStats();
+      if (qbHomeSub >= qbSubs.length) qbHomeSub = -1;
+      const chN = qbSubs.reduce((n, x) => n + Object.keys(quizData[x]).length, 0);
       const nc = qbBase("coll").length, ns = qbBase("saved").length, nw = qbBase("weak").length, tot = allQuestionsFlat.length;
-      const tile = (ic, a, t, d, n, tab, wide) => `<button class="qbh-tile${wide ? " wide" : ""}" style="--a:${a}" onclick="qbOpenTab('${tab}')"><span class="qbh-ico">${QB_IC[ic]}</span><span class="qbh-arr">${QB_IC.arrow}</span><span class="qbh-num">${n}</span><span class="qbh-txt"><b>${t}</b><small>${d}</small></span></button>`;
-      return `<div class="qbh-hero"><div class="qbh-eyebrow"><i></i>Your Library</div><div class="qbh-big">${tot}</div><div class="qbh-cap">सवाल · ${subs.length} विषय · ${chN} अध्याय</div>
-        <div class="qbh-pills"><span class="qbh-pill" style="color:#fda4af">${QB_IC.coll.replace("<svg", "<svg style='fill:currentColor;stroke:none'")}${nc}</span><span class="qbh-pill" style="color:#fcd34d">${QB_IC.saved.replace("<svg", "<svg style='fill:currentColor;stroke:none'")}${ns}</span><span class="qbh-pill" style="color:#fdba74">${QB_IC.weak}${nw}</span></div></div>
-        <div class="qbh-sec">Browse</div>
-        <div class="qbh-grid">
-          ${tile("all", "#6366f1", "सभी सवाल", "पूरी किताब शुरू से आख़िर तक", tot, "all", true)}
-          ${tile("sub", "#8b5cf6", "विषय वार", "एक विषय चुनें", subs.length, "sub")}
-          ${tile("ch", "#06b6d4", "अध्याय वार", "विषय → अध्याय", chN, "ch")}
-          ${tile("coll", "#f43f5e", "My Collection", "आपके चुने सवाल", nc, "coll")}
-          ${tile("saved", "#f59e0b", "Saved", "Bookmark किए सवाल", ns, "saved")}
-          ${tile("weak", "#f97316", "Weak Area", "जहाँ सुधार चाहिए", nw, "weak", true)}
-        </div>`;
+      const pc = tot ? nc / tot : 0, pw = tot ? nw / tot : 0;
+      const st = (a, ic, n, t, tab) => `<button class="qbt-st" style="--a:${a}" onclick="qbOpenTab('${tab}')"><b>${n}</b><span>${t}</span></button>`;
+      const br = (a, ic, t, d, tab) => `<button class="qbt-bt" style="--a:${a}" onclick="qbOpenTab('${tab}')"><span class="qbt-ic">${QB_IC[ic]}</span><div><b>${t}</b><small>${d}</small></div><span class="qbt-go">${QB_IC.chev}</span></button>`;
+      return `<div class="qbt-hero"><div class="qbt-top"><b><i></i>Overall</b><span>${chN} अध्याय • ${tot} प्रश्न</span></div><div class="qbt-rule"></div>
+        <div class="qbt-halves">
+          <div class="qbt-half">${qbRing(pc, "qbg1", "#a7f3d0", "#34d399")}<div class="qbt-center"><b>${Math.round(pc * 100)}<sup>%</sup></b><small>COLLECTION</small></div></div>
+            <div class="qbt-box"><div><span><i style="--d:#fb7185"></i>Collection</span><b>${nc}</b></div><div><span><i style="--d:#fcd34d"></i>Saved</span><b>${ns}</b></div><div><span>Total</span><b>${tot}</b></div></div></div>
+          <div class="qbt-half">${qbRing(pw, "qbg2", "#fde68a", "#fb923c")}<div class="qbt-center"><b>${Math.round(pw * 100)}<sup>%</sup></b><small>WEAK</small></div></div>
+            <div class="qbt-box"><div><span><i style="--d:#fdba74"></i>Weak</span><b>${nw}</b></div><div><span><i style="--d:#93c5fd"></i>विषय</span><b>${qbSubs.length}</b></div><div><span>अध्याय</span><b>${chN}</b></div></div></div>
+        </div></div>
+        <div class="qbt-h">Quick Filters</div>
+        <div class="qbt-stats">${st("#6366f1", "all", tot, "सभी", "all")}${st("#f43f5e", "coll", nc, "Collection", "coll")}${st("#f59e0b", "saved", ns, "Saved", "saved")}${st("#f97316", "weak", nw, "Weak", "weak")}</div>
+        <div class="qbt-h">Browse By</div>
+        <div class="qbt-br">${br("#8b5cf6", "sub", "विषय वार", qbSubs.length + " विषय", "sub")}${br("#06b6d4", "ch", "अध्याय वार", chN + " अध्याय", "ch")}</div>
+        <div class="qbt-chips" id="qbChips">${qbChipsHtml()}</div>
+        <div id="qbHomeGrid">${qbGridHtml()}</div>`;
     }
     function qbPickHtml() {
       qbSubs = Object.keys(quizData);
@@ -4522,7 +4607,7 @@
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
-      openReview, closeReview, openQBook, closeQBook, qbOpenTab, qbPickSub, qbPickCh, qbSelSub, qbSelCh, qbToggleAns, qbRenderMore, qbPrint, openFullImg
+      openReview, closeReview, openQBook, closeQBook, qbChip, qbCardSub, qbCardCh, qbReadSub, qbOpenTab, qbPickSub, qbPickCh, qbSelSub, qbSelCh, qbToggleAns, qbRenderMore, qbPrint, openFullImg
     });
 
 
