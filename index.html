@@ -1718,6 +1718,9 @@
     [data-theme="dark"] #qbMenuBtn { color: #c4b5fd; }
     #qbMenuBtn svg { stroke-width: 1.9; font-size: 24px; }
     .qb-more { background: rgba(99,102,241,.12); color: #6366f1; box-shadow: none; font-weight: 700; }
+  .qbt-h .qbt-rb { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 6px 8px 6px 13px; border-radius: 999px; border: 1px solid rgba(124,58,237,.28); background: rgba(124,58,237,.1); color: #7c3aed; font-size: 12px; font-weight: 800; letter-spacing: .2px; cursor: pointer; }
+    .qbt-h .qbt-rb svg { font-size: 14px; }
+    [data-theme="dark"] .qbt-h .qbt-rb { color: #c4b5fd; }
   </style>
 </head>
 <body>
@@ -4462,7 +4465,7 @@
     }
 
     // ===== QUESTION BOOK =====
-    let qbObs = null, qbStack = [], qbRows = [], qbShown = 0, qbAns = true, qbSubs = [], qbChs = [];
+    let qbObs = null, qbStack = [], qbRows = [], qbShown = 0, qbAns = (() => { try { return localStorage.getItem("qbAns") !== "0"; } catch (e) { return true; } })(), qbSubs = [], qbChs = [];
     const QB_CHUNK = 30;
     const QB_NAMES = { all: "सभी सवाल", sub: "विषय वार", ch: "अध्याय वार", coll: "My Collection", saved: "Saved Questions", wk: "Weak Area", weak: "Weak Area" };
 
@@ -4562,11 +4565,11 @@
     }
     function qbGridHtml() {
       if (qbHomeSub < 0) {
-        return `<div class="qbt-lbl">Subject-wise · ${qbSubs.length} विषय</div><div class="qbt-grid">` +
+        return `<div class="qbt-h" style="margin-top:14px">Subject-wise · ${qbSubs.length} विषय</div><div class="qbt-grid">` +
           qbSubs.map((x, i) => qbSubCard(i, x, Object.keys(quizData[x]).length + " अध्याय • " + (qbStats[x] || { t: 0 }).t + " प्रश्न", `qbCardSub(${i})`)).join("") + `</div>`;
       }
       const sub = qbSubs[qbHomeSub]; qbChs = Object.keys(quizData[sub] || {});
-      return `<div class="qbt-lbl">Chapter-wise · ${qbChs.length} अध्याय<button onclick="qbReadSub()">पूरा विषय पढ़ें →</button></div><div class="qbt-grid">` +
+      return `<div class="qbt-h" style="margin-top:14px">Chapter-wise · ${qbChs.length} अध्याय<button class="qbt-rb" onclick="qbReadSub()">Read All ${QB_IC.chev}</button></div><div class="qbt-grid">` +
         qbChs.map((c, i) => qbSubCard(qbHomeSub + i + 1, c, collEsc(sub) + " • " + ((qbStats[sub].chs[c] || { t: 0 }).t) + " प्रश्न", `qbCardCh(${i})`, i + 1)).join("") + `</div>`;
     }
     function qbChip(i) {
@@ -4624,7 +4627,8 @@
     function qbSelSub(v) { const st = qbStack[qbStack.length - 1]; st.sub = v; st.ch = ""; qbReader(st); }
     function qbSelCh(v) { const st = qbStack[qbStack.length - 1]; st.ch = v; qbReader(st); }
     function qbToggleAns(on) {
-      qbAns = on; document.getElementById("qbookModal").classList.toggle("qb-hide", !on);
+      qbAns = on; try { localStorage.setItem("qbAns", on ? "1" : "0"); } catch (e) {}
+      document.getElementById("qbookModal").classList.toggle("qb-hide", !on);
       document.querySelectorAll("#qbList .qb-card.done").forEach(c => { c.classList.remove("done"); c.querySelectorAll("li").forEach(l => l.classList.remove("right", "wrong", "reveal")); });
       const chk = document.getElementById("qbAnsChk"); if (chk) chk.checked = on;
     }
