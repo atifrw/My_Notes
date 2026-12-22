@@ -1633,7 +1633,34 @@
     #qbookModal.qb-hide .qb-ans, #qbookModal.qb-hide .qb-exp { display: none; }
     .qb-empty { text-align: center; padding: 60px 16px; color: var(--mu); font-weight: 600; }
     .qb-more { display: none; width: 100%; padding: 14px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 16px 26px -16px rgba(99,102,241,.9); }
-  </style>
+  
+    /* ===== QB v5 premium ===== */
+    #qbookModal .qb-head { background: linear-gradient(90deg, rgba(253,242,251,.96), rgba(243,238,254,.96)); border-bottom: 1px solid rgba(168,85,247,.16); padding-bottom: 12px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    [data-theme="dark"] #qbookModal .qb-head { background: linear-gradient(90deg, rgba(36,20,48,.96), rgba(20,22,44,.96)); border-bottom-color: rgba(168,85,247,.22); }
+    .qb-logo { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; color: #fff; font-size: 25px; background: linear-gradient(135deg, #6366f1 0%, #a21caf 100%); box-shadow: 0 12px 20px -10px rgba(124,58,237,.85), inset 0 1px 0 rgba(255,255,255,.35); }
+    #qbookModal .qb-title b { font-size: 21px; font-weight: 800; background: linear-gradient(90deg, #4f46e5, #c026d3); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    @keyframes qbUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .qbt-st, .qbt-card2, .qb-card { animation: qbUp .45s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+    #qbookModal .qbt-h { margin-top: 6px; }
+    .qbt-st { padding: 14px 4px 13px; }
+    .qbt-st .qbt-sic { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 8px; border-radius: 12px; font-size: 17px; color: var(--a); background: color-mix(in srgb, var(--a) 15%, transparent); }
+    .qbt-st b { font-size: 27px; }
+    .qbt-chips { margin-top: 22px; gap: 10px; padding-bottom: 8px; }
+    .qbt-chip { padding: 12px 18px; font-size: 16.5px; font-weight: 750; gap: 10px; box-shadow: 0 10px 18px -16px rgba(15,19,48,.5); }
+    .qbt-chip i { font-size: 14px; font-weight: 800; padding: 3px 11px; }
+    .qbt-lbl { font-size: 14px; margin-top: 10px; }
+    .qbt-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .qbt-card2 { --a: #6366f1; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; min-height: 172px; padding: 16px; border-radius: 26px; border: 1px solid var(--bd); color: var(--tx); text-align: left; cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--a) 12%, var(--sf)), var(--sf) 58%); box-shadow: 0 1px 2px rgba(15,19,48,.04), 0 22px 34px -26px var(--a); transition: transform .15s; }
+    .qbt-card2:active { transform: scale(.97); }
+    .qbt-card2::after { content: ""; position: absolute; right: -46px; bottom: -46px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--a) 26%, transparent), transparent 70%); pointer-events: none; }
+    .qbt-r1 { display: flex; justify-content: space-between; align-items: flex-start; }
+    .qbt-card2 .qbt-ic { width: 52px; height: 52px; font-size: 26px; border-radius: 17px; background: linear-gradient(135deg, var(--a), color-mix(in srgb, var(--a) 55%, #c026d3)); color: #fff; box-shadow: 0 14px 22px -12px var(--a), inset 0 1px 0 rgba(255,255,255,.4); }
+    .qbt-card2 .qbt-go { width: 32px; height: 32px; color: var(--a); background: color-mix(in srgb, var(--a) 14%, transparent); }
+    .qbt-nm { font-size: 17px; font-weight: 800; line-height: 1.35; letter-spacing: -.1px; position: relative; z-index: 1; }
+    .qbt-pl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; position: relative; z-index: 1; }
+    .qbt-pl span { font-size: 12px; font-weight: 750; padding: 4px 10px; border-radius: 999px; color: var(--a); background: color-mix(in srgb, var(--a) 13%, transparent); }
+    .qb-card { --i: 0; }
+      </style>
 </head>
 <body>
 
@@ -1874,7 +1901,7 @@
 
   <div id="qbookModal" class="no-print">
     <div class="qb-head">
-      <button class="qb-hb" onclick="closeQBook()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span class="qb-logo" id="qbLogo"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4.5 8 4.5 12 7c4-2.5 7.5-2.5 10-1.5V19c-2.5-1-6-1-10 1.5C8 18 4.5 18 2 19V5.5Z"/><path d="M12 7v13.5"/></svg></span><button class="qb-hb" id="qbBack" style="display:none" onclick="closeQBook()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
       <div class="qb-title"><b id="qbTtl">Question Book</b><small id="qbSub"></small></div>
       <button class="qb-hb" id="qbPrintBtn" onclick="qbPrint()" title="Print / PDF"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg></button>
     </div>
@@ -4424,9 +4451,11 @@
     function qbRender() {
       const st = qbStack[qbStack.length - 1], body = document.getElementById("qbBody");
       const ttl = document.getElementById("qbTtl"), sub = document.getElementById("qbSub");
-      document.getElementById("qbPrintBtn").style.visibility = st.v === "read" ? "visible" : "hidden";
+      const pbtn = document.getElementById("qbPrintBtn"); pbtn.style.display = st.v === "home" ? "none" : "grid"; pbtn.style.visibility = st.v === "read" ? "visible" : "hidden";
+      document.getElementById("qbBack").style.display = st.v === "home" ? "none" : "grid";
+      document.getElementById("qbLogo").style.display = st.v === "home" ? "grid" : "none";
       body.scrollTop = 0;
-      if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall · " + Object.keys(quizData).length + " विषय"; body.innerHTML = qbHome(); }
+      if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall • " + Object.keys(quizData).reduce((n, x) => n + Object.keys(quizData[x]).length, 0) + " अध्याय"; body.innerHTML = qbHome(); }
       else if (st.v === "pick") { ttl.innerText = QB_NAMES[st.tab]; sub.innerText = "विषय चुनें"; body.innerHTML = qbPickHtml(); }
       else if (st.v === "chs") { ttl.innerText = st.sub; sub.innerText = "अध्याय चुनें"; body.innerHTML = qbChsHtml(st); }
       else qbReader(st);
@@ -4459,42 +4488,34 @@
       return `<button class="qbt-chip${qbHomeSub < 0 ? " on" : ""}" onclick="qbChip(-1)">सभी विषय <i>${qbSubs.length}</i></button>` +
         qbSubs.map((x, i) => `<button class="qbt-chip${qbHomeSub === i ? " on" : ""}" onclick="qbChip(${i})">${collEsc(x)} <i>${(qbStats[x] || { t: 0 }).t}</i></button>`).join("");
     }
+    function qbSubCard(i, name, pills, onclick, ic) {
+      const col = QB_PAL[i % QB_PAL.length];
+      return `<button class="qbt-card2" style="--a:${col};--i:${i % 12}" onclick="${onclick}"><div class="qbt-r1"><span class="qbt-ic">${QB_IC[ic || "sub"]}</span><span class="qbt-go">${QB_IC.chev}</span></div><div class="qbt-nm">${collEsc(name)}</div><div class="qbt-pl">${pills.map(p => `<span>${p}</span>`).join("")}</div></button>`;
+    }
     function qbGridHtml() {
       if (qbHomeSub < 0) {
         return `<div class="qbt-lbl">Subject-wise · ${qbSubs.length} विषय</div><div class="qbt-grid">` +
-          qbSubs.map((x, i) => { const st = qbStats[x] || { t: 0, c: 0, w: 0, chs: {} }; return qbCardHtml(i, x, `${Object.keys(quizData[x]).length} अध्याय · ${st.t} प्रश्न`, st, `qbCardSub(${i})`); }).join("") + `</div>`;
+          qbSubs.map((x, i) => qbSubCard(i, x, [Object.keys(quizData[x]).length + " अध्याय", (qbStats[x] || { t: 0 }).t + " प्रश्न"], `qbCardSub(${i})`)).join("") + `</div>`;
       }
       const sub = qbSubs[qbHomeSub]; qbChs = Object.keys(quizData[sub] || {});
       return `<div class="qbt-lbl">Chapter-wise · ${qbChs.length} अध्याय<button onclick="qbReadSub()">पूरा विषय पढ़ें →</button></div><div class="qbt-grid">` +
-        qbChs.map((c, i) => qbCardHtml(qbHomeSub + i + 1, c, `${(qbStats[sub].chs[c] || { t: 0 }).t} प्रश्न`, qbStats[sub].chs[c] || { t: 0, c: 0, w: 0 }, `qbCardCh(${i})`)).join("") + `</div>`;
+        qbChs.map((c, i) => qbSubCard(qbHomeSub + i + 1, c, ["अध्याय " + String(i + 1).padStart(2, "0"), ((qbStats[sub].chs[c] || { t: 0 }).t) + " प्रश्न"], `qbCardCh(${i})`, "ch")).join("") + `</div>`;
     }
     function qbChip(i) {
       qbHomeSub = i;
       document.getElementById("qbChips").innerHTML = qbChipsHtml();
       document.getElementById("qbHomeGrid").innerHTML = qbGridHtml();
     }
-    function qbCardSub(i) { qbGo({ v: "chs", tab: "ch", sub: qbSubs[i] }); }
+    function qbCardSub(i) { qbGo({ v: "read", tab: "sub", sub: qbSubs[i], ch: "" }); }
     function qbCardCh(i) { qbGo({ v: "read", tab: "ch", sub: qbSubs[qbHomeSub], ch: qbChs[i] }); }
     function qbReadSub() { qbGo({ v: "read", tab: "sub", sub: qbSubs[qbHomeSub], ch: "" }); }
     function qbHome() {
       qbSubs = Object.keys(quizData); qbBuildStats();
       if (qbHomeSub >= qbSubs.length) qbHomeSub = -1;
-      const chN = qbSubs.reduce((n, x) => n + Object.keys(quizData[x]).length, 0);
       const nc = qbBase("coll").length, ns = qbBase("saved").length, nw = qbBase("weak").length, tot = allQuestionsFlat.length;
-      const pc = tot ? nc / tot : 0, pw = tot ? nw / tot : 0;
-      const st = (a, ic, n, t, tab) => `<button class="qbt-st" style="--a:${a}" onclick="qbOpenTab('${tab}')"><b>${n}</b><span>${t}</span></button>`;
-      const br = (a, ic, t, d, tab) => `<button class="qbt-bt" style="--a:${a}" onclick="qbOpenTab('${tab}')"><span class="qbt-ic">${QB_IC[ic]}</span><div><b>${t}</b><small>${d}</small></div><span class="qbt-go">${QB_IC.chev}</span></button>`;
-      return `<div class="qbt-hero"><div class="qbt-top"><b><i></i>Overall</b><span>${chN} अध्याय • ${tot} प्रश्न</span></div><div class="qbt-rule"></div>
-        <div class="qbt-halves">
-          <div class="qbt-half">${qbRing(pc, "qbg1", "#a7f3d0", "#34d399")}<div class="qbt-center"><b>${Math.round(pc * 100)}<sup>%</sup></b><small>COLLECTION</small></div></div>
-            <div class="qbt-box"><div><span><i style="--d:#fb7185"></i>Collection</span><b>${nc}</b></div><div><span><i style="--d:#fcd34d"></i>Saved</span><b>${ns}</b></div><div><span>Total</span><b>${tot}</b></div></div></div>
-          <div class="qbt-half">${qbRing(pw, "qbg2", "#fde68a", "#fb923c")}<div class="qbt-center"><b>${Math.round(pw * 100)}<sup>%</sup></b><small>WEAK</small></div></div>
-            <div class="qbt-box"><div><span><i style="--d:#fdba74"></i>Weak</span><b>${nw}</b></div><div><span><i style="--d:#93c5fd"></i>विषय</span><b>${qbSubs.length}</b></div><div><span>अध्याय</span><b>${chN}</b></div></div></div>
-        </div></div>
-        <div class="qbt-h">Quick Filters</div>
-        <div class="qbt-stats">${st("#6366f1", "all", tot, "सभी", "all")}${st("#f43f5e", "coll", nc, "Collection", "coll")}${st("#f59e0b", "saved", ns, "Saved", "saved")}${st("#f97316", "weak", nw, "Weak", "weak")}</div>
-        <div class="qbt-h">Browse By</div>
-        <div class="qbt-br">${br("#8b5cf6", "sub", "विषय वार", qbSubs.length + " विषय", "sub")}${br("#06b6d4", "ch", "अध्याय वार", chN + " अध्याय", "ch")}</div>
+      const st = (a, ic, n, t, tab, i) => `<button class="qbt-st" style="--a:${a};--i:${i}" onclick="qbOpenTab('${tab}')"><span class="qbt-sic">${QB_IC[ic]}</span><b>${n}</b><span>${t}</span></button>`;
+      return `<div class="qbt-h">Quick Filters</div>
+        <div class="qbt-stats">${st("#6366f1", "all", tot, "सभी", "all", 0)}${st("#f43f5e", "coll", nc, "Collection", "coll", 1)}${st("#f59e0b", "saved", ns, "Saved", "saved", 2)}${st("#f97316", "weak", nw, "Weak", "weak", 3)}</div>
         <div class="qbt-chips" id="qbChips">${qbChipsHtml()}</div>
         <div id="qbHomeGrid">${qbGridHtml()}</div>`;
     }
