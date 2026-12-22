@@ -1624,7 +1624,7 @@
     .qb-opts li em { display: none; font-style: normal; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #059669; background: rgba(16,185,129,.16); white-space: nowrap; }
     #qbookModal:not(.qb-hide) .qb-opts li.ok { border-color: rgba(16,185,129,.55); background: rgba(16,185,129,.1); }
     #qbookModal:not(.qb-hide) .qb-opts li.ok b { color: #fff; border-color: transparent; background: #10b981; }
-    #qbookModal:not(.qb-hide) .qb-opts li.ok em { display: inline-block; }
+    #qbookModal:not(.qb-hide) .qb-opts li.ok em.e-ok { display: inline-block; }
     [data-theme="dark"] .qb-opts li em { color: #6ee7b7; }
     .qb-ans { margin-top: 10px; padding: 11px 13px; border-radius: 14px; font-size: 14.5px; font-weight: 700; color: #059669; background: rgba(16,185,129,.12); }
     .qb-exp { margin-top: 12px; padding: 13px 14px; border-radius: 16px; background: linear-gradient(135deg, rgba(99,102,241,.09), rgba(6,182,212,.07)); border: 1px solid rgba(99,102,241,.14); font-size: 15px; line-height: 1.7; }
@@ -1716,7 +1716,7 @@
     .qb-prbtn svg { font-size: 18px; }
       #qbMenuBtn { color: #6d28d9; border-color: rgba(124,58,237,.28); background: linear-gradient(135deg, rgba(99,102,241,.12), rgba(192,38,211,.12)); font-size: 22px; }
     [data-theme="dark"] #qbMenuBtn { color: #c4b5fd; }
-    #qbMenuBtn svg { stroke-width: 2; }
+    #qbMenuBtn svg { stroke-width: 1.9; font-size: 24px; }
     .qb-more { background: rgba(99,102,241,.12); color: #6366f1; box-shadow: none; font-weight: 700; }
   </style>
 </head>
@@ -1869,7 +1869,7 @@
                 <div class="card-icon">📖</div>
                 <div class="card-content">
                     <div class="card-title">Question Book</div>
-                    <div class="card-sub">सारे सवाल, विकल्प, उत्तर &amp; व्याख्या – book style में पढ़ें।</div>
+                    <div class="card-sub">Browse every question, book style.</div>
                 </div>
             </button>
             <button class="grid-card purple-card" onclick="backToModeSelect()">
@@ -1961,7 +1961,7 @@
     <div class="qb-head">
       <span class="qb-logo" id="qbLogo" onclick="qbLogoTap()"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4.5 8 4.5 12 7c4-2.5 7.5-2.5 10-1.5V19c-2.5-1-6-1-10 1.5C8 18 4.5 18 2 19V5.5Z"/><path d="M12 7v13.5"/></svg></span>
       <div class="qb-title"><b id="qbTtl">Question Book</b><small id="qbSub"></small></div>
-      <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 7h8.5M17.5 7H20M4 12h3.5M12.5 12H20M4 17h10.5M19.5 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></button>
+      <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button>
     </div>
     <div class="qb-body" id="qbBody"></div>
     <div class="qb-pop" id="qbPop">
