@@ -1527,7 +1527,14 @@
     .qb-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
     .qb-title b { font-size: 19px; font-weight: 750; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .qb-title small { color: var(--mu); font-size: 12.5px; }
-    .qb-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 14px calc(30px + env(safe-area-inset-bottom, 0px)); }
+    .qb-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 14px calc(96px + env(safe-area-inset-bottom, 0px)); }
+    .qb-fab { position: absolute; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; display: none; place-items: center; align-items: center; justify-content: center; color: #fff; font-size: 26px; background: linear-gradient(135deg, #4f46e5, #c026d3); box-shadow: 0 0 0 4px rgba(124,58,237,.2), 0 16px 26px -10px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.4); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .15s, opacity .2s; }
+    .qb-fab:active { transform: scale(.93); }
+    .qb-fab.off { opacity: .45; box-shadow: none; }
+    .qb-fab small { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; place-items: center; font: 700 11px/1 system-ui, sans-serif; color: #fff; background: #f59e0b; border: 2px solid var(--bg); }
+    .qbt-st.on { box-shadow: 0 0 0 2px var(--a), 0 14px 22px -16px var(--a); background: linear-gradient(180deg, color-mix(in srgb, var(--a) 22%, var(--sf)), var(--sf)); }
+    .qbt-card3.sel { box-shadow: 0 0 0 2px var(--a), 0 16px 26px -18px var(--a); }
+    .qbt-card3.zero { filter: grayscale(.5) opacity(.55); }
 
     .qbt-hero { border-radius: 28px; padding: 16px 16px 18px; color: #fff; background: radial-gradient(80% 120% at 100% 0%, rgba(255,255,255,.2), transparent 55%), linear-gradient(135deg, #4f46e5 0%, #7c3aed 45%, #c026d3 100%); box-shadow: 0 26px 40px -24px rgba(124,58,237,.9); }
     .qbt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
@@ -1967,6 +1974,7 @@
       <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button>
     </div>
     <div class="qb-body" id="qbBody"></div>
+    <button class="qb-fab" id="qbFab" onclick="qbReadHome()" aria-label="Open questions" style="display:none"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4.5 8 4.5 12 7c4-2.5 7.5-2.5 10-1.5V19c-2.5-1-6-1-10 1.5C8 18 4.5 18 2 19V5.5Z"/><path d="M12 7v13.5"/></svg><small id="qbFabN" style="display:none"></small></button>
     <div class="qb-pop" id="qbPop">
       <div class="qb-pop-bg" onclick="qbMenu(false)"></div>
       <div class="qb-sheet">
@@ -4510,7 +4518,7 @@
       qbRender();
     }
     function openQBook() {
-      qbStack = [{ v: "home" }];
+      qbStack = [{ v: "home" }]; qbScope = "all"; qbHomeSub = -1; qbSel = new Set();
       document.getElementById("qbookModal").classList.toggle("qb-hide", !qbAns); qbApplySize();
       document.getElementById("qbookModal").style.display = "flex";
       pushScreen("qbook"); qbRender();
@@ -4519,18 +4527,11 @@
       if (navStack[navStack.length - 1] === "qbook") { closeTopScreen(); return; }
       document.getElementById("qbookModal").style.display = "none";
     }
-    function qbOpenTab(t) {
-      if (t === "sub" || t === "ch") qbGo({ v: "pick", tab: t });
-      else qbGo({ v: "read", tab: t, sub: "", ch: "" });
-    }
-    function qbPickSub(i) {
-      const st = qbStack[qbStack.length - 1], sub = qbSubs[i];
-      if (st.tab === "sub") qbGo({ v: "read", tab: "sub", sub: sub, ch: "" });
-      else qbGo({ v: "chs", tab: "ch", sub: sub });
-    }
-    function qbPickCh(i) {
-      const st = qbStack[qbStack.length - 1];
-      qbGo({ v: "read", tab: "ch", sub: st.sub, ch: i < 0 ? "" : qbChs[i] });
+    // Home -> reader: the circular book button opens the questions of the current filter
+    // (scope tile + subject chip + selected chapters).
+    function qbReadHome() {
+      if (!qbFabCount()) return;
+      qbGo({ v: "read", tab: qbScope, sub: qbHomeSub >= 0 ? qbSubs[qbHomeSub] : "", chs: qbHomeSub >= 0 ? [...qbSel] : [] });
     }
 
     function qbRender() {
@@ -4539,13 +4540,15 @@
       const ttl = document.getElementById("qbTtl"), sub = document.getElementById("qbSub");
       document.getElementById("qbMenuBtn").style.display = st.v === "read" ? "grid" : "none"; qbMenu(false);
       body.scrollTop = 0;
-      if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall • " + Object.keys(quizData).reduce((n, x) => n + Object.keys(quizData[x]).length, 0) + " अध्याय"; body.innerHTML = qbHome(); }
-      else if (st.v === "pick") { ttl.innerText = QB_NAMES[st.tab]; sub.innerText = "विषय चुनें"; body.innerHTML = qbPickHtml(); }
-      else if (st.v === "chs") { ttl.innerText = st.sub; sub.innerText = "अध्याय चुनें"; body.innerHTML = qbChsHtml(st); }
+      document.getElementById("qbFab").style.display = st.v === "home" ? "flex" : "none";
+      if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall • " + Object.keys(quizData).reduce((n, x) => n + Object.keys(quizData[x]).length, 0) + " अध्याय"; body.innerHTML = qbHome(); qbUpdateFab(); }
       else qbReader(st);
     }
 
-    let qbStats = {}, qbHomeSub = -1;
+    // Home filters (all connected, like the Revision Tracker): scope tile (All / Collection / Saved / Weak)
+    // + subject chip / subject card + selected chapters. The circular book button opens the questions.
+    let qbStats = {}, qbHomeSub = -1, qbScope = "all", qbSel = new Set(), qbChList = [];
+    const QB_KEY = { all: "t", coll: "c", saved: "s", weak: "w" };
     const QB_PAL = ["#6366f1", "#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#3b82f6", "#f97316"];
     function qbBuildStats() {
       const cs = new Set(); Object.keys(collections).forEach(x => Object.keys(collections[x] || {}).forEach(c => (collections[x][c] || []).forEach(id => cs.add(id))));
@@ -4556,80 +4559,97 @@
         [S, C].forEach(o => { o.t++; if (cs.has(q.id)) o.c++; if (ss.has(q.id)) o.s++; if (ws.has(q.id)) o.w++; });
       });
     }
-    function qbRing(p, id, c1, c2) {
-      const C = 263.9, off = C * (1 - Math.min(1, p));
-      return `<div class="qbt-ringwrap"><svg class="qbt-ring" viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke="url(#${id})" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 50 50)"/></svg>`;
+    function qbN(o, tab) { return (o && o[QB_KEY[tab || qbScope]]) || 0; }                 // count of an object for a scope
+    function qbTotals() { const T = { t: 0, c: 0, s: 0, w: 0 }; Object.keys(qbStats).forEach(x => ["t", "c", "s", "w"].forEach(k => { T[k] += qbStats[x][k]; })); return T; }
+    function qbFabCount() {
+      if (qbHomeSub < 0) return qbN(qbTotals());
+      const S = qbStats[qbSubs[qbHomeSub]]; if (!S) return 0;
+      if (!qbSel.size) return qbN(S);
+      let n = 0; qbSel.forEach(c => { n += qbN(S.chs[c]); }); return n;
     }
-    function qbBar(label, ic, n, t, f1, f2) {
-      const p = t ? Math.round(n / t * 100) : 0;
-      return `<div class="qbt-bar"><p><span>${QB_IC[ic]}${label}</span><b>${p}%</b></p><div><i style="width:${p}%;--f1:${f1};--f2:${f2}"></i></div></div>`;
-    }
-    function qbCardHtml(i, name, meta, st, onclick) {
-      const col = QB_PAL[i % QB_PAL.length];
-      return `<button class="qbt-card" style="--a:${col}" onclick="${onclick}"><div class="qbt-ch"><span class="qbt-ic">${QB_IC.sub}</span><span class="qbt-meta"><b>${collEsc(name)}</b><small>${meta}</small></span><span class="qbt-go">${QB_IC.chev}</span></div>${qbBar("Collection", "coll", st.c, st.t, "#fb7185", "#e11d48")}${qbBar("Weak", "weak", st.w, st.t, "#fdba74", "#ea580c")}</button>`;
+    function qbUpdateFab() {
+      const f = document.getElementById("qbFab"); if (!f) return;
+      const n = qbFabCount();
+      f.classList.toggle("off", !n);
+      f.title = n + " सवाल";
+      const bd = document.getElementById("qbFabN");
+      bd.style.display = qbSel.size && qbHomeSub >= 0 ? "grid" : "none"; bd.textContent = qbSel.size;
     }
     function qbChipsHtml() {
       return `<button class="qbt-chip${qbHomeSub < 0 ? " on" : ""}" onclick="qbChip(-1)">सभी विषय <i>${qbSubs.length}</i></button>` +
-        qbSubs.map((x, i) => `<button class="qbt-chip${qbHomeSub === i ? " on" : ""}" onclick="qbChip(${i})">${collEsc(x)} <i>${(qbStats[x] || { t: 0 }).t}</i></button>`).join("");
+        qbSubs.map((x, i) => `<button class="qbt-chip${qbHomeSub === i ? " on" : ""}" onclick="qbChip(${i})">${collEsc(x)} <i>${qbN(qbStats[x])}</i></button>`).join("");
     }
-    function qbSubCard(i, name, meta, onclick, badge) {
+    function qbSubCard(i, name, meta, onclick, badge, extra) {
       const col = QB_PAL[i % QB_PAL.length];
       const lead = badge != null ? `<span class="qbt-num">${badge}</span>` : `<span class="qbt-tile">${getSubjectIcon(name)}</span>`;
-      return `<button class="qbt-card3" style="--a:${col};--i:${i % 12}" onclick="${onclick}">${lead}<span class="qbt-meta"><b>${collEsc(name)}</b><small>${meta}</small></span><span class="qbt-go">${QB_IC.chev}</span></button>`;
+      return `<button class="qbt-card3${extra || ""}" style="--a:${col};--i:${i % 12}" onclick="${onclick}">${lead}<span class="qbt-meta"><b>${collEsc(name)}</b><small>${meta}</small></span><span class="qbt-go">${QB_IC.chev}</span></button>`;
     }
+    function qbSelPill() { return qbSel.size ? `<button class="qbt-rb" onclick="qbClearSel()">✕ ${qbSel.size} selected</button>` : ""; }
     function qbGridHtml() {
       if (qbHomeSub < 0) {
         return `<div class="qbt-h" style="margin-top:14px">Subject-wise · ${qbSubs.length} विषय</div><div class="qbt-grid">` +
-          qbSubs.map((x, i) => qbSubCard(i, x, Object.keys(quizData[x]).length + " अध्याय • " + (qbStats[x] || { t: 0 }).t + " प्रश्न", `qbCardSub(${i})`)).join("") + `</div>`;
+          qbSubs.map((x, i) => qbSubCard(i, x, Object.keys(quizData[x]).length + " अध्याय • " + qbN(qbStats[x]) + " प्रश्न", `qbChip(${i})`)).join("") + `</div>`;
       }
-      const sub = qbSubs[qbHomeSub]; qbChs = Object.keys(quizData[sub] || {});
-      return `<div class="qbt-h" style="margin-top:14px">Chapter-wise · ${qbChs.length} अध्याय<button class="qbt-rb" onclick="qbReadSub()">Read All ${QB_IC.chev}</button></div><div class="qbt-grid">` +
-        qbChs.map((c, i) => qbSubCard(qbHomeSub + i + 1, c, collEsc(sub) + " • " + ((qbStats[sub].chs[c] || { t: 0 }).t) + " प्रश्न", `qbCardCh(${i})`, i + 1)).join("") + `</div>`;
+      const sub = qbSubs[qbHomeSub]; qbChList = Object.keys(quizData[sub] || {});
+      return `<div class="qbt-h" style="margin-top:14px">Chapter-wise · ${qbChList.length} अध्याय<span id="qbSelSlot" style="margin-left:auto">${qbSelPill()}</span></div><div class="qbt-grid" id="qbChGrid">` +
+        qbChList.map((c, i) => {
+          const n = qbN(qbStats[sub].chs[c]);
+          return qbSubCard(qbHomeSub + i + 1, c, collEsc(sub) + " • " + n + " प्रश्न", `qbToggleCh(${i})`, qbSel.has(c) ? "✓" : i + 1, (qbSel.has(c) ? " sel" : "") + (n ? "" : " zero"));
+        }).join("") + `</div>`;
     }
-    function qbChip(i) {
-      qbHomeSub = i;
+    function qbRefreshHome() {
       document.getElementById("qbChips").innerHTML = qbChipsHtml();
       document.getElementById("qbHomeGrid").innerHTML = qbGridHtml();
+      qbUpdateTiles(); qbUpdateFab();
     }
-    function qbCardSub(i) { qbGo({ v: "read", tab: "sub", sub: qbSubs[i], ch: "" }); }
-    function qbCardCh(i) { qbGo({ v: "read", tab: "ch", sub: qbSubs[qbHomeSub], ch: qbChs[i] }); }
-    function qbReadSub() { qbGo({ v: "read", tab: "sub", sub: qbSubs[qbHomeSub], ch: "" }); }
+    function qbChip(i) { qbHomeSub = i; qbSel = new Set(); qbRefreshHome(); }
+    // choosing a scope tile only changes the highlight, the chip counts and the cards' counts
+    function qbScopePick(t) {
+      qbScope = t;
+      if (qbHomeSub >= 0) { const S = qbStats[qbSubs[qbHomeSub]]; qbSel = new Set([...qbSel].filter(c => qbN(S.chs[c]) > 0)); }
+      qbRefreshHome();
+    }
+    // selecting a chapter only touches that card, the pill and the book button (no re-render / re-animation)
+    function qbToggleCh(i) {
+      const c = qbChList[i], sub = qbSubs[qbHomeSub]; if (c == null || !qbN(qbStats[sub].chs[c])) return;
+      const on = !qbSel.has(c); on ? qbSel.add(c) : qbSel.delete(c);
+      const card = document.getElementById("qbChGrid").children[i];
+      if (card) { card.classList.toggle("sel", on); const no = card.querySelector(".qbt-num"); if (no) no.textContent = on ? "✓" : i + 1; }
+      const slot = document.getElementById("qbSelSlot"); if (slot) slot.innerHTML = qbSelPill();
+      qbUpdateFab();
+    }
+    function qbClearSel() {
+      qbSel = new Set();
+      [...document.getElementById("qbChGrid").children].forEach((card, i) => { card.classList.remove("sel"); const no = card.querySelector(".qbt-num"); if (no) no.textContent = i + 1; });
+      const slot = document.getElementById("qbSelSlot"); if (slot) slot.innerHTML = qbSelPill();
+      qbUpdateFab();
+    }
+    function qbTilesData() {
+      const S = qbHomeSub >= 0 ? qbStats[qbSubs[qbHomeSub]] : qbTotals();
+      return { all: S.t, coll: S.c, saved: S.s, weak: S.w };
+    }
+    function qbUpdateTiles() {
+      const d = qbTilesData();
+      document.querySelectorAll("#qbTiles .qbt-st").forEach(el => { const t = el.dataset.t; el.classList.toggle("on", t === qbScope); el.querySelector("b").textContent = d[t]; });
+    }
     function qbHome() {
       qbSubs = Object.keys(quizData); qbBuildStats();
       if (qbHomeSub >= qbSubs.length) qbHomeSub = -1;
-      const nc = qbBase("coll").length, ns = qbBase("saved").length, nw = qbBase("weak").length, tot = allQuestionsFlat.length;
-      const st = (a, ic, n, t, tab, i) => `<button class="qbt-st" style="--a:${a};--i:${i}" onclick="qbOpenTab('${tab}')"><span class="qbt-sic">${QB_IC[ic]}</span><b>${n}</b><span>${t}</span></button>`;
+      const d = qbTilesData();
+      const st = (a, ic, t, label, i) => `<button class="qbt-st${qbScope === t ? " on" : ""}" data-t="${t}" style="--a:${a};--i:${i}" onclick="qbScopePick('${t}')"><span class="qbt-sic">${QB_IC[ic]}</span><b>${d[t]}</b><span>${label}</span></button>`;
       return `<div class="qbt-h">Quick Filters</div>
-        <div class="qbt-stats">${st("#6366f1", "all", tot, "सभी", "all", 0)}${st("#f43f5e", "coll", nc, "Collection", "coll", 1)}${st("#f59e0b", "saved", ns, "Saved", "saved", 2)}${st("#f97316", "weak", nw, "Weak", "weak", 3)}</div>
+        <div class="qbt-stats" id="qbTiles">${st("#6366f1", "all", "all", "सभी", 0)}${st("#f43f5e", "coll", "coll", "Collection", 1)}${st("#f59e0b", "saved", "saved", "Saved", 2)}${st("#f97316", "weak", "weak", "Weak", 3)}</div>
         <div class="qbt-h" style="margin-top:22px">Subject Filter</div>
         <div class="qbt-chips" id="qbChips">${qbChipsHtml()}</div>
         <div id="qbHomeGrid">${qbGridHtml()}</div>`;
     }
-    function qbPickHtml() {
-      qbSubs = Object.keys(quizData);
-      return `<div class="qbp-list">` + qbSubs.map((x, i) => `<button class="qbp-row" onclick="qbPickSub(${i})"><span class="qbp-no">${String(i + 1).padStart(2, "0")}</span><span class="qbp-name">${collEsc(x)}</span><span class="qbp-cnt">${qbCount(x)}</span>${QB_IC.chev}</button>`).join("") + `</div>`;
-    }
-    function qbChsHtml(st) {
-      qbChs = Object.keys(quizData[st.sub] || {});
-      return `<div class="qbp-list"><button class="qbp-row all" onclick="qbPickCh(-1)"><span class="qbp-no">${QB_IC.all}</span><span class="qbp-name">सभी अध्याय</span><span class="qbp-cnt">${qbCount(st.sub)}</span>${QB_IC.chev}</button>` +
-        qbChs.map((c, i) => `<button class="qbp-row" style="--a:#06b6d4" onclick="qbPickCh(${i})"><span class="qbp-no">${String(i + 1).padStart(2, "0")}</span><span class="qbp-name">${collEsc(c)}</span><span class="qbp-cnt">${qbCount(st.sub, c)}</span>${QB_IC.chev}</button>`).join("") + `</div>`;
-    }
     function qbReader(st) {
-      const filterable = st.tab === "coll" || st.tab === "saved" || st.tab === "weak";
-      const base = qbBase(st.tab);
-      let sel = "";
-      if (filterable) {
-        const subs = Object.keys(quizData).filter(x => base.some(q => q.sub === x));
-        if (st.sub && !subs.includes(st.sub)) { st.sub = ""; st.ch = ""; }
-        const chs = st.sub ? Object.keys(quizData[st.sub]).filter(c => base.some(q => q.sub === st.sub && q.ch === c)) : [];
-        if (st.ch && !chs.includes(st.ch)) st.ch = "";
-        sel = `<select onchange="qbSelSub(this.value)"><option value="">-- सभी विषय --</option>${subs.map(x => `<option value="${collEsc(x)}"${x === st.sub ? " selected" : ""}>${collEsc(x)}</option>`).join("")}</select>` +
-          `<select onchange="qbSelCh(this.value)"${st.sub ? "" : " disabled"}><option value="">-- सभी अध्याय --</option>${chs.map(c => `<option value="${collEsc(c)}"${c === st.ch ? " selected" : ""}>${collEsc(c)}</option>`).join("")}</select>`;
-      }
-      qbRows = base.filter(q => (!st.sub || q.sub === st.sub) && (!st.ch || q.ch === st.ch)); qbShown = 0;
-      document.getElementById("qbTtl").innerText = st.ch || st.sub || QB_NAMES[st.tab];
-      document.getElementById("qbSub").innerText = (st.tab === "ch" || st.tab === "sub" ? QB_NAMES[st.tab] + " · " : (st.sub ? QB_NAMES[st.tab] + " · " : "")) + qbRows.length + " सवाल";
-      document.getElementById("qbBody").innerHTML = `${sel ? `<div class="qb-filters">${sel}</div>` : ""}<div id="qbList"></div><button class="qb-more" id="qbMore" onclick="qbRenderMore()"></button>`;
+      const base = qbBase(st.tab), chs = st.chs || [];
+      qbRows = base.filter(q => (!st.sub || q.sub === st.sub) && (!chs.length || chs.includes(q.ch))); qbShown = 0;
+      const ttl = chs.length === 1 ? chs[0] : chs.length > 1 ? chs.length + " अध्याय" : (st.sub || QB_NAMES[st.tab]);
+      document.getElementById("qbTtl").innerText = ttl;
+      document.getElementById("qbSub").innerText = (ttl === QB_NAMES[st.tab] ? "" : QB_NAMES[st.tab] + (st.sub && st.sub !== ttl ? " · " + st.sub : "") + " · ") + qbRows.length + " सवाल";
+      document.getElementById("qbBody").innerHTML = `<div id="qbList"></div><button class="qb-more" id="qbMore" onclick="qbRenderMore()"></button>`;
       if (!qbRows.length) {
         const msg = { coll: "My Collection में अभी कोई सवाल नहीं है।", saved: "अभी कोई सवाल Save नहीं किया है।", weak: "कोई Weak Area सवाल नहीं है।" }[st.tab] || "कोई सवाल नहीं मिला।";
         document.getElementById("qbList").innerHTML = `<div class="qb-empty">📭<br>${msg}</div>`; return;
@@ -4638,8 +4658,6 @@
       qbObs.observe(document.getElementById("qbMore"));
       qbRenderMore();
     }
-    function qbSelSub(v) { const st = qbStack[qbStack.length - 1]; st.sub = v; st.ch = ""; qbReader(st); }
-    function qbSelCh(v) { const st = qbStack[qbStack.length - 1]; st.ch = v; qbReader(st); }
     function qbToggleAns(on) {
       qbAns = on; try { localStorage.setItem("qbAns", on ? "1" : "0"); } catch (e) {}
       document.getElementById("qbookModal").classList.toggle("qb-hide", !on);
@@ -4747,7 +4765,7 @@
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
-      openReview, closeReview, openQBook, closeQBook, qbMenu, qbPick, qbSetSize, qbLogoTap, qbChip, qbCardSub, qbCardCh, qbReadSub, qbOpenTab, qbPickSub, qbPickCh, qbSelSub, qbSelCh, qbToggleAns, qbRenderMore, qbPrint, openFullImg
+      openReview, closeReview, openQBook, closeQBook, qbMenu, qbPick, qbSetSize, qbLogoTap, qbChip, qbScopePick, qbToggleCh, qbClearSel, qbReadHome, qbToggleAns, qbRenderMore, qbPrint, openFullImg
     });
 
 
