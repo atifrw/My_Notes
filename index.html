@@ -1714,7 +1714,11 @@
     .qb-seg button.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, #6366f1, #c026d3); box-shadow: 0 10px 16px -10px #7c3aed; }
     .qb-prbtn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 4px; padding: 13px; border: 0; border-radius: 16px; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; background: linear-gradient(135deg, #6366f1, #c026d3); box-shadow: 0 16px 26px -16px #7c3aed; }
     .qb-prbtn svg { font-size: 18px; }
-      </style>
+      #qbMenuBtn { color: #6d28d9; border-color: rgba(124,58,237,.28); background: linear-gradient(135deg, rgba(99,102,241,.12), rgba(192,38,211,.12)); font-size: 22px; }
+    [data-theme="dark"] #qbMenuBtn { color: #c4b5fd; }
+    #qbMenuBtn svg { stroke-width: 2; }
+    .qb-more { background: rgba(99,102,241,.12); color: #6366f1; box-shadow: none; font-weight: 700; }
+  </style>
 </head>
 <body>
 
@@ -1957,7 +1961,7 @@
     <div class="qb-head">
       <span class="qb-logo" id="qbLogo" onclick="qbLogoTap()"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4.5 8 4.5 12 7c4-2.5 7.5-2.5 10-1.5V19c-2.5-1-6-1-10 1.5C8 18 4.5 18 2 19V5.5Z"/><path d="M12 7v13.5"/></svg></span>
       <div class="qb-title"><b id="qbTtl">Question Book</b><small id="qbSub"></small></div>
-      <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 7h7M17 7h3M4 12h3M13 12h7M4 17h9M19 17h1"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
+      <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 7h8.5M17.5 7H20M4 12h3.5M12.5 12H20M4 17h10.5M19.5 17H20"/><circle cx="15" cy="7" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></button>
     </div>
     <div class="qb-body" id="qbBody"></div>
     <div class="qb-pop" id="qbPop">
@@ -4458,7 +4462,7 @@
     }
 
     // ===== QUESTION BOOK =====
-    let qbStack = [], qbRows = [], qbShown = 0, qbAns = true, qbSubs = [], qbChs = [];
+    let qbObs = null, qbStack = [], qbRows = [], qbShown = 0, qbAns = true, qbSubs = [], qbChs = [];
     const QB_CHUNK = 30;
     const QB_NAMES = { all: "सभी सवाल", sub: "विषय वार", ch: "अध्याय वार", coll: "My Collection", saved: "Saved Questions", wk: "Weak Area", weak: "Weak Area" };
 
@@ -4513,6 +4517,7 @@
     }
 
     function qbRender() {
+      if (qbObs) { qbObs.disconnect(); qbObs = null; }
       const st = qbStack[qbStack.length - 1], body = document.getElementById("qbBody");
       const ttl = document.getElementById("qbTtl"), sub = document.getElementById("qbSub");
       document.getElementById("qbMenuBtn").style.display = st.v === "read" ? "grid" : "none"; qbMenu(false);
@@ -4612,6 +4617,8 @@
         const msg = { coll: "My Collection में अभी कोई सवाल नहीं है।", saved: "अभी कोई सवाल Save नहीं किया है।", weak: "कोई Weak Area सवाल नहीं है।" }[st.tab] || "कोई सवाल नहीं मिला।";
         document.getElementById("qbList").innerHTML = `<div class="qb-empty">📭<br>${msg}</div>`; return;
       }
+      qbObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && qbShown < qbRows.length) qbRenderMore(); }, { root: document.getElementById("qbBody"), rootMargin: "900px 0px" });
+      qbObs.observe(document.getElementById("qbMore"));
       qbRenderMore();
     }
     function qbSelSub(v) { const st = qbStack[qbStack.length - 1]; st.sub = v; st.ch = ""; qbReader(st); }
@@ -4672,7 +4679,7 @@
       document.getElementById("qbList").insertAdjacentHTML("beforeend", parts.join(""));
       qbShown = end;
       const more = document.getElementById("qbMore");
-      if (qbShown < qbRows.length) { more.style.display = "block"; more.innerText = "⬇️ और दिखाएँ (" + (qbRows.length - qbShown) + " बाकी)"; } else more.style.display = "none";
+      if (qbShown < qbRows.length) { more.style.display = "block"; more.innerText = "⏳ और सवाल लोड हो रहे हैं… (" + (qbRows.length - qbShown) + " बाकी)"; if (qbObs) { qbObs.unobserve(more); qbObs.observe(more); } } else more.style.display = "none";
     }
     function qbPrint() {
       qbMenu(false);
