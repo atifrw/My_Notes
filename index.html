@@ -1534,6 +1534,7 @@
     .qb-fab small { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; place-items: center; font: 700 11px/1 system-ui, sans-serif; color: #fff; background: #f59e0b; border: 2px solid var(--bg); }
     .qbt-st.on { box-shadow: 0 0 0 2px var(--a), 0 14px 22px -16px var(--a); background: linear-gradient(180deg, color-mix(in srgb, var(--a) 22%, var(--sf)), var(--sf)); }
     .qbt-card3.sel { box-shadow: 0 0 0 2px var(--a), 0 16px 26px -18px var(--a); }
+    .tr-card.zero { filter: grayscale(.5) opacity(.55); }
     .qbt-card3.zero { filter: grayscale(.5) opacity(.55); }
     .qbt-card3 { flex-wrap: wrap; row-gap: 10px; }
     .qbt-accw { flex: 0 0 100%; position: relative; z-index: 1; }
@@ -4641,15 +4642,25 @@
           qbSubs.map((x, i) => {
             const a = trkAggregate(qbAllRows.filter(r => r.si === i));
             const col = !a.attempted ? "#94a3b8" : a.acc >= 80 ? "#10b981" : a.acc >= 60 ? "#f59e0b" : "#ef4444";
-            return qbSubCard(i, x, Object.keys(quizData[x]).length + " अध्याय • " + qbN(qbStats[x]) + " प्रश्न", `qbChip(${i})`, null, "", qbAccBar(a.attempted, a.acc, col));
+            return `<div class="tr-card tr-sub" style="--sc:#a21caf;--i:${Math.min(i, 8)}" onclick="qbChip(${i})">
+        <div class="tr-h"><span class="tr-ic">${getSubjectIcon(x)}</span><div class="tr-nm">${collEsc(x)}<small>${a.n} chapters · ${a.attempted}/${a.total} प्रश्न</small></div><span class="tr-go">›</span></div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${a.attempted ? a.acc + "%" : "—"}</b></div>${trkBar(a.acc, col)}</div>
+        <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${a.prog}%</b></div>${trkBar(a.prog, TRK_PROG)}</div>
+      </div>`;
           }).join("") + `</div>`;
       }
       const rows = qbShownRows;
       return `<div class="qbt-h" style="margin-top:14px">Chapter-wise · ${rows.length} अध्याय<span id="qbSelSlot" style="margin-left:auto;display:inline-flex;gap:8px">${qbFilterPill()}${qbSelPill()}</span></div><div class="qbt-grid" id="qbChGrid">` +
         (rows.length ? rows.map((r, i) => {
           const on = qbSel.has(qbKey(r));
-          return qbSubCard(r.si + i + 1, r.chapter, collEsc(r.subject) + " • " + r.n + " प्रश्न", `qbToggleCh(${i})`, on ? "✓" : r.no, (on ? " sel" : "") + (r.n ? "" : " zero"),
-            qbAccBar(r.attempted, r.acc, TRK_ST[r.status].color));
+          const S = TRK_ST[r.status], R = TRK_RV[r.rev];
+          const revTxt = r.revDays === null ? "कभी नहीं" : r.revDays === 0 ? "आज" : r.revDays === 1 ? "कल" : `${r.revDays} दिन पहले`;
+          return `<div class="tr-card tr-ch${on ? " sel" : ""}${r.n ? "" : " zero"}" style="--sc:${S.color};--i:${Math.min(i, 8)}" onclick="qbToggleCh(${i})">
+        <div class="tr-h"><span class="tr-no">${on ? "✓" : r.no}</span><div class="tr-nm">${collEsc(r.chapter)}<small>${collEsc(r.subject)} · ${r.n} प्रश्न</small></div><span class="tr-badge">${S.label}</span></div>
+        <div class="tr-m"><div class="tr-ml"><span>🎯 Accuracy</span><b>${r.attempted ? r.acc + "%" : "—"}</b></div>${trkBar(r.acc, S.color)}</div>
+        <div class="tr-m"><div class="tr-ml"><span>📈 Progress</span><b>${r.prog}%</b></div>${trkBar(r.prog, TRK_PROG)}</div>
+        <div class="tr-f"><span>Revision</span><b class="tr-rvp" style="--rc:${R.color}"><i></i>${revTxt}</b></div>
+      </div>`;
         }).join("") : `<div class="qb-empty" style="grid-column:1/-1">🔍<br>इस फ़िल्टर में कोई चैप्टर नहीं है।</div>`) + `</div>`;
     }
     function qbTilesHtml(map, counts, cur, fn, withDot) {
@@ -4681,13 +4692,13 @@
       const r = qbShownRows[i]; if (!r || !r.n) return;
       const k = qbKey(r), on = !qbSel.has(k); on ? qbSel.add(k) : qbSel.delete(k);
       const card = document.getElementById("qbChGrid").children[i];
-      if (card) { card.classList.toggle("sel", on); const no = card.querySelector(".qbt-num"); if (no) no.textContent = on ? "✓" : r.no; }
+      if (card) { card.classList.toggle("sel", on); const no = card.querySelector(".tr-no"); if (no) no.textContent = on ? "✓" : r.no; }
       const slot = document.getElementById("qbSelSlot"); if (slot) slot.innerHTML = qbFilterPill() + qbSelPill();
       qbUpdateFab();
     }
     function qbClearSel() {
       qbSel = new Set();
-      [...document.getElementById("qbChGrid").children].forEach((card, i) => { card.classList.remove("sel"); const no = card.querySelector(".qbt-num"); if (no && qbShownRows[i]) no.textContent = qbShownRows[i].no; });
+      [...document.getElementById("qbChGrid").children].forEach((card, i) => { card.classList.remove("sel"); const no = card.querySelector(".tr-no"); if (no && qbShownRows[i]) no.textContent = qbShownRows[i].no; });
       const slot = document.getElementById("qbSelSlot"); if (slot) slot.innerHTML = qbFilterPill();
       qbUpdateFab();
     }
