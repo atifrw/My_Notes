@@ -1524,6 +1524,21 @@
     #qbookModal svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     .qb-head { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px; }
     .qb-hb { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); font-size: 20px; cursor: pointer; box-shadow: 0 6px 16px -12px rgba(15,19,48,.4); }
+    .qb-hb.qb-rs { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 13px; font-size: 13.5px; font-weight: 800; color: #6d28d9; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+    .qb-hb.qb-rs svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .qb-hb.qb-rs:active, #qbMenuBtn:active { transform: scale(.92); }
+    .qbt-resume { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 14px 14px 14px 16px; border-radius: 20px; color: #fff; cursor: pointer; background: linear-gradient(135deg, #8b5cf6, #c026d3); box-shadow: 0 16px 28px -16px rgba(168,85,247,.9); transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+    .qbt-resume:active { transform: scale(.985); }
+    .qbt-resume .ri { font-size: 24px; } .qbt-resume .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+    .qbt-resume .rt b { font-size: 15.5px; font-weight: 800; } .qbt-resume .rt small { font-size: 12px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qbt-resume .rx { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.22); color: #fff; font-size: 15px; cursor: pointer; transition: transform .15s; }
+    .qbt-resume .rx:active { transform: scale(.9); }
+    .qbr-hero { margin: 16px 0; padding: 26px 18px; border-radius: 26px; text-align: center; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 20px 34px -20px var(--c1); }
+    .qbr-hero .em { font-size: 44px; } .qbr-hero .pc { font-size: 52px; font-weight: 800; line-height: 1.1; margin-top: 4px; } .qbr-hero .lb { font-size: 17px; font-weight: 700; margin-top: 2px; } .qbr-hero small { display: block; margin-top: 8px; font-size: 13px; opacity: .92; }
+    .qbr-btns { display: grid; gap: 12px; margin-top: 18px; }
+    .qbr-btn { padding: 15px; border-radius: 18px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); font: 800 15px inherit; font-family: inherit; cursor: pointer; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+    .qbr-btn.pri { border: 0; color: #fff; background: linear-gradient(135deg, #6366f1, #c026d3); box-shadow: 0 14px 24px -14px rgba(168,85,247,.9); }
+    .qbr-btn:active { transform: scale(.97); }
     .qb-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
     .qb-title b { font-size: 19px; font-weight: 750; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .qb-title small { color: var(--mu); font-size: 12.5px; }
@@ -2000,6 +2015,7 @@
     <div class="qb-head">
       <span class="qb-logo" id="qbLogo" onclick="qbLogoTap()"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4.5 8 4.5 12 7c4-2.5 7.5-2.5 10-1.5V19c-2.5-1-6-1-10 1.5C8 18 4.5 18 2 19V5.5Z"/><path d="M12 7v13.5"/></svg></span>
       <div class="qb-title"><b id="qbTtl">Question Book</b><small id="qbSub"></small></div>
+      <button class="qb-hb qb-rs" id="qbResBtn" onclick="qbShowResult()" aria-label="Result" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
       <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button>
     </div>
     <div class="qb-body" id="qbBody"></div>
@@ -4571,9 +4587,11 @@
       const st = qbStack[qbStack.length - 1], body = document.getElementById("qbBody");
       const ttl = document.getElementById("qbTtl"), sub = document.getElementById("qbSub");
       document.getElementById("qbMenuBtn").style.display = st.v === "read" ? "grid" : "none"; qbMenu(false);
+      document.getElementById("qbResBtn").style.display = st.v === "read" ? "inline-flex" : "none";
       body.scrollTop = 0;
       document.getElementById("qbFab").style.display = st.v === "home" ? "flex" : "none";
       if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall • " + Object.keys(quizData).reduce((n, x) => n + Object.keys(quizData[x]).length, 0) + " अध्याय"; body.innerHTML = qbHome(); qbUpdateFab(); }
+      else if (st.v === "result") { ttl.innerText = "Result"; const rd = qbStack[qbStack.length - 2] || {}; sub.innerText = rd.ttl || ""; body.innerHTML = qbResultHtml(rd); }
       else qbReader(st);
     }
 
@@ -4715,7 +4733,7 @@
       qbSel = new Set([...qbSel].filter(k => keys.has(k)));
       const d = qbTilesData(), A = trkAggregate(qbScopeRows());
       const st = (a, ic, t, label, i) => `<button class="qbt-st${qbScope === t ? " on" : ""}" data-t="${t}" style="--a:${a};--i:${i}" onclick="qbScopePick('${t}')"><span class="qbt-sic">${QB_IC[ic]}</span><b>${d[t]}</b><span>${label}</span></button>`;
-      return `<div class="qbt-h">Quick Filters</div>
+      return qbResumeHtml() + `<div class="qbt-h">Quick Filters</div>
         <div class="qbt-stats" id="qbTiles">${st("#6366f1", "all", "all", "सभी", 0)}${st("#f43f5e", "coll", "coll", "Collection", 1)}${st("#f59e0b", "saved", "saved", "Saved", 2)}${st("#f97316", "weak", "weak", "Weak", 3)}</div>
         <div class="qbt-h" style="margin-top:22px">Chapter Status</div>
         <div class="tr-tiles" id="qbStTiles">${qbTilesHtml(TRK_ST, A.status, qbStatus, "qbSetStatus", false)}</div>
@@ -4726,10 +4744,52 @@
         <div id="qbHomeGrid">${qbGridHtml()}</div>`;
     }
     function qbOrderMode() { return localStorage.getItem(STORAGE_PREFIX + "order_mode") || "random"; }
+    let qbRes = {};
+    function qbSessKey() { return STORAGE_PREFIX + "qb_session"; }
+    function qbSessRead() { try { return JSON.parse(localStorage.getItem(qbSessKey())); } catch (e) { return null; } }
+    // Resume: saved as soon as the first question is answered, so only then does it replace an older Resume
+    function qbSessSave(st) {
+      try {
+        const n = Object.keys(st.res).length; if (!n) return;
+        if (n >= st.ids.length) { localStorage.removeItem(qbSessKey()); return; }
+        localStorage.setItem(qbSessKey(), JSON.stringify({ tab: st.tab, sub: st.sub, pairs: st.pairs, ids: st.ids, res: st.res, pos: st.pos || 0, ttl: st.ttl }));
+      } catch (e) {}
+    }
+    function qbResumeHtml() {
+      const s = qbSessRead(); if (!s || !s.ids || !s.ids.length) return "";
+      const n = Object.keys(s.res || {}).length;
+      return `<div class="qbt-resume" onclick="qbResume()"><span class="ri">🕒</span><span class="rt"><b>Resume (Q. ${Math.min((s.pos || 0) + 1, s.ids.length)})</b><small>${collEsc(s.ttl || "Question Book")} · ${n}/${s.ids.length} हल किए</small></span><button class="rx" onclick="event.stopPropagation();qbDiscard()" aria-label="Remove">✕</button></div>`;
+    }
+    function qbResume() {
+      const s = qbSessRead(); if (!s) return;
+      if (!resolveQuestionsByIds(s.ids).length) { localStorage.removeItem(qbSessKey()); qbRender(); return; }
+      qbGo({ v: "read", tab: s.tab, sub: s.sub, pairs: s.pairs, ids: s.ids, res: s.res || {}, pos: s.pos || 0, ttl: s.ttl });
+    }
+    function qbDiscard() { if (confirm("Resume हटाएँ?")) { localStorage.removeItem(qbSessKey()); qbRender(); } }
+    function qbShowResult() { const st = qbStack[qbStack.length - 1]; if (st && st.v === "read") qbGo({ v: "result" }); }
+    function qbResultHtml(rd) {
+      const ids = rd.ids || [], res = rd.res || {};
+      const ok = ids.filter(id => res[id] && res[id][0] === 1).length, bad = ids.filter(id => res[id] && res[id][0] === 0).length;
+      const total = ids.length || 1, skip = Math.max(0, ids.length - ok - bad), pct = Math.round(ok / total * 100);
+      const tier = pct === 100 ? ["#f59e0b", "#ef4444", "🏆", "Perfect!"] : pct >= 70 ? ["#10b981", "#0ea5e9", "🎉", "Great job!"] : pct >= 55 ? ["#6366f1", "#a855f7", "👍", "Good effort!"] : ["#f97316", "#ec4899", "💪", "Needs improvement"];
+      const tile = (n, l, c) => `<div class="tr-tile" style="--c:${c}"><b>${n}</b><small>${l}</small></div>`;
+      return `<div class="qbr-hero" style="--c1:${tier[0]};--c2:${tier[1]}"><div class="em">${tier[2]}</div><div class="pc">${pct}%</div><div class="lb">${tier[3]}</div><small>${ids.length} में से ${ok} सही${ok + bad ? " · Accuracy " + Math.round(ok / (ok + bad) * 100) + "%" : ""}</small></div>
+        <div class="tr-tiles">${tile(ids.length, "Total", "#6366f1")}${tile(ok, "Correct", "#10b981")}${tile(bad, "Wrong", "#ef4444")}${tile(skip, "Skipped", "#94a3b8")}</div>
+        <div class="qbr-btns">${bad ? `<button class="qbr-btn pri" onclick="qbFixWrong()">❌ गलत सुधारें (${bad})</button>` : ""}<button class="qbr-btn" onclick="closeQBackStep()">↩️ सवालों पर वापस</button></div>`;
+    }
+    function qbFixWrong() {
+      const rd = qbStack[qbStack.length - 2]; if (!rd) return;
+      const w = rd.ids.filter(id => rd.res[id] && rd.res[id][0] === 0); if (!w.length) return;
+      qbGo({ v: "read", tab: rd.tab, sub: rd.sub, pairs: rd.pairs, ids: w, res: {}, pos: 0, ttl: "गलत सुधार · " + (rd.ttl || "") });
+    }
     function qbReader(st) {
       const pairs = st.pairs ? new Set(st.pairs.map(p => p[0] + "\u0001" + p[1])) : null;
-      qbRows = orderQuestions(qbBase(st.tab).filter(q => (!st.sub || q.sub === st.sub) && (!pairs || pairs.has(q.sub + "\u0001" + q.ch)))); qbShown = 0;   // Sequence / Random, same setting as the quiz
-      const ttl = st.pairs && st.pairs.length === 1 ? st.pairs[0][1] : st.sub ? st.sub : st.pairs ? st.pairs.length + " अध्याय" : QB_NAMES[st.tab];
+      if (!st.ids) {   // fresh reader: Sequence / Random, same setting as the quiz
+        st.ids = orderQuestions(qbBase(st.tab).filter(q => (!st.sub || q.sub === st.sub) && (!pairs || pairs.has(q.sub + "\u0001" + q.ch)))).map(q => q.id);
+        st.res = {}; st.pos = 0;
+      }
+      qbRows = resolveQuestionsByIds(st.ids); qbRes = st.res; qbShown = 0;
+      const ttl = st.ttl || (st.pairs && st.pairs.length === 1 ? st.pairs[0][1] : st.sub ? st.sub : st.pairs ? st.pairs.length + " अध्याय" : QB_NAMES[st.tab]); st.ttl = ttl;
       document.getElementById("qbTtl").innerText = ttl;
       document.getElementById("qbSub").innerText = (ttl === QB_NAMES[st.tab] ? "" : QB_NAMES[st.tab] + (st.sub && st.sub !== ttl ? " · " + st.sub : "") + " · ") + qbRows.length + " सवाल";
       document.getElementById("qbBody").innerHTML = `<div id="qbList"></div><button class="qb-more" id="qbMore" onclick="qbRenderMore()"></button>`;
@@ -4740,12 +4800,16 @@
       qbObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && qbShown < qbRows.length) qbRenderMore(); }, { root: document.getElementById("qbBody"), rootMargin: "900px 0px" });
       qbObs.observe(document.getElementById("qbMore"));
       qbRenderMore();
+      if (st.pos > 0 && st.pos < qbRows.length) {   // back from Result / Resume: continue where the last answer was
+        while (qbShown <= st.pos && qbShown < qbRows.length) qbRenderMore();
+        const c = document.getElementById("qbList").children[st.pos]; if (c) requestAnimationFrame(() => c.scrollIntoView({ block: "start" }));
+      }
     }
     function qbSetOrder(m) {
       setOrderMode(m);
       document.querySelectorAll("#qbOrdSeg button").forEach(b => b.classList.toggle("on", b.dataset.o === m));
       const st = qbStack[qbStack.length - 1];
-      if (st && st.v === "read") { qbMenu(false); qbReader(st); document.getElementById("qbBody").scrollTop = 0; }
+      if (st && st.v === "read") { qbMenu(false); st.ids = orderQuestions(resolveQuestionsByIds(st.ids)).map(q => q.id); st.pos = Math.max(0, st.ids.findIndex(id => !st.res[id])); qbSessSave(st); qbReader(st); document.getElementById("qbBody").scrollTop = 0; }
     }
     // Practice here works exactly like the quiz: wrong -> goes to Weak Areas, correct -> leaves Weak Areas,
     // the latest result feeds Accuracy / Progress, and the revision date of the chapter is updated.
@@ -4776,7 +4840,11 @@
       const ok = li.dataset.ok === "1";
       li.classList.add(ok ? "right" : "wrong");
       if (!ok) { const c = card.querySelector('li[data-ok="1"]'); if (c) c.classList.add("reveal"); }
-      const q = qbQ(card); if (q) { qbRecord(q, ok); qbRefreshFlags(card, q); }
+      const q = qbQ(card); if (q) { qbRecord(q, ok); qbRefreshFlags(card, q); qbNote(card, q, ok, [...li.parentNode.children].indexOf(li)); }
+    }
+    function qbNote(card, q, ok, idx) {
+      const st = qbStack[qbStack.length - 1]; if (!st || st.v !== "read") return;
+      st.res[q.id] = [ok ? 1 : 0, idx]; st.pos = parseInt(card.dataset.i, 10) + 1; qbSessSave(st);
     }
     // questions without options (subjective): show the answer, then self-report like the quiz does
     function qbReveal(btn) { const c = btn.closest(".qb-card"); if (c) c.classList.add("revealed"); }
@@ -4784,7 +4852,7 @@
       const card = btn.closest(".qb-card"); if (!card || card.classList.contains("done")) return;
       card.classList.add("done");
       const v = card.querySelector(".qb-verdict"); if (v) { v.className = "qb-verdict v" + (ok ? 1 : 0); v.textContent = ok ? "✅ सही था" : "⚠️ सुधार चाहिए"; }
-      const q = qbQ(card); if (q) { qbRecord(q, ok); qbRefreshFlags(card, q); }
+      const q = qbQ(card); if (q) { qbRecord(q, ok); qbRefreshFlags(card, q); qbNote(card, q, ok, -1); }
     }
     function qbMenu(open) {
       const p = document.getElementById("qbPop"); if (!p) return;
@@ -4811,7 +4879,8 @@
     }
     function qbCard(q, n) {
       const exp = getFinalExp(q), hasOpts = Array.isArray(q.options) && q.options.length > 0;
-      let h = `<article class="qb-card${hasOpts ? "" : " noopt"}" data-i="${n - 1}"><div class="qb-top"><span class="qb-no">Q ${String(n).padStart(2, "0")}</span><span class="qb-tag">${collEsc(q.sub || "")} · ${collEsc(q.ch || "")}</span><span class="qb-flags">${qbFlagsHtml(q)}</span></div><div class="qb-q">${q.question}</div>`;
+      const R = qbRes[q.id];
+      let h = `<article class="qb-card${hasOpts ? "" : " noopt"}${R ? " done" + (hasOpts ? "" : " revealed") : ""}" data-i="${n - 1}"><div class="qb-top"><span class="qb-no">Q ${String(n).padStart(2, "0")}</span><span class="qb-tag">${collEsc(q.sub || "")} · ${collEsc(q.ch || "")}</span><span class="qb-flags">${qbFlagsHtml(q)}</span></div><div class="qb-q">${q.question}</div>`;
       if (q.image) h += `<img class="qb-img" src="${q.image}" onclick="openFullImg('${q.image}')">`;
       let matched = false;
       if (hasOpts) {
@@ -4819,13 +4888,14 @@
         h += `<ol class="qb-opts">` + q.options.map((o, i) => {
           const ok = o === q.answer || (ap && qbPlain(o) === ap);
           if (ok) matched = true;
-          return `<li class="${ok ? "ok" : ""}" data-ok="${ok ? 1 : 0}" onclick="qbPick(this)"><b>${String.fromCharCode(65 + i)}</b><span>${o}</span><em class="e-ok">सही उत्तर</em><em class="e-no">गलत</em></li>`;
+          const mark = R ? (i === R[1] ? (ok ? " right" : " wrong") : (ok && R[0] === 0 ? " reveal" : "")) : "";
+          return `<li class="${ok ? "ok" : ""}${mark}" data-ok="${ok ? 1 : 0}" onclick="qbPick(this)"><b>${String.fromCharCode(65 + i)}</b><span>${o}</span><em class="e-ok">सही उत्तर</em><em class="e-no">गलत</em></li>`;
         }).join("") + `</ol>`;
       }
       if (q.answer && !matched) h += `<div class="qb-ans">उत्तर: ${q.answer}</div>`;
       if (exp) h += `<div class="qb-exp"><h5>${QB_IC.bulb}व्याख्या</h5>${exp}</div>`;
       if (!hasOpts) h += `<div class="qb-self"><button class="qb-view" onclick="qbReveal(this)">👁️ जवाब देखें</button><div class="qb-rep"><button class="ok" onclick="qbSelf(this,true)">✅ सही था</button><button class="no" onclick="qbSelf(this,false)">⚠️ सुधार चाहिए</button></div></div>`;
-      h += `<div class="qb-verdict"></div>`;
+      h += R && !hasOpts ? `<div class="qb-verdict v${R[0]}">${R[0] ? "✅ सही था" : "⚠️ सुधार चाहिए"}</div>` : `<div class="qb-verdict"></div>`;
       return h + `</article>`;
     }
     function qbRenderMore() {
@@ -4884,7 +4954,7 @@
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
-      openReview, closeReview, openQBook, closeQBook, qbMenu, qbPick, qbSetSize, qbLogoTap, qbChip, qbScopePick, qbToggleCh, qbClearSel, qbReadHome, qbSetStatus, qbSetRev, qbClearFilters, qbSetOrder, qbReveal, qbSelf, qbToggleAns, qbRenderMore, qbPrint, openFullImg
+      openReview, closeReview, openQBook, closeQBook, qbMenu, qbPick, qbSetSize, qbLogoTap, qbChip, qbScopePick, qbToggleCh, qbClearSel, qbReadHome, qbSetStatus, qbSetRev, qbClearFilters, qbSetOrder, qbReveal, qbSelf, qbShowResult, qbResume, qbDiscard, qbFixWrong, closeQBackStep, qbToggleAns, qbRenderMore, qbPrint, openFullImg
     });
 
 
