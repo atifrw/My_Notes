@@ -4675,6 +4675,7 @@
     }
     // keep only selected chapters that are still on screen, then redraw everything that depends on the filters
     function qbRefreshHome() {
+      qbAllRows.forEach(r => { r.n = qbN(qbStats[r.subject] && qbStats[r.subject].chs[r.chapter]); });   // question count follows the scope tile
       qbShownRows = qbShownList();
       const keys = new Set(qbShownRows.filter(r => r.n > 0).map(qbKey));
       qbSel = new Set([...qbSel].filter(k => keys.has(k)));
@@ -4755,6 +4756,7 @@
         if (!q.sub || !q.ch) findQuestionMeta(q);
         maybeUpdateRevisionForQuestion(q);
         syncToFirebase();
+        if (typeof updateWeakBtn === "function") updateWeakBtn();   // main page Weak Areas count updates at once
       } catch (e) { console.warn("Question Book answer step failed:", e.message); }
     }
     function qbRefreshFlags(card, q) {
