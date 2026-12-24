@@ -1545,6 +1545,8 @@
     .qb-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 14px calc(96px + env(safe-area-inset-bottom, 0px)); }
     .qb-fab { position: absolute; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; display: none; place-items: center; align-items: center; justify-content: center; color: #fff; font-size: 26px; background: linear-gradient(135deg, #4f46e5, #c026d3); box-shadow: 0 0 0 4px rgba(124,58,237,.2), 0 16px 26px -10px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.4); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .15s, opacity .2s; }
     .qb-fab:active { transform: scale(.93); }
+    .qb-rfab { position: absolute; right: 22px; bottom: calc(18px + 58px + 12px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 46px; height: 46px; padding: 0 0 0 2px; border-radius: 50%; border: 0; cursor: pointer; display: none; place-items: center; font-size: 17px; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 0 0 3px rgba(124,58,237,.2), 0 12px 20px -8px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.4); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .15s; }
+    .qb-rfab:active { transform: scale(.93); }
     .qb-fab.off { opacity: .45; box-shadow: none; }
     .qb-fab small { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; place-items: center; font: 700 11px/1 system-ui, sans-serif; color: #fff; background: #f59e0b; border: 2px solid var(--bg); }
     .qbt-st.on { box-shadow: 0 0 0 2px var(--a), 0 14px 22px -16px var(--a); background: linear-gradient(180deg, color-mix(in srgb, var(--a) 22%, var(--sf)), var(--sf)); }
@@ -2019,6 +2021,7 @@
       <button class="qb-hb" id="qbMenuBtn" onclick="qbMenu()" aria-label="Options" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button>
     </div>
     <div class="qb-body" id="qbBody"></div>
+    <button class="qb-rfab" id="qbRFab" onclick="qbResume()" aria-label="Resume" title="Resume" style="display:none">▶</button>
     <button class="qb-fab" id="qbFab" onclick="qbReadHome()" aria-label="Open questions" style="display:none"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4.5 8 4.5 12 7c4-2.5 7.5-2.5 10-1.5V19c-2.5-1-6-1-10 1.5C8 18 4.5 18 2 19V5.5Z"/><path d="M12 7v13.5"/></svg><small id="qbFabN" style="display:none"></small></button>
     <div class="qb-pop" id="qbPop">
       <div class="qb-pop-bg" onclick="qbMenu(false)"></div>
@@ -4590,6 +4593,7 @@
       document.getElementById("qbResBtn").style.display = st.v === "read" ? "inline-flex" : "none";
       body.scrollTop = 0;
       document.getElementById("qbFab").style.display = st.v === "home" ? "flex" : "none";
+      { const rs = qbSessRead(); document.getElementById("qbRFab").style.display = st.v === "home" && rs && rs.ids && rs.ids.length ? "grid" : "none"; }
       if (st.v === "home") { ttl.innerText = "Question Book"; sub.innerText = "Overall • " + Object.keys(quizData).reduce((n, x) => n + Object.keys(quizData[x]).length, 0) + " अध्याय"; body.innerHTML = qbHome(); qbUpdateFab(); }
       else if (st.v === "result") { ttl.innerText = "Result"; const rd = qbStack[qbStack.length - 2] || {}; sub.innerText = rd.ttl || ""; body.innerHTML = qbResultHtml(rd); }
       else qbReader(st);
@@ -4733,7 +4737,7 @@
       qbSel = new Set([...qbSel].filter(k => keys.has(k)));
       const d = qbTilesData(), A = trkAggregate(qbScopeRows());
       const st = (a, ic, t, label, i) => `<button class="qbt-st${qbScope === t ? " on" : ""}" data-t="${t}" style="--a:${a};--i:${i}" onclick="qbScopePick('${t}')"><span class="qbt-sic">${QB_IC[ic]}</span><b>${d[t]}</b><span>${label}</span></button>`;
-      return qbResumeHtml() + `<div class="qbt-h">Quick Filters</div>
+      return `<div class="qbt-h">Quick Filters</div>
         <div class="qbt-stats" id="qbTiles">${st("#6366f1", "all", "all", "सभी", 0)}${st("#f43f5e", "coll", "coll", "Collection", 1)}${st("#f59e0b", "saved", "saved", "Saved", 2)}${st("#f97316", "weak", "weak", "Weak", 3)}</div>
         <div class="qbt-h" style="margin-top:22px">Chapter Status</div>
         <div class="tr-tiles" id="qbStTiles">${qbTilesHtml(TRK_ST, A.status, qbStatus, "qbSetStatus", false)}</div>
@@ -4750,6 +4754,7 @@
     // Resume: saved as soon as the first question is answered, so only then does it replace an older Resume
     function qbSessSave(st) {
       try {
+        if (st.review) return;
         const n = Object.keys(st.res).length; if (!n) return;
         if (n >= st.ids.length) { localStorage.removeItem(qbSessKey()); return; }
         localStorage.setItem(qbSessKey(), JSON.stringify({ tab: st.tab, sub: st.sub, pairs: st.pairs, ids: st.ids, res: st.res, pos: st.pos || 0, ttl: st.ttl }));
@@ -4772,10 +4777,42 @@
       const ok = ids.filter(id => res[id] && res[id][0] === 1).length, bad = ids.filter(id => res[id] && res[id][0] === 0).length;
       const total = ids.length || 1, skip = Math.max(0, ids.length - ok - bad), pct = Math.round(ok / total * 100);
       const tier = pct === 100 ? ["#f59e0b", "#ef4444", "🏆", "Perfect!"] : pct >= 70 ? ["#10b981", "#0ea5e9", "🎉", "Great job!"] : pct >= 55 ? ["#6366f1", "#a855f7", "👍", "Good effort!"] : ["#f97316", "#ec4899", "💪", "Needs improvement"];
-      const tile = (n, l, c) => `<div class="tr-tile" style="--c:${c}"><b>${n}</b><small>${l}</small></div>`;
-      return `<div class="qbr-hero" style="--c1:${tier[0]};--c2:${tier[1]}"><div class="em">${tier[2]}</div><div class="pc">${pct}%</div><div class="lb">${tier[3]}</div><small>${ids.length} में से ${ok} सही${ok + bad ? " · Accuracy " + Math.round(ok / (ok + bad) * 100) + "%" : ""}</small></div>
-        <div class="tr-tiles">${tile(ids.length, "Total", "#6366f1")}${tile(ok, "Correct", "#10b981")}${tile(bad, "Wrong", "#ef4444")}${tile(skip, "Skipped", "#94a3b8")}</div>
-        <div class="qbr-btns">${bad ? `<button class="qbr-btn pri" onclick="qbFixWrong()">❌ गलत सुधारें (${bad})</button>` : ""}<button class="qbr-btn" onclick="closeQBackStep()">↩️ सवालों पर वापस</button></div>`;
+      let h = `<div class="qr">
+        <div class="qr-hero" style="--g1:${tier[0]};--g2:${tier[1]}">
+          <span class="qr-conf">✨</span><span class="qr-conf">⭐</span><span class="qr-conf">✨</span><span class="qr-conf">🎊</span>
+          <div class="qr-ring" style="--p:${pct}"><b>${pct}%</b></div>
+          <h3 class="qr-head">${tier[3]}</h3>
+          <div class="qr-score"><b>${ok}</b><i>/ ${ids.length}</i><span>सवाल सही</span></div>
+        </div>
+        <div class="qr-side">
+          <div class="qr-card">
+            <div class="qr-mhead">प्रदर्शन <span>${ok} सही · ${bad} गलत${skip ? " · " + skip + " छोड़े" : ""}</span></div>
+            <div class="qr-bar"><i class="ok" style="flex:${ok}"></i><i class="bad" style="flex:${bad}"></i><i class="skip" style="flex:${skip}"></i></div>
+          </div>
+          <div class="qr-stats">
+            <div class="qr-stat ok"><i>✅</i><b>${ok}</b><span>सही</span></div>
+            <div class="qr-stat bad"><i>❌</i><b>${bad}</b><span>गलत</span></div>
+            <div class="qr-stat"><i>⏭️</i><b>${skip}</b><span>छोड़े</span></div>
+          </div>
+          <div class="qr-acts">`;
+      if (bad > 0) {
+        h += `<button class="qr-act retry" onclick="qbFixWrong()"><span class="ai">🔄</span><span class="at"><b>गलत सुधारें</b><small>${bad} गलत सवाल दोबारा हल करें</small></span><span class="ac">›</span></button>`;
+        h += `<button class="qr-act review" onclick="qbReviewWrong()"><span class="ai">🔍</span><span class="at"><b>Review Wrong Questions</b><small>सही उत्तर और व्याख्या देखें</small></span><span class="ac">›</span></button>`;
+      }
+      h += `<button class="qr-act home" onclick="closeQBackStep()"><span class="ai">📖</span><span class="at"><b>सवालों पर वापस</b><small>जहाँ छोड़ा था वहीं से आगे बढ़ें</small></span><span class="ac">›</span></button>`;
+      h += `<button class="qr-act review" onclick="qbHomeBack()"><span class="ai">🏠</span><span class="at"><b>Question Book Home</b><small>वापस मुख्य स्क्रीन पर जाएँ</small></span><span class="ac">›</span></button></div></div></div>`;
+      return h;
+    }
+    function qbReviewWrong() {
+      const rd = qbStack[qbStack.length - 2]; if (!rd) return;
+      const w = rd.ids.filter(id => rd.res[id] && rd.res[id][0] === 0); if (!w.length) return;
+      const r = {}; w.forEach(id => { r[id] = rd.res[id]; });
+      qbGo({ v: "read", tab: rd.tab, sub: rd.sub, pairs: rd.pairs, ids: w, res: r, pos: 0, review: true, ttl: "Review · " + (rd.ttl || "") });
+    }
+    function qbHomeBack() {
+      const k = qbStack.length - 1; if (k < 1) return;
+      qbStack.splice(1, k - 1); navStack.splice(navStack.length - (k - 1), k - 1);   // keep one entry, the single history step below pops it
+      history.go(-k);
     }
     function qbFixWrong() {
       const rd = qbStack[qbStack.length - 2]; if (!rd) return;
@@ -4843,7 +4880,7 @@
       const q = qbQ(card); if (q) { qbRecord(q, ok); qbRefreshFlags(card, q); qbNote(card, q, ok, [...li.parentNode.children].indexOf(li)); }
     }
     function qbNote(card, q, ok, idx) {
-      const st = qbStack[qbStack.length - 1]; if (!st || st.v !== "read") return;
+      const st = qbStack[qbStack.length - 1]; if (!st || st.v !== "read" || st.review) return;
       st.res[q.id] = [ok ? 1 : 0, idx]; st.pos = parseInt(card.dataset.i, 10) + 1; qbSessSave(st);
     }
     // questions without options (subjective): show the answer, then self-report like the quiz does
@@ -4954,7 +4991,7 @@
       handleHeartClick, toggleCollection, selectCollSubject, toggleAllCollChapters, startCollectionPractice, collSetTab, collToggleCh,
       advanceQuestion, goToHome, handleBookmarkClick, startSavedPractice, toggleSavedPage, selectSavedSubject, toggleAllSavedChapters, startSavedCollPractice, svSetTab, svToggleCh, handleSubjectiveResponse,
       startWeakAreasQuiz, toggleWeakPage, selectWeakSubject, wkToggleSort, wkToggleCh, toggleAllWeakChapters, startWeakPractice, retryWrong, quitQuiz, handleSpeakClick, toggleAutoReadMode, toggleStopwatch,
-      openReview, closeReview, openQBook, closeQBook, qbMenu, qbPick, qbSetSize, qbLogoTap, qbChip, qbScopePick, qbToggleCh, qbClearSel, qbReadHome, qbSetStatus, qbSetRev, qbClearFilters, qbSetOrder, qbReveal, qbSelf, qbShowResult, qbResume, qbDiscard, qbFixWrong, closeQBackStep, qbToggleAns, qbRenderMore, qbPrint, openFullImg
+      openReview, closeReview, openQBook, closeQBook, qbMenu, qbPick, qbSetSize, qbLogoTap, qbChip, qbScopePick, qbToggleCh, qbClearSel, qbReadHome, qbSetStatus, qbSetRev, qbClearFilters, qbSetOrder, qbReveal, qbSelf, qbShowResult, qbResume, qbDiscard, qbFixWrong, qbReviewWrong, qbHomeBack, closeQBackStep, qbToggleAns, qbRenderMore, qbPrint, openFullImg
     });
 
 
