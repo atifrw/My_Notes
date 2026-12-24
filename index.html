@@ -1581,6 +1581,7 @@
     #qbookModal.qb-hide .qb-card.done .qb-ans { display: block; }
     .qb-verdict { display: none; margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 800; }
     .qb-card.done .qb-verdict { display: block; }
+    .qb-card.done .qb-verdict:empty { display: none; }
     .qb-verdict.v1 { color: #059669; background: rgba(16,185,129,.14); } .qb-verdict.v0 { color: #ea580c; background: rgba(249,115,22,.14); }
 
     .qbt-hero { border-radius: 28px; padding: 16px 16px 18px; color: #fff; background: radial-gradient(80% 120% at 100% 0%, rgba(255,255,255,.2), transparent 55%), linear-gradient(135deg, #4f46e5 0%, #7c3aed 45%, #c026d3 100%); box-shadow: 0 26px 40px -24px rgba(124,58,237,.9); }
@@ -4808,7 +4809,7 @@
         h += `<button class="qr-act retry" onclick="qbFixWrong()"><span class="ai">🔄</span><span class="at"><b>गलत सुधारें</b><small>${bad} गलत सवाल दोबारा हल करें</small></span><span class="ac">›</span></button>`;
         h += `<button class="qr-act review" onclick="qbReviewWrong()"><span class="ai">🔍</span><span class="at"><b>Review Wrong Questions</b><small>सही उत्तर और व्याख्या देखें</small></span><span class="ac">›</span></button>`;
       }
-      h += `<button class="qr-act review" onclick="qbHomeBack()"><span class="ai">🏠</span><span class="at"><b>Question Book Home</b><small>वापस मुख्य स्क्रीन पर जाएँ</small></span><span class="ac">›</span></button></div></div></div>`;
+      h += `<button class="qr-act home" onclick="qbHomeBack()"><span class="ai">🏠</span><span class="at"><b>Question Book Home</b><small>वापस मुख्य स्क्रीन पर जाएँ</small></span><span class="ac">›</span></button></div></div></div>`;
       return h;
     }
     function qbReviewWrong() {
