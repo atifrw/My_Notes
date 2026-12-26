@@ -2939,7 +2939,7 @@
       area.innerHTML = normalizeExpHtmlForEditing(current);
       expEditorOriginalHTML = area.innerHTML;
       const imgInput = document.getElementById("expImageUrlInput");
-      if(imgInput) imgInput.value = getFinalImg(q) || "";
+      if(imgInput) imgInput.value = q.image || "";
       expClosePop(); expSavedRange = null; expSyncListIcon();
       const ov = document.getElementById("expEditorOverlay");
       expFitViewport();
@@ -3224,18 +3224,11 @@
       localStorage.setItem(STORAGE_PREFIX + "custom_explanations", JSON.stringify(localExps));
 
       q.customExplanation = html;
-      const imgChanged = imgUrl !== (getFinalImg(q) || "");
-      if (imgChanged) imgStoreSet(qKey, imgUrl);
+      q.image = imgUrl;
 
       if(!isGuest) {
         const user = auth.currentUser;
         if (user) {
-          if (imgChanged) {
-            expPendingSet("img_" + qKey, true);
-            database.ref(FIREBASE_PATH + '/' + user.uid + '/custom_images/' + qKey).set(imgUrl)
-            .then(() => expPendingSet("img_" + qKey, false))
-            .catch(e => console.warn("Image save failed; will retry:", e.message));
-          }
           expPendingSet(qKey, true);   // cleared once Firebase has it
           database.ref(FIREBASE_PATH + '/' + user.uid + '/custom_explanations/' + qKey).set(html)
           .then(() => expPendingSet(qKey, false))
@@ -3755,36 +3748,12 @@
       return typeof loc === "string" ? loc : q.explanation;
     }
 
-    // Image link added in the editor: saved per question ID (an empty value means 'removed'); otherwise the JSON image is used.
-    function imgStore() { try { return JSON.parse(localStorage.getItem(STORAGE_PREFIX + "custom_images") || "{}"); } catch (e) { return {}; } }
-    function imgStoreSet(key, url) { const all = imgStore(); all[key] = url; localStorage.setItem(STORAGE_PREFIX + "custom_images", JSON.stringify(all)); }
-    function getFinalImg(q) {
-      const v = imgStore()[expKeyFor(q)];
-      return typeof v === "string" ? v : q.image;
-    }
-    function loadImageForQuestion(q, onUpdate) {
-      if (isGuest) return;
-      const user = auth.currentUser; if (!user) return;
-      const qKey = expKeyFor(q), pKey = "img_" + qKey;
-      const ref = database.ref(FIREBASE_PATH + '/' + user.uid + '/custom_images/' + qKey);
-      ref.once('value').then(snap => {
-        const local = imgStore()[qKey];
-        if (local !== undefined && (expPendingGet()[pKey] || !snap.exists())) {   // not uploaded yet
-          return ref.set(local).then(() => expPendingSet(pKey, false));
-        }
-        if (!snap.exists() || snap.val() === local) return;
-        imgStoreSet(qKey, snap.val());                                            // newer one from another device
-        if (selectedQuestions[currentIdx] && selectedQuestions[currentIdx].id === q.id) onUpdate();
-      }).catch(e => console.warn("Image sync skipped:", e.message));
-    }
-
     function buildExplanationHTML(q) {
       const finalText = getFinalExp(q);
       let inner = "";
       if(finalText) inner += `<div>${finalText}</div>`;
       else inner += `<div style="color: #888; font-style: italic; font-size: 14px;">इस सवाल की कोई व्याख्या नहीं है। नोट्स जोड़ने के लिए Edit पर क्लिक करें।</div>`;
-      const img = getFinalImg(q);
-      if(img) inner += `<img src="${img}" class="exp-img" onclick="openFullImg('${img}')">`;
+      if(q.image) inner += `<img src="${q.image}" class="exp-img" onclick="openFullImg('${q.image}')">`;
       return `<div class="explanation-header-row"><span class="explanation-title">💡 व्याख्या</span><button class="edit-exp-toggle-btn" onclick="openExplanationEditor()">${finalText ? "Edit ✎" : "Add ✎"}</button></div>${inner}`;
     }
 
@@ -3802,7 +3771,6 @@
       let localExps = JSON.parse(localStorage.getItem(lsKey) || "{}");
       const hadLocal = localExps[qKey] !== undefined;
       if(hadLocal) q.customExplanation = localExps[qKey];     // show what this device has straight away
-      loadImageForQuestion(q, onUpdate);
       if(isGuest) return;
       const user = auth.currentUser; if(!user) return;
 
@@ -4557,8 +4525,7 @@
         let content = `<div class="list-item"><span class="list-q">${q.question}</span>`;
         const finalExp = getFinalExp(q);
         if(finalExp) content += `<div class="list-e">${finalExp}</div>`;
-        const img = getFinalImg(q);
-        if(img) content += `<img src="${img}" class="exp-img" style="max-height:100px; width:auto; cursor:pointer;" onclick="openFullImg('${img}')">`;
+        if(q.image) content += `<img src="${q.image}" class="exp-img" style="max-height:100px; width:auto; cursor:pointer;" onclick="openFullImg('${q.image}')">`;
         content += `</div>`;
         list.innerHTML += content;
       });
@@ -4960,8 +4927,7 @@
       const exp = getFinalExp(q), hasOpts = Array.isArray(q.options) && q.options.length > 0;
       const R = qbRes[q.id];
       let h = `<article class="qb-card${hasOpts ? "" : " noopt"}${R ? " done" + (hasOpts ? "" : " revealed") : ""}" data-i="${n - 1}"><div class="qb-top"><span class="qb-no">Q ${String(n).padStart(2, "0")}</span><span class="qb-tag">${collEsc(q.sub || "")} · ${collEsc(q.ch || "")}</span><span class="qb-flags">${qbFlagsHtml(q)}</span></div><div class="qb-q">${q.question}</div>`;
-      const img = getFinalImg(q);
-      if (img) h += `<img class="qb-img" src="${img}" onclick="openFullImg('${img}')">`;
+      if (q.image) h += `<img class="qb-img" src="${q.image}" onclick="openFullImg('${q.image}')">`;
       let matched = false;
       if (hasOpts) {
         const ap = qbPlain(q.answer);
@@ -4993,7 +4959,7 @@
       pb.innerHTML = qbRows.map((q, i) => {
         const exp = getFinalExp(q);
         const opts = Array.isArray(q.options) ? q.options.map((o, k) => `<div style="margin-left:14px;${(o === q.answer || qbPlain(o) === qbPlain(q.answer)) ? "font-weight:bold;" : ""}">(${String.fromCharCode(65 + k)}) ${o}</div>`).join("") : "";
-        return `<div class="print-box"><strong>Q${i + 1}: ${q.question}</strong>${getFinalImg(q) ? '<br><img src="' + getFinalImg(q) + '" style="max-width:200px;">' : ""}${opts}<p>Ans: ${q.answer || "---"}</p>${exp ? "<p>" + exp + "</p>" : ""}</div>`;
+        return `<div class="print-box"><strong>Q${i + 1}: ${q.question}</strong>${q.image ? '<br><img src="' + q.image + '" style="max-width:200px;">' : ""}${opts}<p>Ans: ${q.answer || "---"}</p>${exp ? "<p>" + exp + "</p>" : ""}</div>`;
       }).join("");
       window.print();
     }
