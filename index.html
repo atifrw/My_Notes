@@ -4586,7 +4586,7 @@
     }
 
     // ===== QUESTION BOOK =====
-    let qbObs = null, qbStack = [], qbRows = [], qbShown = 0, qbAns = (() => { try { return localStorage.getItem("qbAns") === "1"; } catch (e) { return false; } })(), qbSubs = [], qbChs = [];
+    let qbObs = null, qbStack = [], qbRows = [], qbShown = 0, qbAns = false, qbSubs = [], qbChs = [];
     const QB_CHUNK = 30;
     const QB_NAMES = { all: "सभी सवाल", sub: "विषय वार", ch: "अध्याय वार", coll: "My Collection", saved: "Saved Questions", wk: "Weak Area", weak: "Weak Area" };
 
@@ -4623,6 +4623,7 @@
     }
     function openQBook() {
       qbStack = [{ v: "home" }]; qbScope = "all"; qbHomeSub = -1; qbSel = new Set(); qbStatus = "all"; qbRev = "all";
+      try { qbAns = localStorage.getItem(STORAGE_PREFIX + "qbAns") === "1"; } catch (e) { qbAns = false; }   // separate setting for each mode
       document.getElementById("qbookModal").classList.toggle("qb-hide", !qbAns); qbApplySize();
       document.getElementById("qbookModal").style.display = "flex";
       pushScreen("qbook"); qbRender();
@@ -4920,7 +4921,7 @@
       const el = card.querySelector(".qb-flags"); if (el) el.innerHTML = qbFlagsHtml(q);
     }
     function qbToggleAns(on) {
-      qbAns = on; try { localStorage.setItem("qbAns", on ? "1" : "0"); } catch (e) {}
+      qbAns = on; try { localStorage.setItem(STORAGE_PREFIX + "qbAns", on ? "1" : "0"); } catch (e) {}
       document.getElementById("qbookModal").classList.toggle("qb-hide", !on);
       document.querySelectorAll("#qbList .qb-card.done").forEach(c => { c.classList.remove("done", "revealed"); c.querySelectorAll("li").forEach(l => l.classList.remove("right", "wrong", "reveal")); });
       const chk = document.getElementById("qbAnsChk"); if (chk) chk.checked = on;
